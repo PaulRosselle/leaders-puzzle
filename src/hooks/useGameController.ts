@@ -250,6 +250,7 @@ export function useGameController(createGameHistory: () => GameHistory | null, a
 
 function findOfficialPuzzleMatch(gameHistory: GameHistory): OfficialPuzzle | null {
     const hash = createHash(gameHistory)
+    console.log(hash)
     for (const officialPuzzle of OFFICIAL_PUZZLES) {
         if (hash === officialPuzzle.hash) {
             return officialPuzzle;

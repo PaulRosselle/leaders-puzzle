@@ -2,151 +2,130 @@ import type { GameHistory } from "../gamelogic/entities/actions/GameHistory";
 import { CharacterPosition } from "../gamelogic/entities/core/CharacterPosition";
 import { Position } from "../gamelogic/entities/core/Position";
 import type { Game } from "../gamelogic/entities/projection/Game";
+import { Team } from "../gamelogic/enums/Team";
 import { GameFactory } from "../gamelogic/factories/GameFactory";
 import { AbilityQuery } from "../gamelogic/queries/AbilityQuery";
 import { BoardQuery } from "../gamelogic/queries/BoardQuery";
 import { PlayabilityQuery } from "../gamelogic/queries/PlayabilityQuery";
 
-const GLOBAL_SEPARATOR = ";";
+const SECTION_SEPARATOR = ";";
+const TEAM_SEPARATOR = "=";
+const BLACK_PREFIX = "b";
+const WHITE_PREFIX = "w";
 
-const CHARACTER_HASH_RANGE = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
-
-const POSITION_HASH_RANGE = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
+const HASH_ALPHABET = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
 
 const POSITION_COLUMN_OFFSETS = [0, 4, 9, 15, 22, 28, 33];
 
+const FLAG_CAN_ACT = 1;
+const FLAG_PLAYABLE = 1 << 1;
+const FLAG_MANDATORY = 1 << 2;
+const FLAG_CAN_USE_ACTIVE_ABILITY = 1 << 3;
+const FLAG_FROGIFIED = 1 << 4;
+
 /**
- * Creates a hash representing the complete game state:
- * - Board state
- * - Characters that can still act during the turn
- * - Characters that can currently be played
+ * Creates a hash representing the game state for the current turn.
+ *
+ * Format: `b=<pieces>;w=<pieces>`. Empty team sections are omitted.
+ * Each piece is 3 characters wide: character type, position, flags.
+ *
+ * Flags (bitmask, encoded as one character of HASH_ALPHABET):
+ * - bit 0: can still act during the turn
+ * - bit 1: playable
+ * - bit 2: mandatory (only if playable)
+ * - bit 3: can use its active ability (only if playable)
+ * - bit 4: frogified (transformed)
+ *
+ * Must stay strictly identical to the Java GameStateHashUtils.createHash.
  */
 export function createHash(gameHistory: GameHistory): string {
     const game = GameFactory.create(gameHistory);
+
+    // Same order as Java. Since pieces are partitioned by team below, the relative
+    // order inside each team (type, then q/r/s) is the same as the Java sort.
     const characterPositions = BoardQuery.findCharacterPositions(game.board, null, null)
         .toSorted(CharacterPosition.byCharacterAndCoordinates);
 
-    const boardHash = createBoardHash(characterPositions);
-    const turnHash = createTurnHash(characterPositions, game, gameHistory);
-    const playabilityHash = createPlayabilityHash(characterPositions, game, gameHistory);
+    const playable = PlayabilityQuery.getPlayableCharacterPositions(game, gameHistory);
+    const playableKeys = new Set(playable.positions.map(toPositionKey));
 
-    return [boardHash, turnHash, playabilityHash].join(GLOBAL_SEPARATOR);
-}
+    let blackPieces = "";
+    let whitePieces = "";
 
-/**
- * Creates the hash representing the board.
- *
- * Each occupied cell contributes:
- * - Character type
- * - Character position
- */
-function createBoardHash(characterPositions: CharacterPosition[]): string {
-    return characterPositions
-        .map(characterPosition =>
-            createCharacterPositionHash(characterPosition)
-        )
-        .join("");
-}
+    for (const characterPosition of characterPositions) {
+        const { character, position } = characterPosition;
 
-/**
- * Creates the hash representing characters that can still act.
- *
- * Each character contributes:
- * - Character type
- * - Character position
- */
-function createTurnHash(characterPositions: CharacterPosition[], game: Game, gameHistory: GameHistory): string {
-    return characterPositions
-        .filter(({ character }) =>
-            AbilityQuery.canAct(game, gameHistory, character)
-        )
-        .map(characterPosition =>
-            createCharacterPositionHash(characterPosition)
-        )
-        .join("");
-}
+        const flags = computeFlags(
+            game,
+            gameHistory,
+            characterPosition,
+            playableKeys.has(toPositionKey(position)),
+            playable.isMandatory
+        );
 
-/**
- * Creates the hash representing playable characters.
- *
- * Each playable character contributes:
- * - Character type
- * - Character position
- * - Whether playing it is mandatory
- * - Whether its active ability can be used
- */
-function createPlayabilityHash(characterPositions: CharacterPosition[], game: Game, gameHistory: GameHistory): string {
-    const playableCharacterPositions = PlayabilityQuery.getPlayableCharacterPositions(game, gameHistory);
+        const piece = createCharacterHash(character.characterType) +
+            createPositionHash(position) +
+            HASH_ALPHABET.charAt(flags);
 
-    return playableCharacterPositions.positions
-        .map(position => {
-            // Retrieve the character associated with this position.
-            // Position.equals() avoids relying on object identity.
-            const characterPosition = characterPositions.find(candidate => candidate.position.equals(position));
-
-            if (!characterPosition) {
-                throw new Error("Unable to find a character at a playable position.");
-            }
-
-            return createPlayableCharacterHash(
-                game,
-                gameHistory,
-                characterPosition,
-                playableCharacterPositions.isMandatory
-            );
-        })
-        .join("");
-}
-
-/**
- * Creates the hash for one playable character.
- */
-function createPlayableCharacterHash(game: Game, gameHistory: GameHistory, characterPosition: CharacterPosition, isMandatory: boolean): string {
-    const characterHash = createCharacterHash(characterPosition.character);
-    const positionHash = createPositionHash(characterPosition.position);
-    const mandatoryHash = isMandatory ? "1" : "0";
-
-    const activeAbilityHash =AbilityQuery.canUseActiveAbility(game, gameHistory, characterPosition.character) ? "1" : "0";
-
-    return (
-        characterHash +
-        positionHash +
-        mandatoryHash +
-        activeAbilityHash
-    );
-}
-
-/**
- * Creates the hash for a character and its position.
- */
-function createCharacterPositionHash(characterPosition: CharacterPosition): string {
-    return (
-        createCharacterHash(characterPosition.character) +
-        createPositionHash(characterPosition.position)
-    );
-}
-
-/**
- * Converts a character type into its corresponding hash character.
- *
- * The numeric enum values must preserve the same order as the
- * Java CharacterType enum ordinals.
- */
-function createCharacterHash(character: {characterType: number;}): string {
-    const index = character.characterType;
-
-    if (!Number.isInteger(index) || index < 0 || index >= CHARACTER_HASH_RANGE.length) {
-        throw new Error(`Invalid character type for hash: ${index}`);
+        if (character.team === Team.Black) {
+            blackPieces += piece;
+        } else {
+            whitePieces += piece;
+        }
     }
 
-    return CHARACTER_HASH_RANGE.charAt(index);
+    const sections: string[] = [];
+    if (blackPieces.length > 0) {
+        sections.push(BLACK_PREFIX + TEAM_SEPARATOR + blackPieces);
+    }
+    if (whitePieces.length > 0) {
+        sections.push(WHITE_PREFIX + TEAM_SEPARATOR + whitePieces);
+    }
+    return sections.join(SECTION_SEPARATOR);
+}
+
+function toPositionKey(position: Position): string {
+    return `${position.getQ()},${position.getR()}`;
+}
+
+function computeFlags(game: Game, gameHistory: GameHistory, 
+                      { character }: CharacterPosition, 
+                      isPlayable: boolean,
+                      isMandatory: boolean): number {
+    let flags = 0;
+
+    if (AbilityQuery.canAct(game, gameHistory, character)) {
+        flags |= FLAG_CAN_ACT;
+    }
+    if (game.getTransformedState(character.id) != null) {
+        flags |= FLAG_FROGIFIED;
+    }
+    if (isPlayable) {
+        flags |= FLAG_PLAYABLE;
+        if (isMandatory) {
+            flags |= FLAG_MANDATORY;
+        }
+        if (AbilityQuery.canUseActiveAbility(game, gameHistory, character)) {
+            flags |= FLAG_CAN_USE_ACTIVE_ABILITY;
+        }
+    }
+    return flags;
 }
 
 /**
- * Converts an axial position into the corresponding hash character.
- *
- * This reproduces the Java conversion from axial coordinates
- * to offset coordinates.
+ * Converts a character type into its hash character.
+ * The numeric enum values must match the Java CharacterType ordinals.
+ */
+function createCharacterHash(characterType: number): string {
+    if (!Number.isInteger(characterType) || characterType < 0 || characterType >= HASH_ALPHABET.length) {
+        throw new Error(`Invalid character type for hash: ${characterType}`);
+    }
+    return HASH_ALPHABET.charAt(characterType);
+}
+
+/**
+ * Converts an axial position into its hash character.
+ * Reproduces the Java conversion (getX / getY) with no "+ 1" offset.
  */
 function createPositionHash(position: Position): string {
     const { q, r } = position.coordinates;
@@ -158,11 +137,11 @@ function createPositionHash(position: Position): string {
         throw new Error(`Invalid position column for hash: ${x}`);
     }
 
-    const index = POSITION_COLUMN_OFFSETS[x] + y + 1;
+    const index = POSITION_COLUMN_OFFSETS[x] + y;
 
-    if (!Number.isInteger(index) || index < 0 || index >= POSITION_HASH_RANGE.length) {
+    if (!Number.isInteger(index) || index < 0 || index >= HASH_ALPHABET.length) {
         throw new Error(`Invalid position index for hash: ${index}`);
     }
 
-    return POSITION_HASH_RANGE.charAt(index);
+    return HASH_ALPHABET.charAt(index);
 }

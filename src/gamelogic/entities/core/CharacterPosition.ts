@@ -18,8 +18,8 @@ export class CharacterPosition {
 
     public static readonly byCharacterAndCoordinates = (a: CharacterPosition, b: CharacterPosition): number => {
         return (
-            a.character.characterType - b.character.characterType ||
             a.character.team - b.character.team ||
+            a.character.characterType - b.character.characterType ||
             a.position.getQ() - b.position.getQ() ||
             a.position.getR() - b.position.getR() ||
             a.position.getS() - b.position.getS()
