@@ -61,6 +61,7 @@ const SPECIAL_VICTORIES: Readonly<Record<number, VictoryCondition>> = {
         [
             player(CharacterType.Sniper, "B2"),
             player(CharacterType.Cub, "F5"),
+            player(CharacterType.LeaderVermilion, "D2"),
             opponent(CharacterType.LeaderQueen, "G4"),
             player(CharacterType.Hermit, "G3"),
         ]
