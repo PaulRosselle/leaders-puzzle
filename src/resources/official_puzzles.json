@@ -358,5 +358,17 @@
     "difficulty": "Medium",
     "data": "#white=c3:5,e4:17,d4:18,a4:25,b4:7,g3:13&black=e3:2,c5:19,f5:8,c6:10,b2:16",
     "hash": "2N3I4G6T7Z8KBaDjGdHLJB;3I8KBaGdHL;3I018K01HL00Ba00Gd01"
+  },
+  {
+    "id": 61,
+    "difficulty": "Easy",
+    "data": "#white=d5:2,b5:4,f4:8,e6:19&black=e1:1,b1:15,a3:12,d4:7",
+    "hash": "1F4TAcBSCCGeHXIJ;4TAcCCIJ;CC01IJ014T01Ac00"
+  },
+  {
+    "id": 62,
+    "difficulty": "Easy",
+    "data": "#white=e5:1,d5:7,d3:15,b2:12&black=b3:4,c4:19,c1:2,f1:8",
+    "hash": "1H4SAYBPCIGhHMIU;1HBPGhHM;1H00HM00BP00Gh01"
   }
 ]
