@@ -9,7 +9,7 @@ import { CharacterPiece } from '../CharacterPiece/CharacterPiece'
 import { Marker } from '../Marker/Marker'
 import './Board.css'
 import { PositionLabelMapper } from '../../data/parser/PositionLabelMapper'
-import type { ReactNode } from 'react'
+import { useMemo, type ReactNode } from 'react'
 import type { HighlightColor } from '../../data/highlight/HighlightColor'
 
 type BoardProps = {
@@ -38,6 +38,11 @@ export function Board({
   highlightColor,
   children,
 }: BoardProps) {
+  const markedPositions = useMemo(
+    () => new Set(markers.map((marker) => positionKey(marker.position))),
+    [markers],
+  )
+
   return (
     // Legal targets call stopPropagation(), so any click that reaches this
     // handler happened outside of a legal target: it cancels the action.
@@ -48,6 +53,7 @@ export function Board({
         {BOARD_CELLS.map((position) => {
           const key = positionKey(position)
           const target = targetsByPosition.get(key)
+          const isMarked = markedPositions.has(key)
 
           return (
             <Cell
@@ -55,7 +61,7 @@ export function Board({
               position={position}
               target={target}
               onSelectTarget={onSelectTarget}
-              label={showCoordinates ? PositionLabelMapper.toLabel(position) : undefined} 
+              label={showCoordinates && !isMarked ? PositionLabelMapper.toLabel(position) : undefined} 
             />
           )
         })}
