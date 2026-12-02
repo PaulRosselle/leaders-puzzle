@@ -17,6 +17,7 @@ type ToolbarButtonProps = {
 export function ToolbarButton({ item, showLabel = false, disabled = false, onClick, buttonRef, popup }: ToolbarButtonProps) {
   const { t } = useTranslation('toolbar')
   const label = t(`items.${item.id}`)
+  const tooltip = t(`tooltips.${item.id}`)
 
   return (
     <button
@@ -24,7 +25,7 @@ export function ToolbarButton({ item, showLabel = false, disabled = false, onCli
       type="button"
       className={`toolbar__button toolbar__button--${item.visibleOn}`}
       aria-label={label}
-      title={label}
+      title={tooltip}
       aria-haspopup={popup ? 'menu' : undefined}
       aria-expanded={popup ? popup.expanded : undefined}
       aria-controls={popup?.expanded ? popup.controls : undefined}

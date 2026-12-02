@@ -2,6 +2,15 @@
   "label": "Outils",
   "items": {
     "restart": "Recommencer",
+    "undo": "Annuler",
+    "grid": "Puzzles officiels",
+    "import": "Importer",
+    "edit": "Ouvrir dans l’éditeur",
+    "settings": "Paramètres",
+    "more": "Plus d’options"
+  },
+  "tooltips": {
+    "restart": "Recommencer (Ctrl+R)",
     "undo": "Annuler (Ctrl+Z)",
     "grid": "Puzzles officiels",
     "import": "Importer",
