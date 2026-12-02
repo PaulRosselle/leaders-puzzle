@@ -30,6 +30,7 @@ import { findPlayerLeader } from './utils/findPlayerLeader'
 import { PuzzleLoader } from './data/puzzle/PuzzleLoader'
 import { PuzzleErrorModal } from './components/PuzzleErrorModal/PuzzleErrorModal'
 import { getNextPuzzle } from './data/puzzle/OfficialPuzzle'
+import { useRestartShortcut } from './hooks/useRestartShortcut'
 
 // Created once, outside the component, so the references stay stable.
 const puzzleRawState = GameUrlReader.getRawState()
@@ -67,6 +68,7 @@ export default function App() {
   )
 
   useUndoShortcut(canUndo, undo)
+  useRestartShortcut(canRestart, restart)
 
   // The character the player is currently acting with (null if none is selected yet).
   const selectedCharacterId = request?.getContext().getTargetCharacter()?.id ?? null
