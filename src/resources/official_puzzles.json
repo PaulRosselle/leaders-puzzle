@@ -362,8 +362,8 @@
   {
     "id": 61,
     "difficulty": "Easy",
-    "data": "#white=d5:2,b5:4,f4:8,e6:19&black=e1:1,b1:15,a3:12,d4:7",
-    "hash": "b=4IBAR3C1BI8B;w=140BH0GT0HM0"
+    "data": "#white=d4:4,f4:2,g2:19,e6:8&black=a3:12,b2:15,f3:7,e1:1",
+    "hash": "b=4UBAR3C1BI7B;w=1I0BT0GM0HZ0"
   },
   {
     "id": 62,
