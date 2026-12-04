@@ -36,8 +36,4 @@ body {
   src: url('/fonts/BebasNeue-Regular.ttf') format('truetype');
   font-weight: 400;
   font-style: normal;
-
-  ascent-override: 90%;
-  descent-override: 10%;
-  line-gap-override: 0%;
 }
