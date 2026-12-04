@@ -19,6 +19,15 @@ import type { PuzzleError } from "./PuzzleError";
  *    (or a leader is transformed into a frog)
  */
 export class PuzzleValidator {
+    /** Types of characters that can only appear once per team. */
+    private static readonly ONE_PER_TEAM_TYPES: readonly CharacterType[] = [CharacterType.Nemesis];
+
+    /** Types of characters that come as a pair (at most one of each) in the player's team. */
+    private static readonly HERMIT_AND_CUB_TYPES: readonly CharacterType[] = [
+        CharacterType.Hermit,
+        CharacterType.Cub,
+    ];
+
     private constructor() {
         throw new Error("Cannot instantiate utility class");
     }
@@ -47,12 +56,14 @@ export class PuzzleValidator {
                 leaders.push(character);
             }
 
-            if (PuzzleValidator.isRestrictedToOnePerTeam(character.characterType)) {
-                onePerTeamCharacters.push(character);
+            const onePerTeamCharacter = PuzzleValidator.getOriginalCharacterIfOfType(game, character, PuzzleValidator.ONE_PER_TEAM_TYPES);
+            if (onePerTeamCharacter !== null) {
+                onePerTeamCharacters.push(onePerTeamCharacter);
             }
 
-            if (character.team === playerTeam && PuzzleValidator.isHermitOrCub(character.characterType)) {
-                playerHermitsAndCubs.push(character);
+            const hermitOrCub = PuzzleValidator.getOriginalCharacterIfOfType(game, character, PuzzleValidator.HERMIT_AND_CUB_TYPES);
+            if (hermitOrCub !== null) {
+                playerHermitsAndCubs.push(hermitOrCub);
             }
         }
 
@@ -120,12 +131,23 @@ export class PuzzleValidator {
             errors.push({ code: "onePerTeamCharacter", characterType });
         }
     }
+    
+    /**
+     * Returns the character as it was before any transformation if its type
+     * is one of `types`, or `null` otherwise.
+     *
+     * A character currently transformed (e.g. into a frog) is matched on its
+     * original type, so that the restriction still applies to it.
+     */
+    private static getOriginalCharacterIfOfType(game: Game, character: Character, types: readonly CharacterType[]): Character | null {
+        if (types.includes(character.characterType)) {
+            return character;
+        }
 
-    private static isRestrictedToOnePerTeam(characterType: CharacterType): boolean {
-        return characterType === CharacterType.Nemesis;
-    }
-
-    private static isHermitOrCub(characterType: CharacterType): boolean {
-        return characterType === CharacterType.Hermit || characterType === CharacterType.Cub;
+        const transformedState = game.getTransformedState(character.id);
+        if (transformedState !== null && types.includes(transformedState.characterBefore.characterType)) {
+            return transformedState.characterBefore;
+        }
+        return null;
     }
 }
