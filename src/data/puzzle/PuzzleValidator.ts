@@ -115,7 +115,6 @@ export class PuzzleValidator {
 
     /** One error per duplicated character type, whatever the team. */
     private static checkOnePerTeam(characters: readonly Character[], errors: PuzzleError[]): void {
-        // TODO - check into account a transformed
         const duplicatedTypes = new Set<CharacterType>();
         const seen = new Set<string>();
 
