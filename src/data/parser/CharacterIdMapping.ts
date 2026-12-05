@@ -29,7 +29,7 @@ export const CHARACTER_ID_MAPPING: Record<string, CharacterType> = {
     "23": CharacterType.Sniper,
     "24": CharacterType.Tactician,
     "25": CharacterType.LeaderVermilion,
-    // Elite archer will be added once handled in LBE
+    "30": CharacterType.EliteArcher,
 };
 
 const mapping: Partial<Record<CharacterType, string>> = {};
