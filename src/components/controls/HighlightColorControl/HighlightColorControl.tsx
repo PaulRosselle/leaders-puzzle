@@ -1,6 +1,6 @@
 import { useRef } from 'react'
 import type { KeyboardEvent } from 'react'
-import { HIGHLIGHT_GRADIENTS } from '../../../data/asset/HighlightAsset'
+import { HIGHLIGHT_GRADIENTS } from '../../../data/highlight/HighlightGradients'
 import type { HighlightColor } from '../../../data/highlight/HighlightColor'
 import './HighlightColorControl.css'
 

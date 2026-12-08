@@ -1,4 +1,4 @@
-import { HighlightColor } from '../highlight/HighlightColor'
+import { HighlightColor } from './HighlightColor'
 
 export type HighlightGradient = {
   readonly start: string

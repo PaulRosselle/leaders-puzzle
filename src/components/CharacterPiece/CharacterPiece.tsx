@@ -7,7 +7,7 @@ import {
   LEADER_OUTLINE,
   PIECE_BACKGROUNDS,
 } from '../../data/asset/CharacterAsset'
-import { HIGHLIGHT_GRADIENTS } from '../../data/asset/HighlightAsset'
+import { HIGHLIGHT_GRADIENTS } from '../../data/highlight/HighlightGradients'
 import type { PieceData } from '../../data/PieceData'
 import { cellStyle } from '../../utils/cellStyle'
 import './CharacterPiece.css'
