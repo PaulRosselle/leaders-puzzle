@@ -1,20 +1,13 @@
 import { memo } from 'react'
 import type { MouseEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import {
-  CHARACTER_ASSETS,
-  CHARACTER_ILLUSTRATIONS,
-  LEADER_OUTLINE,
-  PIECE_BACKGROUNDS,
-} from '../../data/asset/CharacterAsset'
+import { CHARACTER_KEYS, PIECES_ASSETS } from '../../data/asset/CharacterAsset'
 import { HIGHLIGHT_GRADIENTS } from '../../data/highlight/HighlightGradients'
 import type { PieceData } from '../../data/PieceData'
 import { cellStyle } from '../../utils/cellStyle'
 import './CharacterPiece.css'
 import '../Cell/Cell.css'
 import { HighlightStatus } from '../../data/highlight/HighlightStatus'
-import { Team } from '../../gamelogic/enums/Team'
-import { CharacterType } from '../../gamelogic/enums/CharacterType'
 import { useLongPress } from '../../hooks/useLongPress'
 import type { HighlightColor } from '../../data/highlight/HighlightColor'
 import type { Character } from '../../gamelogic/entities/core/Character'
@@ -30,36 +23,6 @@ type CharacterPieceProps = {
   /** Called after a long press (or a right click) on the piece. */
   onLongPress: (piece: PieceData) => void
 }
-
-type PieceLayersProps = {
-  character: CharacterType
-  team: Team
-}
-
-/** Key of each team in the translations (`pieces.team.<key>`). */
-const TEAM_KEYS = {
-  [Team.White]: 'white',
-  [Team.Black]: 'black',
-} as const satisfies Record<Team, string>
-
-/** Team background, leader outline and illustration of a character. */
-const PieceLayers = memo(function PieceLayers({ character, team }: PieceLayersProps) {
-  const { t } = useTranslation('pieces')
-
-  return (
-    <>
-      <img className="character-piece__layer" src={PIECE_BACKGROUNDS[team]} alt={t(`team.${TEAM_KEYS[team]}`)} />
-      {CharacterType.isLeader(character) && (
-        <img className="character-piece__layer" src={LEADER_OUTLINE} alt="" />
-      )}
-      <img
-        className="character-piece__layer"
-        src={CHARACTER_ILLUSTRATIONS[character]}
-        alt={t(`characters.${CHARACTER_ASSETS[character]}.name`)}
-      />
-    </>
-  )
-})
 
 function CharacterPieceView({ piece, highlightColor, target, onSelectTarget, onLongPress }: CharacterPieceProps) {
   const { t } = useTranslation('pieces')
@@ -113,7 +76,11 @@ function CharacterPieceView({ piece, highlightColor, target, onSelectTarget, onL
         />
       )}
       <div className={`character-piece__content ${isHighlighted ? 'character-piece__content--highlighted' : ''}`}>
-        <PieceLayers character={character} team={team} />
+        <img
+          className="character-piece__layer"
+          src={PIECES_ASSETS[team][character]}
+          alt={t(`characters.${CHARACTER_KEYS[character]}.name`)}
+        />
       </div>
       {isHighlighted && (
         <div className="character-piece__shine">
@@ -123,9 +90,10 @@ function CharacterPieceView({ piece, highlightColor, target, onSelectTarget, onL
       {transformedCharacter !== null && (
         <div className="character-piece__transformed">
           <div className="character-piece__transformed-content">
-            <PieceLayers
-              character={transformedCharacter.characterType}
-              team={transformedCharacter.team}
+            <img
+              className="character-piece__layer"
+              src={PIECES_ASSETS[transformedCharacter.team][transformedCharacter.characterType]}
+              alt={t(`characters.${CHARACTER_KEYS[transformedCharacter.characterType]}.name`)}
             />
           </div>
         </div>
