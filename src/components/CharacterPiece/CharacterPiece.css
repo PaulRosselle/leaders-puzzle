@@ -31,7 +31,7 @@
 }
 
 .character-piece__content--highlighted {
-  inset: 6.5%;
+  inset: 5%;
 }
 
 /* No shadow box on the piece when its highlighted. */
@@ -47,7 +47,13 @@
   width: 100%;
   height: 100%;
   border-radius: 50%;
-  object-fit: cover;
+  pointer-events: none;
+
+  background: linear-gradient(
+    45deg,
+    var(--piece-highlight-start) 14.6%,
+    var(--piece-highlight-end) 85.4%
+  );
 }
 
 .character-piece__highlight--animated {
