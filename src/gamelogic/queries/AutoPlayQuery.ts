@@ -1,11 +1,16 @@
 import type { Action } from "../entities/actions/Action";
+import type { GameHistory } from "../entities/actions/GameHistory";
 import type { Character } from "../entities/core/Character";
 import type { InteractionRequest } from "../entities/interactions/InteractionRequest";
 import { InteractionResult } from "../entities/interactions/InteractionResult";
+import type { InteractionTarget } from "../entities/interactions/InteractionTarget";
+import type { Game } from "../entities/projection/Game";
 import type { PlayableCharacterPositions } from "../entities/states/PlayableCharacterPositions";
 import { CharacterType } from "../enums/CharacterType";
 import { InteractionRequestType } from "../enums/interactions/InteractionRequestType";
 import { InteractionResultType } from "../enums/interactions/InteractionResultType";
+import { BoardQuery } from "./BoardQuery";
+import { CharacterTransformQuery } from "./CharacterTransformQuery";
 import { GameQuery } from "./GameQuery";
 
 /**
@@ -18,18 +23,20 @@ export class AutoPlayQuery {
     }
 
     public static getAutoSelectResult(request: InteractionRequest,
-                                      playableCharacterPositions: PlayableCharacterPositions): InteractionResult | null {
-        if (request.getRequestType() !== InteractionRequestType.PlayableCharacterExpected ||
-            !playableCharacterPositions.isMandatory ||
-            request.getLegalTargets().length !== 1) {
+                                      playable: PlayableCharacterPositions,
+                                      game: Game,
+                                      gameHistory: GameHistory): InteractionResult | null {
+        if (request.getRequestType() !== InteractionRequestType.PlayableCharacterExpected) {
             return null;
         }
 
-        return new InteractionResult(
-            InteractionResultType.PositionChosen,
-            request.getContext(),
-            request.getLegalTargets()[0]
-        )
+        const targets = request.getLegalTargets();
+        const target = playable.isMandatory ? 
+            (targets.length === 1 ? targets[0] : undefined) :
+            AutoPlayQuery.findFollowUpTarget(targets, game, gameHistory);
+
+        return target === undefined ? 
+            null : new InteractionResult(InteractionResultType.PositionChosen, request.getContext(), target);
     }
 
     /**
@@ -56,5 +63,25 @@ export class AutoPlayQuery {
 
     private static isAutoCharacterType(character: Character): boolean {
         return character.characterType === CharacterType.Nemesis;
+    }
+
+    private static findFollowUpTarget(targets: readonly InteractionTarget[],
+                                      game: Game,
+                                      gameHistory: GameHistory): InteractionTarget | undefined {
+        const previous = gameHistory.actions.at(-1)?.srcCharacter;
+        if (previous === undefined || !AutoPlayQuery.isFollowUpCharacterType(game, previous)) {
+            return undefined;
+        }
+
+        return targets.find(target => {
+            const character = BoardQuery.getNonNullCharacterAt(game.board, target.getChosenPosition());
+            return character.team === previous.team && AutoPlayQuery.isFollowUpCharacterType(game, character);
+        });
+    }
+
+    private static isFollowUpCharacterType(game: Game, character: Character): boolean {
+        const originalCharacter = CharacterTransformQuery.getOriginalCharacter(game, character);
+        return originalCharacter.characterType === CharacterType.Cub ||
+            originalCharacter.characterType === CharacterType.Hermit;
     }
 }

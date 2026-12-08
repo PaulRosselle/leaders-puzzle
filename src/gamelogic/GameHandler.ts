@@ -129,13 +129,23 @@ export class GameHandler {
         const playable = PlayabilityQuery.getPlayableCharacterPositions(this.game, this.gameHistory);
         const request = this.createSelectionRequest(playable);
 
-        const autoSelectResult = AutoPlayQuery.getAutoSelectResult(request, playable);
-        if (autoSelectResult !== null && await this.tryPlayCharacterAsync(this.getPlayableCharacterFromResult(autoSelectResult))) {
+        const autoSelectResult = AutoPlayQuery.getAutoSelectResult(request, playable, this.game, this.gameHistory);
+        if (autoSelectResult === null) {
+            await this.selectAndPlayCharacterAsync(request);
             return;
         }
 
-        // No auto select or selection refused
-        await this.selectAndPlayCharacterAsync(request);
+        const character = this.getPlayableCharacterFromResult(autoSelectResult);
+        if (await this.playCharacterAsync(character, true)) {
+            return;
+        }
+
+        // Cancelling an automatic selection undoes the action that triggered it.
+        if (playable.isMandatory) {
+            await this.undoLastActionAsync();
+        } else {
+            await this.selectAndPlayCharacterAsync(request);
+        }
     }
 
     private async selectAndPlayCharacterAsync(request: InteractionRequest): Promise<void> {
@@ -144,7 +154,7 @@ export class GameHandler {
 
             switch (result.getResultType()) {
                 case InteractionResultType.PositionChosen:
-                    if (await this.tryPlayCharacterAsync(this.getPlayableCharacterFromResult(result))) {
+                    if (await this.tryPlayCharacterAsync(result)) {
                         return;
                     }
                     break; // No change after a cancellation, we try again to selectAndPlay
@@ -158,7 +168,9 @@ export class GameHandler {
     }
 
     /** Returns false if another character must be selected. */
-    private async tryPlayCharacterAsync(character: Character): Promise<boolean> {
+    private async tryPlayCharacterAsync(selection: InteractionResult): Promise<boolean> {
+        const character = this.getPlayableCharacterFromResult(selection);
+
         // Computed before playing: a cancelled action never modifies the game.
         const cancelUndoesTrigger = AutoPlayQuery.isAutoPlayableCharacter(character, true);
 
@@ -197,7 +209,7 @@ export class GameHandler {
      * the required inputs until the action is complete or cancelled.
      * A cancelled action is never applied to the game.
      */
-    private async playCharacterAsync(playableCharacter: Character): Promise<boolean> {
+    private async playCharacterAsync(playableCharacter: Character, isAutoSelected = false): Promise<boolean> {
         const builder = new ActionBuilder(playableCharacter);
         const resolver = ActionResolverFactory.create(this.game, this.gameHistory, playableCharacter);
 
@@ -216,20 +228,28 @@ export class GameHandler {
                 return true;
             }
 
-            const result = await this.requestInputAsync(this.withSwitchTargets(request));
+            const result = await this.requestInputAsync(this.prepareRequest(request, isAutoSelected));
+
+            // The action being built is dropped, the last applied one is undone.
+            if (result.getResultType() === InteractionResultType.UndoLastAction) {
+                await this.undoLastActionAsync();
+                return true;
+            }
 
             if (this.interruptCharacterPlay(result)) {
-                return this.switchPlayedCharacterAsync(result, request, builder, resolver);
+                return this.switchPlayedCharacterAsync(result);
             }
 
-            builder.addResult(result);
-
-            const feedback = resolver.getNextFeedback(builder);
-            if (feedback !== null) {
-                builder.addFeedback(feedback);
-                await this.listener.onFeedback(this.getCurrentContext(), feedback);
-            }
+            await this.addResultAsync(builder, resolver, result);
         }
+    }
+
+    private prepareRequest(request: InteractionRequest, isAutoSelected = false): InteractionRequest {
+        let preparedRequest = this.withSwitchTargets(request);
+        if (isAutoSelected) {
+            preparedRequest = this.withUndoResult(preparedRequest);
+        }
+        return preparedRequest;
     }
 
     /** Adds the other playable characters to the targets of an action request. */
@@ -257,6 +277,20 @@ export class GameHandler {
         );
     }
 
+    /** Adds undo action within the legal results of an action request. */
+    private withUndoResult(request: InteractionRequest): InteractionRequest {
+        if (this.gameHistory.actions.length === 0) {
+            return request;
+        }
+
+        return new InteractionRequest(
+            request.getRequestType(),
+            request.getContext(),
+            request.getLegalTargets(),
+            [...new Set([...request.getLegalResults(), InteractionResultType.UndoLastAction])]
+        );
+    }
+
     private interruptCharacterPlay(result: InteractionResult): boolean {
         return result.getChosenTarget()?.getTargetType() === InteractionTargetType.PlayableCharacterPosition;
     }
@@ -274,24 +308,11 @@ export class GameHandler {
         }
     }
 
-    private async switchPlayedCharacterAsync(selection: InteractionResult,
-        request: InteractionRequest,
-        builder: ActionBuilder,
-        resolver: ActionResolver): Promise<boolean> {
-        const selectedCharacter = this.getPlayableCharacterFromResult(selection);
-
-        // If the current step is optional (NoChoice allowed), picking another character skips 
-        // it and apply the action. Otherwise the action is abandoned, and the game stays as it was before it.
-        if (request.getLegalResults().includes(InteractionResultType.NoChoice)) {
-            const noChoice = new InteractionResult(InteractionResultType.NoChoice, request.getContext(), null);
-            await this.addResultAsync(builder, resolver, noChoice);
-            this.doAction(resolver.buildAction(builder));
-        } else {
-            await this.listener.onActionUndone(this.getCurrentContext());
-        }
-
+    private async switchPlayedCharacterAsync(selection: InteractionResult): Promise<boolean> {
+        // First, the current action is abandoned, and the game stays as it was before it.
+        await this.listener.onActionUndone(this.getCurrentContext());
         // A cancellation of the new character action is handled by the next actions phase.
-        await this.tryPlayCharacterAsync(selectedCharacter);
+        await this.tryPlayCharacterAsync(selection);
         return true;
     }
 
