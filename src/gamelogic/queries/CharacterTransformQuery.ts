@@ -2,6 +2,7 @@ import { ActionMotion } from "../entities/actions/ActionMotion";
 import { ActionTarget } from "../entities/actions/ActionTarget";
 import { Character } from "../entities/core/Character";
 import { Position } from "../entities/core/Position";
+import type { Game } from "../entities/projection/Game";
 import { TransformedState } from "../entities/projection/TransformedState";
 import { ActionMotionType } from "../enums/ActionMotionType";
 
@@ -94,5 +95,20 @@ export class CharacterTransformQuery {
             new ActionTarget(originCharacter, characterPosition, null),
             new ActionTarget(transformedCharacter, null, characterPosition)
         ]);
+    }
+
+    /**
+     * Gets the original character before its transformation.
+     *
+     * @param game The game instance.
+     * @param character The character to retrieve the original form of.
+     * @returns The original character if the character is transformed, otherwise the character itself.
+     */
+    public static getOriginalCharacter(game: Game, character: Character): Character {
+        const transformedState = game.getTransformedState(character.id);
+        if (transformedState !== null) {
+            return transformedState.characterBefore;
+        }
+        return character;
     }
 }

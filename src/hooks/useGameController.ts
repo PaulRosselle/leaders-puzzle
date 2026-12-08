@@ -35,8 +35,6 @@ export function useGameController(createGameHistory: () => GameHistory | null, a
     const [officialPuzzle, setOfficialPuzzle] = useState<OfficialPuzzle | null>(null)
 
     const [historyLength, setHistoryLength] = useState(0);
-    const [interactionSteps, setInteractionSteps] = useState(0)
-    const pendingUndoRef = useRef(false)
 
     // Motions already shown on screen during the current action, but not yet
     // part of `context`: the engine only applies the action to its state at the
@@ -60,6 +58,7 @@ export function useGameController(createGameHistory: () => GameHistory | null, a
         const syncHistory = () => setHistoryLength(controller.getCurrentHistory().actions.length)
 
         let active = true
+        let lastHistoryLength = 0
         // Replaced once the Nemesis moves of an official puzzle are loaded (before the game starts).
         let autoPlayer = new AutoPlayer(null)
 
@@ -105,7 +104,7 @@ export function useGameController(createGameHistory: () => GameHistory | null, a
             },
             onActionUndone: () => {
                 if (!active) return
-                pendingUndoRef.current = false
+                setMotions([])
                 setContext(controller.getCurrentContext())
                 syncHistory();
             },
@@ -116,14 +115,7 @@ export function useGameController(createGameHistory: () => GameHistory | null, a
                 syncHistory()
 
                 const isIdle = newRequest.getRequestType() === InteractionRequestType.PlayableCharacterExpected;
-
-                if (isIdle && pendingUndoRef.current) {
-                    pendingUndoRef.current = false
-                    if (newRequest.getLegalResults().includes(InteractionResultType.UndoLastAction)) {
-                        controller.undoLastAction(newRequest)
-                        return
-                    }
-                }
+                const length = controller.getCurrentHistory().actions.length
 
                 // Requests answered automatically are never shown to the player.
                 const autoTarget = autoPlayer.findTarget(newRequest, controller.getCurrentHistory())
@@ -136,12 +128,10 @@ export function useGameController(createGameHistory: () => GameHistory | null, a
 
                 // A new action starts (after the previous one was done, cancelled or
                 // undone): `context` is up to date again, so motions are dropped.
-                if (isIdle) {
+                if (isIdle || length !== lastHistoryLength) {
                     setMotions([])
-                    setInteractionSteps(0)
-                } else {
-                    setInteractionSteps((steps) => steps + 1)
                 }
+                lastHistoryLength = length
             },
             onInteractionCleared: () => {
                 if (active) setRequest(null)
@@ -200,28 +190,20 @@ export function useGameController(createGameHistory: () => GameHistory | null, a
         }
     }, [request])
 
-    const results = request?.getLegalResults() ?? [];
-    const isIdle = request?.getRequestType() === InteractionRequestType.PlayableCharacterExpected;
-    const hasProgress = motions.length > 0 || interactionSteps > 1;
-
-    // Cancels an action in progress, otherwise undo the last action.
-    const canUndo = request === null ? false : isIdle ? 
-        results.includes(InteractionResultType.UndoLastAction) : 
-        results.includes(InteractionResultType.CancelAction);
+    const legalResults = request?.getLegalResults()
+    const canUndoLast = legalResults?.includes(InteractionResultType.UndoLastAction) ?? false
+    const canUndo = canUndoLast || (legalResults?.includes(InteractionResultType.CancelAction) ?? false)
 
     const undo = useCallback(() => {
         const controller = controllerRef.current
         if (request === null || controller === null || !canUndo) return
 
-        if (isIdle) {
+        if (canUndoLast) {
             controller.undoLastAction(request)
-            return
+        } else {
+            controller.cancelAction(request)
         }
-        // Defer the undo only if there is a previous action to undo
-        // and the current action has not yet made any changes on screen.
-        pendingUndoRef.current = !hasProgress && historyLength > 0;
-        controller.cancelAction(request);
-    }, [request, canUndo, isIdle, hasProgress, historyLength])
+    }, [request, canUndo, canUndoLast])
 
 
     const restart = useCallback(() => {
