@@ -1,24 +1,12 @@
-import bgWhite from '../../assets/pieces/character_piece_bg_white.webp'
-import bgBlack from '../../assets/pieces/character_piece_bg_black.webp'
-import outlineLeader from '../../assets/pieces/character_piece_outline_leader.webp'
 import { Team } from '../../gamelogic/enums/Team'
 import { CharacterType } from '../../gamelogic/enums/CharacterType'
 
-/** Team background resource name. */
-export const PIECE_BACKGROUNDS: Record<Team, string> = {
-  [Team.White]: bgWhite,
-  [Team.Black]: bgBlack,
-}
+export const TEAM_KEYS = {
+  [Team.White]: 'white',
+  [Team.Black]: 'black',
+} as const satisfies Record<Team, string>
 
-/** Outline resource name for leaders and alternative skins. */
-export const LEADER_OUTLINE: string = outlineLeader
-
-/**
- * Mapping between a CharacterType and its character_piece resource name.
- * This name is also the key of the character in the translations
- * (`pieces.characters.<name>`, see src/i18n/locales).
- */
-export const CHARACTER_ASSETS = {
+export const CHARACTER_KEYS = {
     [CharacterType.Acrobat]: 'acrobat',
     [CharacterType.Archer]: 'archer',
     [CharacterType.Assassin]: 'assassin',
@@ -47,24 +35,25 @@ export const CHARACTER_ASSETS = {
     [CharacterType.EliteArcher]: 'elite_archer',
 } as const satisfies Record<CharacterType, string>
 
-/** Resource name of a character ("claw_launcher"...). */
-export type CharacterAssetName = (typeof CHARACTER_ASSETS)[CharacterType]
-
-/**
- * Automatic import of each character piece illustration.
- */
-const files = import.meta.glob<string>('../../assets/pieces/character_piece_*.webp', {
+const PIECE_FILES = import.meta.glob<string>('../../assets/pieces/*/*.webp', {
   eager: true,
+  query: '?url',
   import: 'default',
 })
 
-export const CHARACTER_ILLUSTRATIONS: Record<CharacterType, string> = {} as Record<CharacterType, string>
-
-for (const [id, asset] of Object.entries(CHARACTER_ASSETS)) {
-  const path = `../../assets/pieces/character_piece_${asset}.webp`
-    const illustration = files[path]
-
-    if (illustration) {
-        CHARACTER_ILLUSTRATIONS[Number(id) as CharacterType] = illustration
+function buildTeamAssets(team: Team): Record<CharacterType, string> {
+  const entries = Object.entries(CHARACTER_KEYS).map(([character, fileName]) => {
+    const path = `../../assets/pieces/${TEAM_KEYS[team]}/${fileName}.webp`
+    const url = PIECE_FILES[path]
+    if (url === undefined) {
+      throw new Error(`Missing piece asset: ${path}`)
     }
+    return [character, url]
+  })
+  return Object.fromEntries(entries) as Record<CharacterType, string>
+}
+
+export const PIECES_ASSETS: Record<Team, Record<CharacterType, string>> = {
+  [Team.White]: buildTeamAssets(Team.White),
+  [Team.Black]: buildTeamAssets(Team.Black),
 }
