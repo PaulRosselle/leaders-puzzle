@@ -7,7 +7,7 @@ import {
   LEADER_OUTLINE,
   PIECE_BACKGROUNDS,
 } from '../../data/asset/CharacterAsset'
-import { HIGHLIGHT_OUTLINES } from '../../data/asset/HighlightAsset'
+import { HIGHLIGHT_GRADIENTS } from '../../data/asset/HighlightAsset'
 import type { PieceData } from '../../data/PieceData'
 import { cellStyle } from '../../utils/cellStyle'
 import './CharacterPiece.css'
@@ -71,6 +71,7 @@ function CharacterPieceView({ piece, highlightColor, target, onSelectTarget, onL
   // The closure is only recreated when the piece is really rendered again;
   // useLongPress keeps the latest callback in a ref.
   const { handlers: longPressHandlers, consumeLongPress } = useLongPress(() => onLongPress(piece))
+  const highlightGradient = HIGHLIGHT_GRADIENTS[highlightColor]
 
   const handleClick = (event: MouseEvent) => {
     // The click that ends a long press is ignored: it must neither select the
@@ -101,10 +102,14 @@ function CharacterPieceView({ piece, highlightColor, target, onSelectTarget, onL
       onClick={handleClick}
     >
       {isHighlighted && (
-        <img
+        <div
           className={`character-piece__highlight ${isAnimated ? 'character-piece__highlight--animated' : ''}`}
-          src={HIGHLIGHT_OUTLINES[highlightColor]}
-          alt={t(isAnimated ? 'highlight.selected' : 'highlight.playable')}
+          style={{
+            '--piece-highlight-start': highlightGradient.start,
+            '--piece-highlight-end': highlightGradient.end,
+          } as React.CSSProperties}
+          role="img"
+          aria-label={t(isAnimated ? 'highlight.selected' : 'highlight.playable')}
         />
       )}
       <div className={`character-piece__content ${isHighlighted ? 'character-piece__content--highlighted' : ''}`}>
