@@ -6,12 +6,13 @@ import type { Character } from "./entities/core/Character";
 import { ActionBuilder } from "./entities/interactions/ActionBuilder";
 import { InteractionContext } from "./entities/interactions/InteractionContext";
 import { InteractionRequest } from "./entities/interactions/InteractionRequest";
-import type { InteractionResult } from "./entities/interactions/InteractionResult";
+import { InteractionResult } from "./entities/interactions/InteractionResult";
 import { InteractionTarget } from "./entities/interactions/InteractionTarget";
 import { Game } from "./entities/projection/Game";
 import { GameCancelledError } from "./entities/states/GameCancelledError";
 import { GameContext } from "./entities/states/GameContext";
 import { GameEndedError } from "./entities/states/GameEndedError";
+import type { PlayableCharacterPositions } from "./entities/states/PlayableCharacterPositions";
 import type { VictoryCondition } from "./entities/states/VictoryCondition";
 import { InteractionRequestType } from "./enums/interactions/InteractionRequestType";
 import { InteractionResultType } from "./enums/interactions/InteractionResultType";
@@ -22,6 +23,7 @@ import { AutoPlayQuery } from "./queries/AutoPlayQuery";
 import { BoardQuery } from "./queries/BoardQuery";
 import { GameQuery } from "./queries/GameQuery";
 import { PlayabilityQuery } from "./queries/PlayabilityQuery";
+import type { ActionResolver } from "./resolvers/ActionResolver";
 
 /**
  * Runs the game logic.
@@ -121,42 +123,58 @@ export class GameHandler {
         }
     }
 
-    /**
-     * Runs one step of the actions phase: checks for a winner, asks which
-     * character to play, then plays it or undoes the last action.
-     */
     private async runActionsPhaseAsync(): Promise<void> {
         this.checkGameEnded();
 
-        const result = await this.selectPlayableCharacterAsync();
+        const playable = PlayabilityQuery.getPlayableCharacterPositions(this.game, this.gameHistory);
+        const request = this.createSelectionRequest(playable);
 
-        switch (result.getResultType()) {
-            case InteractionResultType.PositionChosen: {
-                const character = this.getPlayableCharacterFromResult(result);
-                // Computed before playing: a cancelled action never modifies the game.
-                const isAutoCharacter = AutoPlayQuery.isAutoPlayableCharacter(character, true);
-                const resolved = await this.playCharacterAsync(character);
+        const autoSelectResult = AutoPlayQuery.getAutoSelectResult(request, playable);
+        if (autoSelectResult !== null && await this.tryPlayCharacterAsync(this.getPlayableCharacterFromResult(autoSelectResult))) {
+            return;
+        }
 
-                // The cancellation of an auto action requires to undo the action that forced it.
-                if (!resolved && isAutoCharacter) {
+        // No auto select or selection refused
+        await this.selectAndPlayCharacterAsync(request);
+    }
+
+    private async selectAndPlayCharacterAsync(request: InteractionRequest): Promise<void> {
+        while (true) {
+            const result = await this.requestInputAsync(request);
+
+            switch (result.getResultType()) {
+                case InteractionResultType.PositionChosen:
+                    if (await this.tryPlayCharacterAsync(this.getPlayableCharacterFromResult(result))) {
+                        return;
+                    }
+                    break; // No change after a cancellation, we try again to selectAndPlay
+                case InteractionResultType.UndoLastAction:
                     await this.undoLastActionAsync();
-                }
-                break;
+                    return;
+                default:
+                    throw new Error(`Invalid interaction result: illegal type "${InteractionResultType[result.getResultType()]}" for actions phase`);
             }
-            case InteractionResultType.UndoLastAction:
-                await this.undoLastActionAsync();
-                break;
-            default:
-                throw new Error(
-                    `Invalid interaction result: illegal type "${InteractionResultType[result.getResultType()]}" for actions phase`
-                );
         }
     }
 
-    private selectPlayableCharacterAsync(): Promise<InteractionResult> {
-        const playableCharacterPositions = PlayabilityQuery.getPlayableCharacterPositions(this.game, this.gameHistory);
+    /** Returns false if another character must be selected. */
+    private async tryPlayCharacterAsync(character: Character): Promise<boolean> {
+        // Computed before playing: a cancelled action never modifies the game.
+        const cancelUndoesTrigger = AutoPlayQuery.isAutoPlayableCharacter(character, true);
 
-        const legalTargets = playableCharacterPositions.positions.map(position =>
+        if (await this.playCharacterAsync(character)) {
+            return true;
+        }
+        if (!cancelUndoesTrigger) {
+            return false;
+        }
+
+        await this.undoLastActionAsync();
+        return true;
+    }
+
+    private createSelectionRequest(playable: PlayableCharacterPositions): InteractionRequest {
+        const legalTargets = playable.positions.map(position =>
             new InteractionTarget(InteractionTargetType.PlayableCharacterPosition, position)
         );
 
@@ -166,19 +184,12 @@ export class GameHandler {
             legalResults.push(InteractionResultType.UndoLastAction);
         }
 
-        const selectRequest = new InteractionRequest(
+        return new InteractionRequest(
             InteractionRequestType.PlayableCharacterExpected,
             new InteractionContext(),
             legalTargets,
             legalResults
         );
-
-        const autoSelectResult = AutoPlayQuery.getAutoSelectResult(selectRequest, playableCharacterPositions);
-        if (autoSelectResult !== null) {
-            return Promise.resolve(autoSelectResult);
-        }
-
-        return this.requestInputAsync(selectRequest);
     }
 
     /**
@@ -205,7 +216,13 @@ export class GameHandler {
                 return true;
             }
 
-            builder.addResult(await this.requestInputAsync(request));
+            const result = await this.requestInputAsync(this.withSwitchTargets(request));
+
+            if (this.interruptCharacterPlay(result)) {
+                return this.switchPlayedCharacterAsync(result, request, builder, resolver);
+            }
+
+            builder.addResult(result);
 
             const feedback = resolver.getNextFeedback(builder);
             if (feedback !== null) {
@@ -213,6 +230,69 @@ export class GameHandler {
                 await this.listener.onFeedback(this.getCurrentContext(), feedback);
             }
         }
+    }
+
+    /** Adds the other playable characters to the targets of an action request. */
+    private withSwitchTargets(request: InteractionRequest): InteractionRequest {
+        const context = request.getContext();
+        const excludedIds = [context.getSourceCharacter()?.id, context.getTargetCharacter()?.id];
+
+        // The action's own targets take priority on shared positions.
+        const switchTargets = PlayabilityQuery.getPlayableCharacterPositions(this.game, this.gameHistory).positions
+            .filter(position =>
+                !excludedIds.includes(BoardQuery.getNonNullCharacterAt(this.game.board, position).id) &&
+                !request.getLegalTargets().some(target => target.getChosenPosition().equals(position))
+            )
+            .map(position => new InteractionTarget(InteractionTargetType.PlayableCharacterPosition, position));
+
+        if (switchTargets.length === 0) {
+            return request;
+        }
+
+        return new InteractionRequest(
+            request.getRequestType(),
+            request.getContext(),
+            [...request.getLegalTargets(), ...switchTargets],
+            [...new Set([...request.getLegalResults(), InteractionResultType.PositionChosen])]
+        );
+    }
+
+    private interruptCharacterPlay(result: InteractionResult): boolean {
+        return result.getChosenTarget()?.getTargetType() === InteractionTargetType.PlayableCharacterPosition;
+    }
+
+    /** Adds a result to the action being built, along with its feedback if any. */
+    private async addResultAsync(builder: ActionBuilder,
+        resolver: ActionResolver,
+        result: InteractionResult): Promise<void> {
+        builder.addResult(result);
+
+        const feedback = resolver.getNextFeedback(builder);
+        if (feedback !== null) {
+            builder.addFeedback(feedback);
+            await this.listener.onFeedback(this.getCurrentContext(), feedback);
+        }
+    }
+
+    private async switchPlayedCharacterAsync(selection: InteractionResult,
+        request: InteractionRequest,
+        builder: ActionBuilder,
+        resolver: ActionResolver): Promise<boolean> {
+        const selectedCharacter = this.getPlayableCharacterFromResult(selection);
+
+        // If the current step is optional (NoChoice allowed), picking another character skips 
+        // it and apply the action. Otherwise the action is abandoned, and the game stays as it was before it.
+        if (request.getLegalResults().includes(InteractionResultType.NoChoice)) {
+            const noChoice = new InteractionResult(InteractionResultType.NoChoice, request.getContext(), null);
+            await this.addResultAsync(builder, resolver, noChoice);
+            this.doAction(resolver.buildAction(builder));
+        } else {
+            await this.listener.onActionUndone(this.getCurrentContext());
+        }
+
+        // A cancellation of the new character action is handled by the next actions phase.
+        await this.tryPlayCharacterAsync(selectedCharacter);
+        return true;
     }
 
     /**
