@@ -50,3 +50,7 @@ export function getNextPuzzle(current: OfficialPuzzle,
   if (index === -1) return null
   return sorted[(index + 1) % sorted.length]
 }
+
+export function getLatestPuzzle(): OfficialPuzzle {
+  return OFFICIAL_PUZZLES.reduce((latest, puzzle) => (puzzle.id > latest.id ? puzzle : latest))
+}

@@ -29,11 +29,20 @@ import { PuzzleBadge } from './components/PuzzleBadge/PuzzleBadge'
 import { findPlayerLeader } from './utils/findPlayerLeader'
 import { PuzzleLoader } from './data/puzzle/PuzzleLoader'
 import { PuzzleErrorModal } from './components/PuzzleErrorModal/PuzzleErrorModal'
-import { getNextPuzzle } from './data/puzzle/OfficialPuzzle'
+import { getLatestPuzzle, getNextPuzzle } from './data/puzzle/OfficialPuzzle'
 import { useRestartShortcut } from './hooks/useRestartShortcut'
 
 // Created once, outside the component, so the references stay stable.
-const puzzleRawState = GameUrlReader.getRawState()
+function loadInitialRawState(): string {
+  const rawState = GameUrlReader.getRawState()
+  if (rawState !== null) return rawState
+
+  const { data } = getLatestPuzzle()
+  history.replaceState(null, '', data)
+  return data.slice(1) // Without the "#".
+}
+
+const puzzleRawState = loadInitialRawState()
 // The puzzle is checked once, before any game is started.
 const puzzleCheck = PuzzleLoader.check(puzzleRawState)
 const createGameHistory = () =>
