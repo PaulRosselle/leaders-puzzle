@@ -1,6 +1,6 @@
 import { useRef } from 'react'
 import type { KeyboardEvent } from 'react'
-import { HIGHLIGHT_COLOR_PREVIEWS } from '../../../data/asset/HighlightAsset'
+import { HIGHLIGHT_GRADIENTS } from '../../../data/asset/HighlightAsset'
 import type { HighlightColor } from '../../../data/highlight/HighlightColor'
 import './HighlightColorControl.css'
 
@@ -60,7 +60,8 @@ export function HighlightColorControl({
       onKeyDown={handleKeyDown}
     >
       {options.map((option) => {
-        const selected = option.value === value
+        const selected = option.value === value;
+        const highlightGradient = HIGHLIGHT_GRADIENTS[option.value];
 
         return (
           <button
@@ -73,11 +74,14 @@ export function HighlightColorControl({
             tabIndex={selected ? 0 : -1}
             onClick={() => onChange(option.value)}
           >
-            <img
+            <div
               className="highlight-colors__preview"
-              src={HIGHLIGHT_COLOR_PREVIEWS[option.value]}
-              alt=""
-              draggable={false}
+              style={{
+                '--highlight-start': highlightGradient.start,
+                '--highlight-end': highlightGradient.end,
+              } as React.CSSProperties}
+              role="img"
+              aria-hidden="true"
             />
 
             {selected && (
