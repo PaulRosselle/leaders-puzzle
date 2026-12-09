@@ -44,7 +44,7 @@ export function createHash(gameHistory: GameHistory): string {
     // Same order as Java. Since pieces are partitioned by team below, the relative
     // order inside each team (type, then q/r/s) is the same as the Java sort.
     const characterPositions = BoardQuery.findCharacterPositions(game.board, null, null)
-        .toSorted(CharacterPosition.byCharacterAndCoordinates);
+        .sort(CharacterPosition.byCharacterAndCoordinates);
 
     const playable = PlayabilityQuery.getPlayableCharacterPositions(game, gameHistory);
     const playableKeys = new Set(playable.positions.map(toPositionKey));
