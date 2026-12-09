@@ -13,10 +13,10 @@ export class GameStateSerializer {
         for (const state of characterStates) {
             const character = state.getCharacter();
 
-            const characterType = character.characterType;
-            const isFrog = characterType === CharacterType.Frog && state.getTransformedCharacter() !== null;
+            const original = state.getTransformedCharacter();
+            const isFrog = original !== null && character.characterType === CharacterType.Frog;
+            const characterId = getCharacterExportId(isFrog ? original.characterType : character.characterType);
 
-            const characterId = getCharacterExportId(characterType);
             const position = PositionLabelMapper.toLabel(state.getPosition());
 
             const entry = `${position}:${characterId}${isFrog ? "f" : ""}`;
