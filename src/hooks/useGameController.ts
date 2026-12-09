@@ -12,6 +12,7 @@ import { GameCancelledError } from '../gamelogic/entities/states/GameCancelledEr
 import { InteractionRequestType } from '../gamelogic/enums/interactions/InteractionRequestType'
 import { InteractionResultType } from '../gamelogic/enums/interactions/InteractionResultType'
 import { createHash } from '../utils/hashGameState'
+import { HistoryQuery } from '../gamelogic/queries/HistoryQuery'
 import { AutoPlayer } from '../data/controller/AutoPlayer'
 import { loadNemesisMoves } from '../data/controller/NemesisMoves'
 import { markPuzzleCompleted } from '../data/puzzle/CompletedPuzzles'
@@ -193,26 +194,14 @@ export function useGameController(createGameHistory: () => GameHistory | null, a
 
     const legalResults = request?.getLegalResults()
     const canUndoLast = legalResults?.includes(InteractionResultType.UndoLastAction) ?? false
-    const canUndo = canUndoLast || (legalResults?.includes(InteractionResultType.CancelAction) ?? false)
+    // Once the game is over there is no request left: the game is replayed up to before its last move.
+    const canUndoAfterEnd = gameResult !== null && historyLength > 0
+    const canUndo = canUndoLast || canUndoAfterEnd || (legalResults?.includes(InteractionResultType.CancelAction) ?? false)
 
-    const undo = useCallback(() => {
+    /** Restarts the game on `gameHistory`; ignored while a restart is in progress. */
+    const replay = useCallback((gameHistory: GameHistory) => {
         const controller = controllerRef.current
-        if (request === null || controller === null || !canUndo) return
-
-        if (canUndoLast) {
-            controller.undoLastAction(request)
-        } else {
-            controller.cancelAction(request)
-        }
-    }, [request, canUndo, canUndoLast])
-
-
-    const restart = useCallback(() => {
-        const controller = controllerRef.current
-        const gameHistory = createGameHistory() // Fresh history: never reuse a played one.
-
-        // Also ignores a second click while the restart is in progress.
-        if (controller === null || gameHistory === null || restartingRef.current) return
+        if (controller === null || restartingRef.current) return
 
         restartingRef.current = true
         generationRef.current += 1
@@ -224,7 +213,27 @@ export function useGameController(createGameHistory: () => GameHistory | null, a
             .finally(() => {
                 restartingRef.current = false
             })
-    }, [createGameHistory])
+    }, [])
+
+    const undo = useCallback(() => {
+        const controller = controllerRef.current
+        if (controller === null || !canUndo) return
+
+        if (canUndoAfterEnd) {
+            replay(HistoryQuery.withoutLastMove(controller.getCurrentHistory()))
+        } else if (request !== null) {
+            if (canUndoLast) {
+                controller.undoLastAction(request)
+            } else {
+                controller.cancelAction(request)
+            }
+        }
+    }, [request, canUndo, canUndoLast, canUndoAfterEnd, replay])
+
+    const restart = useCallback(() => {
+        const gameHistory = createGameHistory() // Fresh history: never reuse a played one.
+        if (gameHistory !== null) replay(gameHistory)
+    }, [createGameHistory, replay])
 
     const canRestart = historyLength > 0 || motions.length > 0 || gameResult !== null;
 

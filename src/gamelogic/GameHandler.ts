@@ -22,6 +22,7 @@ import { GameFactory } from "./factories/GameFactory";
 import { AutoPlayQuery } from "./queries/AutoPlayQuery";
 import { BoardQuery } from "./queries/BoardQuery";
 import { GameQuery } from "./queries/GameQuery";
+import { HistoryQuery } from "./queries/HistoryQuery";
 import { PlayabilityQuery } from "./queries/PlayabilityQuery";
 import type { ActionResolver } from "./resolvers/ActionResolver";
 
@@ -356,12 +357,10 @@ export class GameHandler {
             throw new Error("Cannot undo an action when no action was done");
         }
 
-        let playerActionUndone = false;
-        while (!playerActionUndone && this.gameHistory.actions.length > 0) {
-            const lastAction = this.gameHistory.actions.pop()!;
-            playerActionUndone = !AutoPlayQuery.isAutoCancellableAction(lastAction);
-
-            new ActionHandler(this.game, lastAction).undoAction();
+        const start = HistoryQuery.getLastMoveStartIndex(this.gameHistory.actions);
+        // Most recent action first.
+        for (const action of this.gameHistory.actions.splice(start).reverse()) {
+            new ActionHandler(this.game, action).undoAction();
         }
 
         await this.listener.onActionUndone(this.getCurrentContext());
