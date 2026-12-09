@@ -2,8 +2,8 @@
   "title": "Paramètres",
   "close": "Fermer",
   "coordinates": {
-    "title": "Indices plateau",
-    "description": "Affiche les coordonnées de chaque case du plateau"
+    "title": "Coordonnées du plateau",
+    "description": "Affiche les coordonnées de chaque case sur le plateau"
   },
   "animationSpeed": {
     "title": "Vitesse d’animation",
