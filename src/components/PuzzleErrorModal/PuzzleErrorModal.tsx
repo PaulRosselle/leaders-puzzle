@@ -6,6 +6,7 @@ import { CharacterType } from '../../gamelogic/enums/CharacterType'
 import { Team } from '../../gamelogic/enums/Team'
 import { Modal } from '../Modal/Modal'
 import './PuzzleErrorModal.css'
+import { CHARACTER_KEYS } from '../../data/asset/CharacterAsset'
 
 type PuzzleErrorModalProps = {
   errors: readonly PuzzleError[]
@@ -13,31 +14,32 @@ type PuzzleErrorModalProps = {
 }
 
 type Translate = TFunction<'puzzleErrors'>
+type TranslatePieces = TFunction<'pieces'>
 
-function describeError(error: PuzzleError, t: Translate): string {
+function describeError(error: PuzzleError, tErrors: Translate, tPieces: TranslatePieces): string {
   switch (error.code) {
     case 'emptyPlayerTeam':
-      return t('errors.emptyPlayerTeam')
+      return tErrors('errors.emptyPlayerTeam')
     case 'unknownCharacter':
-      return t('errors.unknownCharacter', { characterId: error.characterId })
+      return tErrors('errors.unknownCharacter', { characterId: error.characterId })
     case 'unexpected':
-      return t('errors.unexpected')
+      return tErrors('errors.unexpected')
     case 'frogLimit':
-      return t('errors.frogLimit')
+      return tErrors('errors.frogLimit')
     case 'leaderTransformedIntoFrog':
-      return t('errors.leaderTransformedIntoFrog')
+      return tErrors('errors.leaderTransformedIntoFrog')
     case 'leaderMissing':
-      return t('errors.leaderMissing', { team: describeTeam(error.team, t) })
+      return tErrors('errors.leaderMissing', { team: describeTeam(error.team, tErrors) })
     case 'leaderCaptured':
-      return t('errors.leaderCaptured', { team: describeTeam(error.team, t) })
+      return tErrors('errors.leaderCaptured', { team: describeTeam(error.team, tErrors) })
     case 'leaderSurrounded':
-      return t('errors.leaderSurrounded', { team: describeTeam(error.team, t) })
+      return tErrors('errors.leaderSurrounded', { team: describeTeam(error.team, tErrors) })
     case 'oneLeaderPerTeam':
-      return t('errors.oneLeaderPerTeam')
+      return tErrors('errors.oneLeaderPerTeam')
     case 'onePerTeamCharacter':
-      return t('errors.onePerTeamCharacter', { character: CharacterType[error.characterType] })
+      return tErrors('errors.onePerTeamCharacter', { character: tPieces(`characters.${CHARACTER_KEYS[error.characterType]}.name`) })
     case 'hermitAndCubLimit':
-      return t('errors.hermitAndCubLimit')
+      return tErrors('errors.hermitAndCubLimit')
   }
 }
 
@@ -47,7 +49,8 @@ function describeTeam(team: Team, t: Translate): string {
 
 /** Tells the player why the puzzle of the URL cannot be played. */
 export function PuzzleErrorModal({ errors, onClose }: PuzzleErrorModalProps) {
-  const { t } = useTranslation('puzzleErrors')
+  const { t: tErrors } = useTranslation('puzzleErrors')
+  const { t: tPieces } = useTranslation('pieces')
   const closeRef = useRef<HTMLButtonElement>(null)
 
   return (
@@ -58,20 +61,20 @@ export function PuzzleErrorModal({ errors, onClose }: PuzzleErrorModalProps) {
       panelClassName="puzzle-error-modal"
     >
       <h2 id="puzzle-error-modal-title" className="puzzle-error-modal__title">
-        {t('title')}
+        {tErrors('title')}
       </h2>
 
-      <p className="puzzle-error-modal__intro">{t('intro')}</p>
+      <p className="puzzle-error-modal__intro">{tErrors('intro')}</p>
 
       <ul className="puzzle-error-modal__list">
         {errors.map((error, index) => (
-          <li key={index}>{describeError(error, t)}</li>
+          <li key={index}>{describeError(error, tErrors, tPieces)}</li>
         ))}
       </ul>
 
       <div className="puzzle-error-modal__footer">
         <button ref={closeRef} type="button" className="puzzle-error-modal__close" onClick={onClose}>
-          {t('close')}
+          {tErrors('close')}
         </button>
       </div>
     </Modal>
