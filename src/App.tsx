@@ -127,7 +127,7 @@ export default function App() {
   return (
     <>
       <Board
-        background={BoardBackground.Default}
+        background={settings.boardBackground}
         pieces={pieces}
         markers={markers}
         targetsByPosition={targetsByPosition}

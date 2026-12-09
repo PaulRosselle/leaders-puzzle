@@ -17,6 +17,11 @@
   "highlightColor": {
     "title": "Couleur de surbrillance"
   },
+  "boardBackground": {
+    "title": "Thème du plateau",
+    "default": "Clair",
+    "dark": "Sombre"
+  },
   "toolbarPosition": {
     "title": "Position de la barre d’actions",
     "description": "Place la barre d’actions à gauche ou à droite de l’écran",

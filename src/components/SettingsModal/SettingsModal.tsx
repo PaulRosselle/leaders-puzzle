@@ -12,6 +12,7 @@ import { Slider } from '../controls/Slider'
 import { Switch } from '../controls/Switch'
 import { SettingRow } from './SettingRow'
 import './SettingsModal.css'
+import { BoardBackground } from '../../data/board/BoardBackground'
 import { HighlightColor } from '../../data/highlight/HighlightColor'
 import { HighlightColorControl, type HighlightColorOption } from '../controls/HighlightColorControl/HighlightColorControl'
 
@@ -40,6 +41,11 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
   const toolbarPositionOptions: readonly SegmentedOption<ToolbarPosition>[] = TOOLBAR_POSITIONS.map(
     (position) => ({ value: position, label: t(`toolbarPosition.${position}`) }),
   )
+  // SegmentedControl works with strings, whereas BoardBackground is a numeric enum.
+  const boardBackgroundOptions: readonly SegmentedOption<string>[] = [
+    { value: String(BoardBackground.Default), label: t('boardBackground.default') },
+    { value: String(BoardBackground.Dark), label: t('boardBackground.dark') },
+  ]
   const speedIndex = Math.max(0, ANIMATION_SPEED_LEVELS.indexOf(settings.animationSpeed))
 
   return (
@@ -114,6 +120,20 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
               options={HIGHLIGHT_COLOR_OPTIONS}
               value={settings.highlightColor}
               onChange={(highlightColor) => updateSettings({ highlightColor })}
+              {...a11y}
+            />
+          )}
+        </SettingRow>
+
+        <SettingRow
+          id="setting-board-background"
+          title={t('boardBackground.title')}
+        >
+          {(a11y) => (
+            <SegmentedControl
+              options={boardBackgroundOptions}
+              value={String(settings.boardBackground)}
+              onChange={(boardBackground) => updateSettings({ boardBackground: Number(boardBackground) as BoardBackground })}
               {...a11y}
             />
           )}
