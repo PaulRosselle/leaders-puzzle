@@ -9,11 +9,11 @@ export class CharacterState {
 
     public constructor(character: Character,
                        position: Position, 
-                       mandatory: boolean,
+                       playable: boolean,
                        transformedCharacter: Character | null) {
         this.character = character;
         this.position = position;
-        this.playable = mandatory;
+        this.playable = playable;
         this.transformedCharacter = transformedCharacter;
 
         Object.freeze(this);

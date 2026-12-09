@@ -220,3 +220,13 @@
   color: var(--end-game-surface);
   outline: none;
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .end-game--showing,
+  .end-game--hiding {
+    animation: none;
+  }
+}
+.end-game:focus {
+  outline: none;
+}

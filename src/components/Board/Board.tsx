@@ -77,7 +77,7 @@ export function Board({
               highlightColor={highlightColor}
               target={targetsByPosition.get(positionKey(piece.position))}
               onSelectTarget={onSelectTarget}
-              onLongPress={() => onCharacterLongPress(piece)}
+              onLongPress={onCharacterLongPress}
             />
           )
         })}

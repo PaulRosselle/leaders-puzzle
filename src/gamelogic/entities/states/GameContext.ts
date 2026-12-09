@@ -19,7 +19,7 @@ export class GameContext {
                 new CharacterState(
                     characterPosition.character,
                     characterPosition.position,
-                    playableCharacterPositions.includes(characterPosition.position),
+                    playableCharacterPositions.some(p => p.equals(characterPosition.position)),
                     transformedState !== null ? transformedState.characterBefore : null
                 )
             );
