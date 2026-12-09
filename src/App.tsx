@@ -14,8 +14,6 @@ import { HighlightStatus } from './data/highlight/HighlightStatus'
 import { EndGameModal } from './components/EndGameModal/EndGameModal'
 import { Toolbar } from './components/Toolbar/Toolbar'
 import { openInEditor } from './utils/openInEditor'
-import { GameUrlReader } from './data/parser/import/GameUrlReader'
-import { reloadWithPuzzle } from './utils/reloadWithPuzzle'
 import { ImportModal } from './components/ImportModal/ImportModal'
 import { useSettings } from './settings/useSettings'
 import { useLanguageSync } from './hooks/useLanguageSync'
@@ -29,31 +27,41 @@ import { PuzzleBadge } from './components/PuzzleBadge/PuzzleBadge'
 import { findPlayerLeader } from './utils/findPlayerLeader'
 import { PuzzleLoader } from './data/puzzle/PuzzleLoader'
 import { PuzzleErrorModal } from './components/PuzzleErrorModal/PuzzleErrorModal'
-import { getLatestPuzzle, getNextPuzzle } from './data/puzzle/OfficialPuzzle'
+import { getNextPuzzle } from './data/puzzle/OfficialPuzzle'
 import { useRestartShortcut } from './hooks/useRestartShortcut'
+import { useCurrentPuzzle } from './hooks/useCurrentPuzzle'
 
-// Created once, outside the component, so the references stay stable.
-function loadInitialRawState(): string {
-  const rawState = GameUrlReader.getRawState()
-  if (rawState !== null) return rawState
-
-  const { data } = getLatestPuzzle()
-  history.replaceState(null, '', data)
-  return data.slice(1) // Without the "#".
-}
-
-const puzzleRawState = loadInitialRawState()
-// The puzzle is checked once, before any game is started.
-const puzzleCheck = PuzzleLoader.check(puzzleRawState)
-const createGameHistory = () =>
-  puzzleCheck.status === 'valid' ? GameLoader.fromRawState(puzzleRawState) : null
 const animator = new ActionAnimator()
 
 function compareForShine(a: PieceData, b: PieceData): number {
   return a.position.getQ() - b.position.getQ() || a.position.getR() - b.position.getR()
 }
 
+/**
+ * Chooses the puzzle to play. The screen is remounted (`key`) on every
+ * selection, so everything tied to the previous game (game controller, modals,
+ * notification, board DOM and its running animations) is reset without a reload.
+ */
 export default function App() {
+  const { rawState, attempt, selectPuzzle } = useCurrentPuzzle()
+
+  return <PuzzleScreen key={attempt} rawState={rawState} onSelectPuzzle={selectPuzzle} />
+}
+
+type PuzzleScreenProps = {
+  /** Raw puzzle (URL hash without "#"). */
+  rawState: string
+  onSelectPuzzle: (code: string) => void
+}
+
+function PuzzleScreen({ rawState, onSelectPuzzle }: PuzzleScreenProps) {
+  // The puzzle is checked once per screen, before any game is started.
+  const puzzleCheck = useMemo(() => PuzzleLoader.check(rawState), [rawState])
+  const createGameHistory = useCallback(
+    () => (puzzleCheck.status === 'valid' ? GameLoader.fromRawState(rawState) : null),
+    [puzzleCheck, rawState],
+  )
+
   const [importOpen, setImportOpen] = useState(false)
   const { settings } = useSettings()
   useLanguageSync()
@@ -67,10 +75,10 @@ export default function App() {
     (piece: PieceData) => toggleNotification(createNotificationData(piece)),
     [toggleNotification],
   )
-  
+
   const { context, request, motions, gameResult, officialPuzzle, selectTarget, cancel, undo, canUndo, restart, canRestart } =
     useGameController(createGameHistory, animator)
-    
+
   const nextPuzzle = useMemo(
     () => (officialPuzzle ? getNextPuzzle(officialPuzzle, settings.puzzleSort) : null),
     [officialPuzzle, settings.puzzleSort],
@@ -101,7 +109,7 @@ export default function App() {
         .map((piece) => piece.id),
     [pieces],
   )
-  
+
   useEffect(() => {
     animator.setSpeedMultiplier(getAnimationDurationMultiplier(settings.animationSpeed))
   }, [settings.animationSpeed])
@@ -140,21 +148,21 @@ export default function App() {
       <Toolbar
         position={settings.toolbarPosition}
         showLabels={settings.showToolbarLabels}
-        actions={{ undo, restart, edit: () => { if (context) openInEditor(context) }, 
+        actions={{ undo, restart, edit: () => { if (context) openInEditor(context) },
           grid: () => setPuzzlesOpen(true),
-          import: () => setImportOpen(true ), 
-          settings: () => setSettingsOpen(true) 
+          import: () => setImportOpen(true),
+          settings: () => setSettingsOpen(true)
         }}
         disabled={{ undo: !canUndo, restart: !canRestart, edit: context === null }}
       />
       <CharacterNotification data={notification} onClose={hideNotification} />
       {importOpen && (
-        <ImportModal onSubmit={reloadWithPuzzle} onClose={() => setImportOpen(false)} />
+        <ImportModal onSubmit={onSelectPuzzle} onClose={() => setImportOpen(false)} />
       )}
       {puzzlesOpen && (
         <OfficialPuzzlesModal
           currentPuzzleId={officialPuzzle?.id ?? null}
-          onSelect={reloadWithPuzzle} 
+          onSelect={onSelectPuzzle}
           onClose={() => setPuzzlesOpen(false)}
         />
       )}
@@ -166,7 +174,7 @@ export default function App() {
         <EndGameModal
           playerWon={gameResult.playerWon}
           leader={playerLeader}
-          onNextPuzzle={nextPuzzle ? () => reloadWithPuzzle(nextPuzzle.data) : undefined}
+          onNextPuzzle={nextPuzzle ? () => onSelectPuzzle(nextPuzzle.data) : undefined}
           onClosed={() => setDismissedResult(gameResult)}
         />
       )}

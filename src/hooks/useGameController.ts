@@ -49,6 +49,7 @@ export function useGameController(createGameHistory: () => GameHistory | null, a
     useEffect(() => {
         const gameHistory = createGameHistory()
         if (gameHistory === null) {
+            setOfficialPuzzle(null) // No stale badge from a previous puzzle.
             return
         }
 
@@ -175,7 +176,7 @@ export function useGameController(createGameHistory: () => GameHistory | null, a
             setGameResult(null)
             void controller.dispose()
         }
-    }, [animator])
+    }, [animator, createGameHistory])
 
     const selectTarget = useCallback(
         (target: InteractionTarget) => {
