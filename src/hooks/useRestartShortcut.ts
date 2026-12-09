@@ -7,21 +7,21 @@ import { useEffect } from 'react'
 export function useRestartShortcut(canRestart: boolean, restart: () => void) {
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
-      // `event.key` depends on the keyboard layout, so it also works on AZERTY.
-      const isRestartShortcut =
-        (event.ctrlKey || event.metaKey) && !event.shiftKey && !event.altKey && event.key.toLowerCase() === 'r'
+      const isRestartShortcut = (event.ctrlKey || event.metaKey) && !event.shiftKey && !event.altKey && event.key.toLowerCase() === 'r'
 
-      // Ignore auto-repeat so that holding the keys down restarts only once.
-      if (!isRestartShortcut || event.repeat) {
+      if (!isRestartShortcut) return
+
+      // Keys held down: never reload the page right after a restart.
+      if (event.repeat) {
+        event.preventDefault()
         return
       }
 
-      // Prevent the browser from reloading the page.
-      event.preventDefault()
+      // Nothing to restart: the browser reloads the page as usual.
+      if (!canRestart) return
 
-      if (canRestart) {
-        restart()
-      }
+      event.preventDefault()
+      restart()
     }
 
     window.addEventListener('keydown', handleKeyDown)
