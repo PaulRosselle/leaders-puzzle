@@ -62,7 +62,7 @@ export class PuzzleValidator {
             }
 
             const hermitOrCub = PuzzleValidator.getOriginalCharacterIfOfType(game, character, PuzzleValidator.HERMIT_AND_CUB_TYPES);
-            if (hermitOrCub !== null) {
+            if (hermitOrCub !== null && character.team === playerTeam) {
                 playerHermitsAndCubs.push(hermitOrCub);
             }
         }
