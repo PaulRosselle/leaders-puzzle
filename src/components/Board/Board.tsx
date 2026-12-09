@@ -1,5 +1,4 @@
-import boardImage from '../../assets/board.webp'
-import { BOARD_CELLS } from '../../data/BoardCells'
+import { BOARD_CELLS } from '../../data/board/BoardCells'
 import type { MarkerData } from '../../data/marker/MarkerData'
 import type { PieceData } from '../../data/PieceData'
 import { positionKey } from '../../utils/positionKey'
@@ -11,8 +10,11 @@ import './Board.css'
 import { PositionLabelMapper } from '../../data/parser/PositionLabelMapper'
 import { useMemo, type ReactNode } from 'react'
 import type { HighlightColor } from '../../data/highlight/HighlightColor'
+import type { BoardBackground } from '../../data/board/BoardBackground'
+import { BOARD_ASSETS } from '../../data/board/BoardAsset'
 
 type BoardProps = {
+  background: BoardBackground
   pieces: PieceData[]
   markers: MarkerData[]
   /** Legal targets of the current request, indexed by positionKey. */
@@ -28,6 +30,7 @@ type BoardProps = {
 }
 
 export function Board({
+  background,
   pieces,
   markers,
   targetsByPosition,
@@ -48,7 +51,7 @@ export function Board({
     // handler happened outside of a legal target: it cancels the action.
     <div className="board" onClick={onCancel}>
       <div className="board__stage">
-        <img className="board__image" src={boardImage} alt="" />
+        <img className="board__image" src={BOARD_ASSETS[background]} alt="" />
 
         {BOARD_CELLS.map((position) => {
           const key = positionKey(position)

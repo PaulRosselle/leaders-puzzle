@@ -5,6 +5,7 @@
   background: rgba(0, 0, 0, 0.66);
   cursor: pointer;
   --end-game-surface: #1c1e20;
+  --end-game-image-filter: brightness(0.95) saturate(0.9);
 
   /* Lets the stage be sized from the available height (cqh below). */
   container-type: size;
@@ -72,6 +73,8 @@
   background-size: contain;
   background-repeat: no-repeat;
   background-position: center bottom;
+  
+  filter: var(--end-game-image-filter);
 }
 
 .end-game__title-bar {
@@ -102,6 +105,8 @@
   flex: 0 1 auto;
   min-width: 0;
   object-fit: contain;
+
+  filter: var(--end-game-image-filter);
 }
 
 .end-game__side--right {

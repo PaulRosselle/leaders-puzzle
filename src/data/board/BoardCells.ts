@@ -1,4 +1,4 @@
-import { Position } from '../gamelogic/entities/core/Position'
+import { Position } from '../../gamelogic/entities/core/Position'
 
 function buildCells(radius: number): Position[] {
     const cells: Position[] = []

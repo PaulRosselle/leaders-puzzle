@@ -17,6 +17,11 @@
   "highlightColor": {
     "title": "Highlight color"
   },
+  "boardBackground": {
+    "title": "Board theme",
+    "default": "Light",
+    "dark": "Dark"
+  },
   "toolbarPosition": {
     "title": "Toolbar position",
     "description": "Places the toolbar on the left or right of the screen",

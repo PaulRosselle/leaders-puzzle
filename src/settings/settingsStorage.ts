@@ -1,3 +1,4 @@
+import { BoardBackground } from '../data/board/BoardBackground'
 import { HighlightColor } from '../data/highlight/HighlightColor'
 import {
   ANIMATION_SPEED_LEVELS,
@@ -41,6 +42,10 @@ export function loadSettings(): Settings {
       highlightColor: pickOption(record.highlightColor,
         Object.values(HighlightColor).filter((value): value is HighlightColor => typeof value === 'number'),
         DEFAULT_SETTINGS.highlightColor,
+      ),
+      boardBackground: pickOption(record.boardBackground,
+        Object.values(BoardBackground).filter((value): value is BoardBackground => typeof value === 'number'),
+        DEFAULT_SETTINGS.boardBackground,
       ),
       toolbarPosition: pickOption(record.toolbarPosition, TOOLBAR_POSITIONS, DEFAULT_SETTINGS.toolbarPosition),
       showToolbarLabels: pickBoolean(record.showToolbarLabels, DEFAULT_SETTINGS.showToolbarLabels),

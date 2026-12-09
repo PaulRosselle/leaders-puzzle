@@ -31,6 +31,7 @@ import { PuzzleLoader } from './data/puzzle/PuzzleLoader'
 import { PuzzleErrorModal } from './components/PuzzleErrorModal/PuzzleErrorModal'
 import { getLatestPuzzle, getNextPuzzle } from './data/puzzle/OfficialPuzzle'
 import { useRestartShortcut } from './hooks/useRestartShortcut'
+import { BoardBackground } from './data/board/BoardBackground'
 
 // Created once, outside the component, so the references stay stable.
 function loadInitialRawState(): string {
@@ -126,6 +127,7 @@ export default function App() {
   return (
     <>
       <Board
+        background={settings.boardBackground}
         pieces={pieces}
         markers={markers}
         targetsByPosition={targetsByPosition}
