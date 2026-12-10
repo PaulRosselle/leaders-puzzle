@@ -4,6 +4,8 @@ import { useTranslation } from 'react-i18next'
 import { END_GAME_LEADERS, END_GAME_STYLES, EndGameType } from '../../data/asset/EndGameAsset'
 import type { CharacterType } from '../../gamelogic/enums/CharacterType'
 import './EndGameModal.css'
+import { useRestoreFocus } from '../../hooks/useRestoreFocus'
+import { trapTab } from '../../utils/focusTrap'
 
 type Phase = 'showing' | 'shown' | 'hiding'
 
@@ -24,6 +26,9 @@ export function EndGameModal({ playerWon, leader, onNextPuzzle, onClosed }: EndG
   const [phase, setPhase] = useState<Phase>('showing')
   const dialogRef = useRef<HTMLDivElement>(null)
   const firstButtonRef = useRef<HTMLButtonElement>(null)
+
+  // Gives the focus back to the opener once the modal is gone.
+  useRestoreFocus()
 
   const resultKey = playerWon ? 'victory' : 'defeat'
   const type = playerWon ? EndGameType.Victory : EndGameType.Defeat
@@ -47,7 +52,11 @@ export function EndGameModal({ playerWon, leader, onNextPuzzle, onClosed }: EndG
     if (event.key === 'Escape') {
       event.preventDefault()
       close()
+      return
     }
+
+    // Keeps the focus inside the dialog.
+    trapTab(event, dialogRef.current)
   }
 
   const handleAnimationEnd = (event: AnimationEvent) => {
