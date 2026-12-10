@@ -69,11 +69,11 @@
   max-width: 100%;
   object-fit: contain;
   object-position: bottom;
-  
+
   background-size: contain;
   background-repeat: no-repeat;
   background-position: center bottom;
-  
+
   filter: var(--end-game-image-filter);
 }
 
@@ -123,7 +123,7 @@
   justify-content: center;
   text-align: center;
   line-height: 1.1;
-  white-space: normal; 
+  white-space: normal;
   overflow: visible;
   overflow-wrap: anywhere;
   text-wrap: balance;
@@ -168,7 +168,7 @@
   border-left: var(--sub-border) solid var(--end-color);
   border-right: var(--sub-border) solid var(--end-color);
   border-bottom: var(--sub-border) solid var(--end-color);
-    
+
   border-radius: 0 0 calc(var(--bar-h) * 2 / 15) calc(var(--bar-h) * 2 / 15);
 }
 
@@ -212,19 +212,46 @@
   border: calc(var(--bar-h) / 30) solid var(--end-color);
   border-radius: calc(var(--bar-h) * 2 / 15);
   cursor: pointer;
+  transition:
+    background-color 120ms ease,
+    color 120ms ease,
+    transform 80ms ease;
 }
 
-.end-game__button:hover,
-.end-game__button:focus-visible {
+/*
+ * Hover (mouse) = filled button. Only on devices that really hover, to avoid
+ * a "stuck" hover after a tap.
+ */
+@media (hover: hover) {
+  .end-game__button:hover {
+    background: var(--end-color);
+    color: var(--end-game-surface);
+  }
+}
+
+.end-game__button:active {
   background: var(--end-color);
   color: var(--end-game-surface);
-  outline: none;
+  transform: scale(0.96);
+}
+
+/*
+ * Focused button = outer ring (always, even when the focus was given by the
+ * script after a mouse click: it shows which button is the default one).
+ */
+.end-game__button:focus {
+  outline: max(2px, calc(var(--bar-h) / 30)) solid var(--end-color);
+  outline-offset: max(1px, calc(var(--bar-h) / 40));
 }
 
 @media (prefers-reduced-motion: reduce) {
   .end-game--showing,
   .end-game--hiding {
     animation: none;
+  }
+
+  .end-game__button {
+    transition: none;
   }
 }
 .end-game:focus {

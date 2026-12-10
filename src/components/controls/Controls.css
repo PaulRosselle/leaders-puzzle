@@ -54,6 +54,11 @@
   transform: translateX(20px);
 }
 
+/* The ring is drawn on the track (below): removes the browser one around the button. */
+.switch:focus-visible {
+  outline: none;
+}
+
 .switch:focus-visible .switch__track {
   outline: 2px solid var(--control-accent);
   outline-offset: 3px;
