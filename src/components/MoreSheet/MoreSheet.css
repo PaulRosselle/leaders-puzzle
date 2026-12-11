@@ -1,0 +1,82 @@
+/* Read by screen readers (title of the dialog), not displayed. */
+.more-sheet__title {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---------- Actions: a grid of tiles ---------- */
+
+.more-sheet__grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.more-sheet__item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 72px;
+  padding: 8px 4px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--bar-card-bg);
+  color: var(--text-1);
+  cursor: pointer;
+  transition: background-color 120ms ease;
+}
+
+.more-sheet__item .toolbar__icon {
+  flex: none;
+  width: 24px;
+  height: 24px;
+}
+
+/* Long labels ("Ouvrir dans l’éditeur") go on two lines. */
+.more-sheet__label {
+  max-width: 100%;
+  font-family: var(--font-title);
+  font-size: 15px;
+  line-height: 1.05;
+  letter-spacing: 0.04em;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+@media (hover: hover) {
+  .more-sheet__item:not(:disabled):hover {
+    background: var(--bar-hover-bg);
+  }
+}
+
+.more-sheet__item:not(:disabled):active {
+  background: var(--bar-hover-bg);
+}
+
+.more-sheet__item:focus-visible {
+  outline: 2px solid var(--bar-focus);
+  outline-offset: -2px;
+}
+
+.more-sheet__item:disabled {
+  color: var(--bar-icon-disabled);
+  cursor: default;
+}
+
+/* Their own height: the sheet scrolls rather than squeezing them. */
+.more-sheet__grid,
+.bottom-sheet .history {
+  flex: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .more-sheet__item {
+    transition: none;
+  }
+}

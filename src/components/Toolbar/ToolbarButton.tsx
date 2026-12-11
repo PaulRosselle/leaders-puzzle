@@ -9,7 +9,7 @@ type ToolbarButtonProps = {
   /** Nothing happens when undefined (the button is not wired yet). */
   onClick?: () => void
   buttonRef?: Ref<HTMLButtonElement>
-  /** For a button that opens a menu. */
+  /** For a button that opens a dialog (the "more" sheet). */
   popup?: { expanded: boolean; controls: string }
 }
 
@@ -25,7 +25,7 @@ export function ToolbarButton({ item, disabled = false, onClick, buttonRef, popu
       className={`toolbar__button toolbar__button--${item.visibleOn}${item.highlighted ? ' toolbar__button--highlighted' : ''}`}
       aria-label={label}
       title={tooltip}
-      aria-haspopup={popup ? 'menu' : undefined}
+      aria-haspopup={popup ? 'dialog' : undefined}
       aria-expanded={popup ? popup.expanded : undefined}
       aria-controls={popup?.expanded ? popup.controls : undefined}
       disabled={disabled}

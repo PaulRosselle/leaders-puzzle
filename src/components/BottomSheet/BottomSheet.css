@@ -1,0 +1,119 @@
+.bottom-sheet {
+  --sheet-duration: 220ms;
+
+  position: fixed;
+  inset: 0;
+  z-index: 90; /* Above the bars and the notification (50), below the modals (100+). */
+}
+
+.bottom-sheet__backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.55);
+  animation: bottom-sheet-fade var(--sheet-duration) ease-out;
+}
+
+.bottom-sheet__panel {
+  /* Offset while it is dragged down (see BottomSheet.tsx). */
+  --sheet-drag: 0px;
+
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  max-height: 75dvh;
+  padding: 0 calc(16px + var(--safe-right)) calc(16px + var(--safe-bottom)) calc(16px + var(--safe-left));
+  background: var(--bar-bg);
+  border-top: 1px solid var(--bar-hairline);
+  border-radius: 16px 16px 0 0;
+  box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.45);
+  transform: translateY(var(--sheet-drag));
+  /* The vertical gestures are handled by the sheet (swipe down), the
+     horizontal ones by the browser (scroll of the history). */
+  touch-action: pan-x;
+  animation: bottom-sheet-in var(--sheet-duration) cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* Back in place after an incomplete swipe. */
+.bottom-sheet__panel--settling {
+  transition: transform 180ms ease-out;
+}
+
+.bottom-sheet--closing .bottom-sheet__panel {
+  animation: bottom-sheet-out var(--sheet-duration) ease-in forwards;
+}
+
+.bottom-sheet--closing .bottom-sheet__backdrop {
+  animation: bottom-sheet-fade var(--sheet-duration) ease-in reverse forwards;
+}
+
+@keyframes bottom-sheet-in {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+@keyframes bottom-sheet-out {
+  from {
+    transform: translateY(var(--sheet-drag));
+  }
+  to {
+    transform: translateY(100%);
+  }
+}
+
+@keyframes bottom-sheet-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+.bottom-sheet__handle {
+  display: grid;
+  place-items: center;
+  flex: none;
+  align-self: center;
+  width: 64px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.bottom-sheet__handle-bar {
+  width: 40px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--bar-icon-disabled);
+}
+
+.bottom-sheet__handle:focus-visible {
+  outline: 2px solid var(--bar-focus);
+  outline-offset: -2px;
+}
+
+.bottom-sheet__content {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bottom-sheet__backdrop,
+  .bottom-sheet__panel,
+  .bottom-sheet--closing .bottom-sheet__panel,
+  .bottom-sheet--closing .bottom-sheet__backdrop {
+    animation: none;
+  }
+
+  .bottom-sheet__panel--settling {
+    transition: none;
+  }
+}

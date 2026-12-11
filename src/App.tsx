@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { ActionAnimator } from './animation/ActionAnimator'
 import { Board } from './components/Board/Board'
 import { applyMotions } from './utils/applyMotions'
@@ -28,6 +28,8 @@ import { OfficialPuzzlesModal } from './components/OfficialPuzzlesModal/Official
 import { IdentityPanel } from './components/IdentityPanel/IdentityPanel'
 import { HistoryPanel } from './components/HistoryPanel/HistoryPanel'
 import { ShareModal } from './components/ShareModal/ShareModal'
+import { MORE_SHEET_ID, MoreSheet } from './components/MoreSheet/MoreSheet'
+import type { ToolbarItem, ToolbarItemId } from './data/ToolbarItems'
 import { Toast } from './components/Toast/Toast'
 import { useToast } from './hooks/useToast'
 import { useTranslation } from 'react-i18next'
@@ -77,6 +79,8 @@ function PuzzleScreen({ rawState, onSelectPuzzle }: PuzzleScreenProps) {
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [puzzlesOpen, setPuzzlesOpen] = useState(false)
   const [shareOpen, setShareOpen] = useState(false)
+  const [moreOpen, setMoreOpen] = useState(false)
+  const moreButtonRef = useRef<HTMLButtonElement>(null)
   const { toast, showToast, hideToast } = useToast()
   const { t: tShare } = useTranslation('share')
   const [puzzleErrorsOpen, setPuzzleErrorsOpen] = useState(puzzleCheck.status === 'invalid')
@@ -115,6 +119,34 @@ function PuzzleScreen({ rawState, onSelectPuzzle }: PuzzleScreenProps) {
     () => officialPuzzle !== null && (gameResult?.playerWon === true || loadCompletedPuzzleIds().has(officialPuzzle.id)),
     [officialPuzzle, gameResult],
   )
+
+  const toolbarActions: Partial<Record<ToolbarItemId, () => void>> = {
+    undo,
+    restart,
+    edit: () => { if (context) openInEditor(context) },
+    grid: () => setPuzzlesOpen(true),
+    import: () => setImportOpen(true),
+    settings: () => setSettingsOpen(true),
+    more: () => setMoreOpen((open) => !open),
+  }
+  const toolbarDisabled: Partial<Record<ToolbarItemId, boolean>> = {
+    undo: !canUndo,
+    restart: !canRestart,
+    edit: context === null,
+  }
+
+  const closeMore = useCallback(() => setMoreOpen(false), [])
+
+  /**
+   * Everything done from the "more" sheet closes it first: going back in the
+   * history is destructive, and a modal replaces the sheet. The focus goes back
+   * to the "more" button first, so that a modal gives it back there when closed.
+   */
+  const runFromMore = (run: () => void) => {
+    moreButtonRef.current?.focus()
+    setMoreOpen(false)
+    run()
+  }
 
   useUndoShortcut(canUndo, undo)
   useRestartShortcut(canRestart, restart)
@@ -207,12 +239,9 @@ function PuzzleScreen({ rawState, onSelectPuzzle }: PuzzleScreenProps) {
         }
         toolbar={
           <Toolbar
-            actions={{ undo, restart, edit: () => { if (context) openInEditor(context) },
-              grid: () => setPuzzlesOpen(true),
-              import: () => setImportOpen(true),
-              settings: () => setSettingsOpen(true)
-            }}
-            disabled={{ undo: !canUndo, restart: !canRestart, edit: context === null }}
+            actions={toolbarActions}
+            disabled={toolbarDisabled}
+            more={{ sheetId: MORE_SHEET_ID, open: moreOpen, buttonRef: moreButtonRef }}
           />
         }
       />
@@ -234,6 +263,16 @@ function PuzzleScreen({ rawState, onSelectPuzzle }: PuzzleScreenProps) {
           puzzle={officialPuzzle}
           onClose={() => setShareOpen(false)}
           onDone={(outcome) => showToast(tShare(`toast.${outcome}`))}
+        />
+      )}
+      {moreOpen && (
+        <MoreSheet
+          actions={actions}
+          disabled={toolbarDisabled}
+          onClose={closeMore}
+          onSelectItem={(item: ToolbarItem) => runFromMore(() => toolbarActions[item.id]?.())}
+          onRestore={(index) => runFromMore(() => restoreToAction(index))}
+          onShare={() => runFromMore(() => setShareOpen(true))}
         />
       )}
       <Toast toast={toast} onHidden={hideToast} />
