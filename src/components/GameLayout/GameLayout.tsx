@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { useLayoutEffect, useRef, type ReactNode } from 'react'
 import './GameLayout.css'
 
 type GameLayoutProps = {
@@ -15,10 +15,27 @@ type GameLayoutProps = {
  * GameLayout.css).
  */
 export function GameLayout({ board, info, toolbar }: GameLayoutProps) {
+  const layoutRef = useRef<HTMLDivElement>(null)
+  const infoRef = useRef<HTMLDivElement>(null)
+
+  // In portrait, the height of the top bar depends on its content (texts,
+  // line breaks, language): it is measured so that the board leaves it room.
+  useLayoutEffect(() => {
+    const layout = layoutRef.current
+    const bar = infoRef.current?.firstElementChild
+    if (!layout || !bar) return
+
+    const observer = new ResizeObserver(() => {
+      layout.style.setProperty('--info-bar-height', `${bar.getBoundingClientRect().height}px`)
+    })
+    observer.observe(bar)
+    return () => observer.disconnect()
+  }, [])
+
   return (
-    <div className="game-layout">
+    <div ref={layoutRef} className="game-layout">
       <main className="game-layout__board">{board}</main>
-      <div className="game-layout__info">{info}</div>
+      <div ref={infoRef} className="game-layout__info">{info}</div>
       <div className="game-layout__toolbar">{toolbar}</div>
     </div>
   )

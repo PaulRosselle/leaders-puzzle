@@ -1,0 +1,233 @@
+.identity {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* ---------- Header: arrows, number, difficulty ---------- */
+
+.identity__header {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+}
+
+.identity__arrow {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--bar-area-border);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--app-golden);
+  cursor: pointer;
+  transition:
+    background-color 120ms ease,
+    color 120ms ease,
+    transform 80ms ease;
+}
+
+.identity__arrow .toolbar__icon {
+  width: 22px;
+  height: 22px;
+}
+
+@media (hover: hover) {
+  .identity__arrow:not(:disabled):hover {
+    background: var(--bar-hover-bg);
+  }
+}
+
+.identity__arrow:not(:disabled):active {
+  background: var(--bar-hover-bg);
+  transform: scale(0.94);
+}
+
+.identity__arrow:focus-visible {
+  outline: 2px solid var(--bar-focus);
+  outline-offset: 2px;
+}
+
+.identity__arrow:disabled {
+  border-color: transparent;
+  color: var(--bar-icon-disabled);
+  cursor: default;
+}
+
+.identity__summary {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  text-align: center;
+}
+
+.identity__title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px 8px;
+}
+
+.identity__title {
+  font-family: var(--font-title);
+  font-size: 32px;
+  font-weight: normal;
+  line-height: 1;
+  letter-spacing: 0.04em;
+  color: var(--text-1);
+}
+
+/* A check in a golden disc, next to the number (compact): its label is only
+   in the tooltip and for screen readers. */
+.identity__solved {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--app-golden);
+  color: var(--on-golden);
+}
+
+.identity__solved .toolbar__icon {
+  width: 16px;
+  height: 16px;
+}
+
+.identity__solved-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.identity__difficulty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+/* Markers are sized in em (2.25em wide each, see DifficultyMarkers.css). */
+.identity__markers {
+  font-size: 9px;
+}
+
+.identity__markers .difficulty-markers__marker {
+  flex: none;
+  width: 2.25em;
+}
+
+/* Test: visible label next to the markers. To keep the markers only, hide
+   this element (the difficulty is still read by screen readers). */
+.identity__difficulty-label {
+  font-family: var(--font-title);
+  font-size: 16px;
+  line-height: 1;
+  letter-spacing: 0.06em;
+  color: var(--text-2);
+}
+
+.identity__sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---------- Objective ---------- */
+
+.identity__objective {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px 14px;
+  border: 1px solid var(--bar-area-border);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--app-golden) 4%, transparent);
+}
+
+.identity__objective-title {
+  font-family: var(--font-title);
+  font-size: 14px;
+  line-height: 1;
+  letter-spacing: 0.14em;
+  color: var(--app-golden);
+}
+
+.identity__objective-text {
+  font-family: var(--font-title);
+  font-size: 24px;
+  line-height: 1.1;
+  letter-spacing: 0.03em;
+  color: var(--text-1);
+}
+
+.identity__team {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-body);
+  font-size: 14px;
+  line-height: 1.3;
+  color: var(--text-2);
+}
+
+/* A black character, as on the board. */
+.identity__team-pawn {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid var(--app-golden);
+  background: var(--bg-0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .identity__arrow {
+    transition: none;
+  }
+}
+
+/* ---------- Portrait: compact, in the top bar ---------- */
+
+@media (orientation: portrait) {
+  .identity {
+    gap: 8px;
+  }
+
+  .identity__title {
+    font-size: 28px;
+  }
+}
+
+/* ---------- Compact objective: top bar (portrait) or short screen ---------- */
+
+@media (orientation: portrait), (max-height: 500px) {
+  .identity__objective {
+    align-items: center;
+    gap: 4px;
+    padding: 0;
+    border: 0;
+    background: none;
+    text-align: center;
+  }
+
+  .identity__objective-title {
+    display: none;
+  }
+
+  .identity__objective-text {
+    font-size: 20px;
+  }
+}
