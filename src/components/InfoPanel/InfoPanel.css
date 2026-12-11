@@ -1,0 +1,159 @@
+.info-panel {
+  /* ---------- Theme (same as the toolbar, see Toolbar.css) ---------- */
+  --info-panel-bg: #151719;
+  --info-panel-border: #f9b135a6;
+  --info-panel-area-border: #4a3d28;
+  --info-panel-placeholder: var(--text-2, #857f73);
+  --info-panel-focus: #f2a93b;
+  --info-panel-golden: var(--app-golden, #edae32);
+  --info-panel-on-golden: #1b1209;
+  --info-panel-disabled: #5d6065;
+  --info-panel-disabled-bg: #2a2b2d;
+
+  /* ---------- Layout ---------- */
+  /* Narrowest panel (landscape): below that, the board shrinks instead. */
+  --info-panel-min-width: 260px;
+  --info-panel-padding: 12px;
+  --info-panel-gap: 12px;
+  --info-panel-button-height: 48px;
+
+  flex: 1;
+  min-width: var(--info-panel-min-width);
+  display: flex;
+  flex-direction: column;
+  gap: var(--info-panel-gap);
+  padding: var(--info-panel-padding);
+  background: var(--info-panel-bg);
+  border: 1px solid var(--info-panel-border);
+  border-radius: 14px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.35);
+}
+
+/* ---------- Areas (temporary placeholders) ---------- */
+
+.info-panel__area {
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  padding: 12px;
+  border: 1px solid var(--info-panel-area-border);
+  border-radius: 10px;
+  color: var(--info-panel-placeholder);
+  font-family: var(--font-title);
+  font-size: 20px;
+  letter-spacing: 0.06em;
+}
+
+.info-panel__area--identity {
+  flex: none;
+  min-height: 120px;
+}
+
+.info-panel__area--history {
+  flex: 1;
+  overflow: auto;
+}
+
+/* ---------- Actions ---------- */
+
+.info-panel__actions {
+  display: flex;
+  flex-wrap: wrap; /* Stacked when the panel is too narrow for both. */
+  gap: 8px;
+}
+
+.info-panel__button {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: var(--info-panel-button-height);
+  padding: 0 14px;
+  border: 1px solid var(--info-panel-golden);
+  border-radius: 10px;
+  font-family: var(--font-title);
+  font-size: 22px;
+  line-height: 1;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color 120ms ease,
+    border-color 120ms ease,
+    color 120ms ease,
+    filter 120ms ease,
+    transform 80ms ease;
+}
+
+.info-panel__button .toolbar__icon {
+  flex: none;
+  width: 22px;
+  height: 22px;
+}
+
+/* Secondary action: outlined. */
+.info-panel__button--restart {
+  background: transparent;
+  color: var(--info-panel-golden);
+}
+
+/* Main action (the most used one): filled in gold. */
+.info-panel__button--undo {
+  background: var(--info-panel-golden);
+  color: var(--info-panel-on-golden);
+}
+
+@media (hover: hover) {
+  .info-panel__button--restart:not(:disabled):hover {
+    background: rgba(237, 174, 50, 0.12);
+  }
+
+  .info-panel__button--undo:not(:disabled):hover {
+    filter: brightness(1.1);
+  }
+}
+
+.info-panel__button:not(:disabled):active {
+  transform: scale(0.97);
+}
+
+.info-panel__button:focus-visible {
+  outline: 2px solid var(--info-panel-focus);
+  outline-offset: 2px;
+}
+
+.info-panel__button:disabled {
+  border-color: var(--info-panel-disabled-bg);
+  color: var(--info-panel-disabled);
+  cursor: default;
+}
+
+.info-panel__button--undo:disabled {
+  background: var(--info-panel-disabled-bg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .info-panel__button {
+    transition: none;
+  }
+}
+
+/* ---------- Portrait: top bar, identity only ---------- */
+
+@media (orientation: portrait) {
+  .info-panel {
+    min-width: 0;
+  }
+
+  .info-panel__area--identity {
+    flex: 1;
+    min-height: 64px;
+  }
+
+  /* The history will be in the "more" menu (bottom sheet), the actions are in the toolbar. */
+  .info-panel__area--history,
+  .info-panel__actions {
+    display: none;
+  }
+}

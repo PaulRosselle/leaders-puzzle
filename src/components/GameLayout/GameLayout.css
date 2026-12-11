@@ -1,0 +1,74 @@
+/*
+ * The board gets as much room as possible: its flex basis is its maximum size
+ * and it is the only item allowed to shrink. The info zone takes whatever is
+ * left (flex-grow), but never less than its own minimum size: when there is
+ * not enough room for both, the board shrinks.
+ */
+.game-layout {
+  /* Space between the bars and the edges of the screen. */
+  --layout-inset: 12px;
+  --layout-margin: 2dvh;
+
+  /* Room taken by the board when nothing limits it: its source image
+     (683 x 785, see Board.css) fills the whole height (landscape) or the
+     whole width (portrait). The board keeps its own inner margin. */
+  --board-max-width: calc(100dvh * 683 / 785);
+  --board-max-height: calc(100dvw * 785 / 683);
+
+  height: 100%;
+  display: flex;
+}
+
+.game-layout__board {
+  flex: 0 1 var(--board-max-width);
+  min-width: 0;
+  min-height: 0;
+}
+
+.game-layout__info,
+.game-layout__toolbar {
+  display: flex;
+}
+
+/* Grows into all the free space; its minimum is the minimum size of its
+   content (automatic minimum size of flex items): it never shrinks below. */
+.game-layout__info {
+  flex: 1 1 0;
+}
+
+.game-layout__toolbar {
+  flex: none;
+}
+
+/* ---------- Landscape (default): toolbar | board | info panel ---------- */
+
+.game-layout__toolbar {
+  order: -1;
+  padding: var(--layout-margin) 0 var(--layout-margin) var(--layout-inset);
+}
+
+.game-layout__info {
+  padding: var(--layout-margin) var(--layout-inset) var(--layout-margin) 0;
+}
+
+/* ---------- Portrait: info bar / board / toolbar ---------- */
+
+@media (orientation: portrait) {
+  .game-layout {
+    flex-direction: column;
+  }
+
+  .game-layout__board {
+    flex-basis: var(--board-max-height);
+  }
+
+  .game-layout__info {
+    order: -1;
+    padding: var(--layout-inset) var(--layout-margin) 0;
+  }
+
+  .game-layout__toolbar {
+    order: 1;
+    padding: 0 2% var(--layout-inset);
+  }
+}
