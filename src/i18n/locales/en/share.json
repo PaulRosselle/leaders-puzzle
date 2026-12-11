@@ -1,0 +1,24 @@
+{
+  "title": "Share the history",
+  "close": "Close",
+  "preview": "Preview of the shared image",
+  "generating": "Preparing the image…",
+  "error": "The image could not be generated.",
+  "orientation": {
+    "title": "Layout",
+    "horizontal": "Horizontal",
+    "vertical": "Vertical"
+  },
+  "showName": "Puzzle name",
+  "includeLink": "Puzzle link",
+  "includeLinkDescription": "Added to the message, with “Share” only",
+  "copy": "Copy image",
+  "share": "Share",
+  "shareTitle": "LEADERS – {{name}}",
+  "toast": {
+    "shared": "Image shared",
+    "copied": "Image copied to the clipboard",
+    "downloaded": "Image downloaded",
+    "shareFailed": "Sharing failed"
+  }
+}
