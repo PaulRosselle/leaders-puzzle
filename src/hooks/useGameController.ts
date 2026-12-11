@@ -50,6 +50,10 @@ export function useGameController(createGameHistory: () => GameHistory | null, a
     // Incremented on each restart: animations of the previous game stop applying their motions.
     const generationRef = useRef(0)
     const restartingRef = useRef(false)
+    // Undo clicked while the engine was busy (animation, Nemesis moves...): it
+    // is sent with the next request shown to the player, as if the click had
+    // been done right then. At most one undo waits; dropped if not legal then.
+    const pendingUndoRef = useRef(false)
 
     useEffect(() => {
         const gameHistory = createGameHistory()
@@ -97,12 +101,15 @@ export function useGameController(createGameHistory: () => GameHistory | null, a
         const controller = new GameController({
             onGameStarted: () => {
                 if (!active) return
+                pendingUndoRef.current = false
                 setContext(controller.getCurrentContext())
                 syncHistory();
                 setGameResult(null)
             },
             onGameEnded: (playerWon) => {
                 if (!active) return
+                // The end modal lets the player undo: no automatic undo here.
+                pendingUndoRef.current = false
                 if (playerWon && puzzle !== null) markPuzzleCompleted(puzzle.id)
                 setContext(controller.getCurrentContext())
                 syncHistory();
@@ -128,6 +135,21 @@ export function useGameController(createGameHistory: () => GameHistory | null, a
                 if (autoTarget !== null) {
                     controller.selectTarget(newRequest, autoTarget)
                     return
+                }
+
+                // Undo clicked during the animation: sent now that the engine
+                // accepts it, the request is never shown (the button stays as is).
+                if (pendingUndoRef.current) {
+                    pendingUndoRef.current = false
+                    const legal = newRequest.getLegalResults()
+                    if (legal.includes(InteractionResultType.UndoLastAction)) {
+                        controller.undoLastAction(newRequest)
+                        return
+                    }
+                    if (legal.includes(InteractionResultType.CancelAction)) {
+                        controller.cancelAction(newRequest)
+                        return
+                    }
                 }
 
                 setRequest(newRequest)
@@ -175,6 +197,7 @@ export function useGameController(createGameHistory: () => GameHistory | null, a
         return () => {
             active = false
             controllerRef.current = null
+            pendingUndoRef.current = false
             setContext(null)
             setRequest(null)
             setMotions([])
@@ -200,7 +223,17 @@ export function useGameController(createGameHistory: () => GameHistory | null, a
     const canUndoLast = legalResults?.includes(InteractionResultType.UndoLastAction) ?? false
     // Once the game is over there is no request left: the game is replayed up to before its last move.
     const canUndoAfterEnd = gameResult !== null && historyLength > 0
-    const canUndo = canUndoLast || canUndoAfterEnd || (legalResults?.includes(InteractionResultType.CancelAction) ?? false)
+    const engineCanUndo = canUndoLast || canUndoAfterEnd || (legalResults?.includes(InteractionResultType.CancelAction) ?? false)
+
+    // The engine is busy (animation, Nemesis moves, request being answered):
+    // there is no request, so `engineCanUndo` is false for a moment. The button
+    // keeps its last state instead of blinking; a click is kept for later.
+    const busy = context !== null && request === null && gameResult === null
+    const [stableCanUndo, setStableCanUndo] = useState(false)
+    if (!busy && stableCanUndo !== engineCanUndo) {
+        setStableCanUndo(engineCanUndo) // Adjusting state during render (React pattern).
+    }
+    const canUndo = busy ? stableCanUndo : engineCanUndo
 
     /** Restarts the game on `gameHistory`; ignored while a restart is in progress. */
     const replay = useCallback((gameHistory: GameHistory) => {
@@ -209,6 +242,7 @@ export function useGameController(createGameHistory: () => GameHistory | null, a
 
         restartingRef.current = true
         generationRef.current += 1
+        pendingUndoRef.current = false
         setMotions([])
 
         controller
@@ -223,7 +257,9 @@ export function useGameController(createGameHistory: () => GameHistory | null, a
         const controller = controllerRef.current
         if (controller === null || !canUndo) return
 
-        if (canUndoAfterEnd) {
+        if (busy) {
+            pendingUndoRef.current = true
+        } else if (canUndoAfterEnd) {
             replay(HistoryQuery.withoutLastMove(controller.getCurrentHistory()))
         } else if (request !== null) {
             if (canUndoLast) {
@@ -232,7 +268,7 @@ export function useGameController(createGameHistory: () => GameHistory | null, a
                 controller.cancelAction(request)
             }
         }
-    }, [request, canUndo, canUndoLast, canUndoAfterEnd, replay])
+    }, [request, busy, canUndo, canUndoLast, canUndoAfterEnd, replay])
 
     /**
      * Goes back for good to the state just after the action at `index` (the
