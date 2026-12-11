@@ -22,7 +22,6 @@ export type Settings = {
   playableAnimation: boolean
   highlightColor: HighlightColor
   boardBackground: BoardBackground
-  showToolbarLabels: boolean
   language: Language
   puzzleSort: PuzzleSort
 }
@@ -33,7 +32,6 @@ export const DEFAULT_SETTINGS: Settings = {
   playableAnimation: true,
   highlightColor: HighlightColor.Default,
   boardBackground: BoardBackground.Default,
-  showToolbarLabels: false,
   // Only used until the player picks a language (the saved choice always wins).
   language: detectLanguage(),
   puzzleSort: 'difficulty'

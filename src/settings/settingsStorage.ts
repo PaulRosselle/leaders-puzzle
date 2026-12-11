@@ -46,7 +46,6 @@ export function loadSettings(): Settings {
         Object.values(BoardBackground).filter((value): value is BoardBackground => typeof value === 'number'),
         DEFAULT_SETTINGS.boardBackground,
       ),
-      showToolbarLabels: pickBoolean(record.showToolbarLabels, DEFAULT_SETTINGS.showToolbarLabels),
       language: pickOption(record.language, LANGUAGES, DEFAULT_SETTINGS.language),
       puzzleSort: pickOption(record.puzzleSort, PUZZLE_SORTS, DEFAULT_SETTINGS.puzzleSort),
     }

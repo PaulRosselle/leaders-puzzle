@@ -10,8 +10,9 @@ type GameLayoutProps = {
 
 /**
  * Screen layout. Landscape: toolbar | board | info panel. Portrait: info bar /
- * board / toolbar. The board gets as much room as possible, the bars share
- * what is left. The switch is done in CSS only (see GameLayout.css).
+ * board / toolbar. The board is centered and as big as possible, the bars are
+ * anchored to the edges of the screen. The switch is done in CSS only (see
+ * GameLayout.css).
  */
 export function GameLayout({ board, info, toolbar }: GameLayoutProps) {
   return (

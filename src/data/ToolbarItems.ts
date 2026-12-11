@@ -34,8 +34,8 @@ export type ToolbarItem = {
   icon: string
   group: ToolbarGroup
   visibleOn: ToolbarVisibility
-  /** Draws a separator above the item (landscape layout only). */
-  separatorBefore?: boolean
+  /** Main action of the bar: filled in gold. */
+  highlighted?: boolean
 }
 
 // Order = display order (top to bottom, or left to right).
@@ -43,7 +43,7 @@ export type ToolbarItem = {
 // In landscape, "restart" and "undo" are in the info panel (see InfoPanel), not here.
 export const TOOLBAR_ITEMS: readonly ToolbarItem[] = [
   { id: 'restart', icon: restartIcon, group: 'start', visibleOn: 'portrait' },
-  { id: 'undo', icon: undoIcon, group: 'start', visibleOn: 'portrait' },
+  { id: 'undo', icon: undoIcon, group: 'start', visibleOn: 'portrait', highlighted: true },
   { id: 'grid', icon: gridIcon, group: 'start', visibleOn: 'landscape' },
   { id: 'import', icon: importIcon, group: 'start', visibleOn: 'landscape' },
   { id: 'edit', icon: editIcon, group: 'start', visibleOn: 'landscape' },

@@ -1,74 +1,116 @@
 /*
- * The board gets as much room as possible: its flex basis is its maximum size
- * and it is the only item allowed to shrink. The info zone takes whatever is
- * left (flex-grow), but never less than its own minimum size: when there is
- * not enough room for both, the board shrinks.
+ * The board is centered on the screen and as big as possible. The bars are
+ * anchored to the edges of the screen, in the space left on each side of the
+ * board: they adapt to that space without trying to fill it.
+ *
+ * The board only shrinks when a side is narrower than the minimum size of
+ * its bar. As the board stays centered, both sides keep the biggest of the
+ * two minimums.
  */
 .game-layout {
-  /* Space between the bars and the edges of the screen. */
-  --layout-inset: 12px;
-  --layout-margin: 2dvh;
-
-  /* Room taken by the board when nothing limits it: its source image
-     (683 x 785, see Board.css) fills the whole height (landscape) or the
-     whole width (portrait). The board keeps its own inner margin. */
-  --board-max-width: calc(100dvh * 683 / 785);
-  --board-max-height: calc(100dvw * 785 / 683);
+  /* ---------- Minimum / maximum sizes of the bars ---------- */
+  /* Used here and by the bars (custom properties are inherited). */
+  --info-panel-min-width: 260px;
+  --info-panel-max-width: 360px;
+  /* Portrait top bar: identity placeholder (64px) + padding (2 * 12px) + hairline. */
+  --info-bar-min-height: 89px;
+  /* Toolbar with icons only: button (44px) + padding (2 * 4px) + hairline. */
+  --toolbar-min-thickness: 53px;
 
   height: 100%;
-  display: flex;
+  display: grid;
 }
 
-.game-layout__board {
-  flex: 0 1 var(--board-max-width);
+.game-layout__board,
+.game-layout__info,
+.game-layout__toolbar {
+  display: flex;
   min-width: 0;
   min-height: 0;
 }
 
-.game-layout__info,
-.game-layout__toolbar {
-  display: flex;
+.game-layout__board {
+  grid-area: board;
 }
 
-/* Grows into all the free space; its minimum is the minimum size of its
-   content (automatic minimum size of flex items): it never shrinks below. */
+.game-layout__board > * {
+  flex: 1;
+  min-width: 0;
+}
+
 .game-layout__info {
-  flex: 1 1 0;
+  grid-area: info;
 }
 
 .game-layout__toolbar {
-  flex: none;
+  grid-area: toolbar;
+  /* The toolbar shows its labels when this space is big enough (see Toolbar.css). */
+  container: toolbar-area / size;
 }
 
 /* ---------- Landscape (default): toolbar | board | info panel ---------- */
 
-.game-layout__toolbar {
-  order: -1;
-  padding: var(--layout-margin) 0 var(--layout-margin) var(--layout-inset);
+.game-layout {
+  --side-min: max(
+    calc(var(--toolbar-min-thickness) + var(--safe-left)),
+    calc(var(--info-panel-min-width) + var(--safe-right))
+  );
+  /* Source image of the board: 683 x 785 (see Board.css). */
+  --board-size: min(
+    calc((100dvh - var(--safe-top) - var(--safe-bottom)) * 683 / 785),
+    calc(100dvw - 2 * var(--side-min))
+  );
+
+  grid-template-columns: minmax(0, 1fr) var(--board-size) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  grid-template-areas: 'toolbar board info';
+}
+
+.game-layout__board {
+  padding-block: var(--safe-top) var(--safe-bottom);
 }
 
 .game-layout__info {
-  padding: var(--layout-margin) var(--layout-inset) var(--layout-margin) 0;
+  justify-content: flex-end; /* Anchored to the right edge. */
+}
+
+.game-layout__toolbar {
+  justify-content: flex-start; /* Anchored to the left edge. */
 }
 
 /* ---------- Portrait: info bar / board / toolbar ---------- */
 
 @media (orientation: portrait) {
   .game-layout {
-    flex-direction: column;
+    --side-min: max(
+      calc(var(--info-bar-min-height) + var(--safe-top)),
+      calc(var(--toolbar-min-thickness) + var(--safe-bottom))
+    );
+    --board-size: min(
+      calc((100dvw - var(--safe-left) - var(--safe-right)) * 785 / 683),
+      calc(100dvh - 2 * var(--side-min))
+    );
+
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) var(--board-size) minmax(0, 1fr);
+    grid-template-areas:
+      'info'
+      'board'
+      'toolbar';
   }
 
   .game-layout__board {
-    flex-basis: var(--board-max-height);
+    padding-block: 0;
+    padding-inline: var(--safe-left) var(--safe-right);
   }
 
   .game-layout__info {
-    order: -1;
-    padding: var(--layout-inset) var(--layout-margin) 0;
+    flex-direction: column;
+    justify-content: flex-start; /* Anchored to the top edge. */
   }
 
   .game-layout__toolbar {
-    order: 1;
-    padding: 0 2% var(--layout-inset);
+    flex-direction: column;
+    justify-content: flex-end; /* Anchored to the bottom edge. */
   }
 }

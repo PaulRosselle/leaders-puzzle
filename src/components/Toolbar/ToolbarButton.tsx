@@ -5,7 +5,6 @@ import { ToolbarIcon } from './ToolbarIcon'
 
 type ToolbarButtonProps = {
   item: ToolbarItem
-  showLabel?: boolean
   disabled?: boolean
   /** Nothing happens when undefined (the button is not wired yet). */
   onClick?: () => void
@@ -14,7 +13,7 @@ type ToolbarButtonProps = {
   popup?: { expanded: boolean; controls: string }
 }
 
-export function ToolbarButton({ item, showLabel = false, disabled = false, onClick, buttonRef, popup }: ToolbarButtonProps) {
+export function ToolbarButton({ item, disabled = false, onClick, buttonRef, popup }: ToolbarButtonProps) {
   const { t } = useTranslation('toolbar')
   const label = t(`items.${item.id}`)
   const tooltip = t(`tooltips.${item.id}`)
@@ -23,7 +22,7 @@ export function ToolbarButton({ item, showLabel = false, disabled = false, onCli
     <button
       ref={buttonRef}
       type="button"
-      className={`toolbar__button toolbar__button--${item.visibleOn}`}
+      className={`toolbar__button toolbar__button--${item.visibleOn}${item.highlighted ? ' toolbar__button--highlighted' : ''}`}
       aria-label={label}
       title={tooltip}
       aria-haspopup={popup ? 'menu' : undefined}
@@ -33,7 +32,8 @@ export function ToolbarButton({ item, showLabel = false, disabled = false, onCli
       onClick={onClick}
     >
       <ToolbarIcon icon={item.icon} />
-      {showLabel && <span className="toolbar__label">{label}</span>}
+      {/* Displayed only when there is enough room (see Toolbar.css). */}
+      <span className="toolbar__label" aria-hidden="true">{label}</span>
     </button>
   )
 }
