@@ -1,0 +1,17 @@
+.character-token {
+  display: block;
+  flex: none;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  box-shadow: 1px 1px 3px rgba(0, 0, 0, 0.45);
+}
+
+.character-token__image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+}

@@ -13,24 +13,17 @@
   background: var(--bar-bg);
 }
 
-/* ---------- Areas (temporary placeholder: history) ---------- */
+/* ---------- History ---------- */
 
-.info-panel__area {
-  display: grid;
-  place-items: center;
+.info-panel__history {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
   min-height: 0;
-  padding: 12px;
-  border: 1px solid var(--bar-area-border);
-  border-radius: 10px;
-  color: var(--text-2);
-  font-family: var(--font-title);
-  font-size: 20px;
-  letter-spacing: 0.06em;
 }
 
-.info-panel__area--history {
+.info-panel__history > * {
   flex: 1;
-  overflow: auto;
 }
 
 /* ---------- Actions ---------- */
@@ -144,7 +137,7 @@
   }
 
   /* The history will be in the "more" menu (bottom sheet), the actions are in the toolbar. */
-  .info-panel__area--history,
+  .info-panel__history,
   .info-panel__actions {
     display: none;
   }

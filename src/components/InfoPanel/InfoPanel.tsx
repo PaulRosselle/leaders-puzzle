@@ -8,6 +8,8 @@ import './InfoPanel.css'
 type InfoPanelProps = {
   /** Number, difficulty and objective of the puzzle (see IdentityPanel). */
   identity: ReactNode
+  /** Actions played (see HistoryPanel). Hidden in portrait. */
+  history: ReactNode
   onRestart: () => void
   onUndo: () => void
   canRestart: boolean
@@ -16,18 +18,18 @@ type InfoPanelProps = {
 
 /**
  * Second information zone: side panel in landscape, top bar in portrait.
- * In portrait, only the identity is displayed: the history and the actions
- * are in the toolbar at the bottom (see Toolbar). The switch is done in CSS.
+ * In portrait, only the identity is displayed: the actions are in the toolbar
+ * at the bottom (see Toolbar), the history will be in the "more" menu. The
+ * switch is done in CSS.
  */
-export function InfoPanel({ identity, onRestart, onUndo, canRestart, canUndo }: InfoPanelProps) {
+export function InfoPanel({ identity, history, onRestart, onUndo, canRestart, canUndo }: InfoPanelProps) {
   const { t } = useTranslation('infoPanel')
   const { t: tToolbar } = useTranslation('toolbar')
 
   return (
     <aside className="info-panel" aria-label={t('label')}>
       {identity}
-      {/* Temporary placeholder, replaced by the history panel. */}
-      <section className="info-panel__area info-panel__area--history">History</section>
+      <div className="info-panel__history">{history}</div>
 
       <div className="info-panel__actions">
         <button

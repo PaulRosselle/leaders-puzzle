@@ -26,6 +26,7 @@ import { useCharacterNotification } from './hooks/useCharacterNotification'
 import { createNotificationData } from './data/CharacterNotificationData'
 import { OfficialPuzzlesModal } from './components/OfficialPuzzlesModal/OfficialPuzzlesModal'
 import { IdentityPanel } from './components/IdentityPanel/IdentityPanel'
+import { HistoryPanel } from './components/HistoryPanel/HistoryPanel'
 import { findPlayerLeader } from './utils/findPlayerLeader'
 import { PuzzleLoader } from './data/puzzle/PuzzleLoader'
 import { PuzzleErrorModal } from './components/PuzzleErrorModal/PuzzleErrorModal'
@@ -80,7 +81,7 @@ function PuzzleScreen({ rawState, onSelectPuzzle }: PuzzleScreenProps) {
     [toggleNotification],
   )
 
-  const { context, request, motions, gameResult, officialPuzzle, selectTarget, cancel, undo, canUndo, restart, canRestart } =
+  const { context, request, motions, gameResult, officialPuzzle, actions, selectTarget, cancel, undo, canUndo, restart, canRestart, restoreToAction } =
     useGameController(createGameHistory, animator)
 
   const nextPuzzle = useMemo(
@@ -183,6 +184,7 @@ function PuzzleScreen({ rawState, onSelectPuzzle }: PuzzleScreenProps) {
                 onSelectPuzzle={selectOfficialPuzzle}
               />
             }
+            history={<HistoryPanel actions={actions} orientation="vertical" onRestore={restoreToAction} />}
             onRestart={restart}
             onUndo={undo}
             canRestart={canRestart}

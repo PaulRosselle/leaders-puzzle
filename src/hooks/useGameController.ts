@@ -2,8 +2,9 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { GameController } from '../data/controller/GameController'
 import { OFFICIAL_PUZZLES, type OfficialPuzzle } from '../data/puzzle/OfficialPuzzle'
+import type { Action } from '../gamelogic/entities/actions/Action'
 import type { ActionMotion } from '../gamelogic/entities/actions/ActionMotion'
-import type { GameHistory } from '../gamelogic/entities/actions/GameHistory'
+import { GameHistory } from '../gamelogic/entities/actions/GameHistory'
 import type { InteractionFeedback } from '../gamelogic/entities/interactions/InteractionFeedback'
 import type { InteractionRequest } from '../gamelogic/entities/interactions/InteractionRequest'
 import type { InteractionTarget } from '../gamelogic/entities/interactions/InteractionTarget'
@@ -13,6 +14,7 @@ import { InteractionRequestType } from '../gamelogic/enums/interactions/Interact
 import { InteractionResultType } from '../gamelogic/enums/interactions/InteractionResultType'
 import { createHash } from '../utils/hashGameState'
 import { HistoryQuery } from '../gamelogic/queries/HistoryQuery'
+import { AutoPlayQuery } from '../gamelogic/queries/AutoPlayQuery'
 import { AutoPlayer } from '../data/controller/AutoPlayer'
 import { loadNemesisMoves } from '../data/controller/NemesisMoves'
 import { markPuzzleCompleted } from '../data/puzzle/CompletedPuzzles'
@@ -35,7 +37,9 @@ export function useGameController(createGameHistory: () => GameHistory | null, a
     const [gameResult, setGameResult] = useState<GameResult | null>(null)
     const [officialPuzzle, setOfficialPuzzle] = useState<OfficialPuzzle | null>(null)
 
-    const [historyLength, setHistoryLength] = useState(0);
+    // Actions played since the start of the game (shown in the history panel).
+    const [actions, setActions] = useState<readonly Action[]>([])
+    const historyLength = actions.length
 
     // Motions already shown on screen during the current action, but not yet
     // part of `context`: the engine only applies the action to its state at the
@@ -57,7 +61,7 @@ export function useGameController(createGameHistory: () => GameHistory | null, a
         // We search for an official puzzle matching the game history
         const puzzle = findOfficialPuzzleMatch(gameHistory)
         setOfficialPuzzle(puzzle)
-        const syncHistory = () => setHistoryLength(controller.getCurrentHistory().actions.length)
+        const syncHistory = () => setActions([...controller.getCurrentHistory().actions])
 
         let active = true
         let lastHistoryLength = 0
@@ -230,6 +234,25 @@ export function useGameController(createGameHistory: () => GameHistory | null, a
         }
     }, [request, canUndo, canUndoLast, canUndoAfterEnd, replay])
 
+    /**
+     * Goes back for good to the state just after the action at `index` (the
+     * following actions are removed). The reactions of auto characters
+     * (Nemesis) to that action are kept: they cannot be separated from it.
+     */
+    const restoreToAction = useCallback((index: number) => {
+        const controller = controllerRef.current
+        if (controller === null) return
+
+        const history = controller.getCurrentHistory()
+        let end = index + 1
+        while (end < history.actions.length && AutoPlayQuery.isAutoCancellableAction(history.actions[end])) {
+            end++
+        }
+        if (end >= history.actions.length) return // Already the current state.
+
+        replay(new GameHistory(history.initialActions, history.actions.slice(0, end)))
+    }, [replay])
+
     const restart = useCallback(() => {
         const gameHistory = createGameHistory() // Fresh history: never reuse a played one.
         if (gameHistory !== null) replay(gameHistory)
@@ -237,7 +260,7 @@ export function useGameController(createGameHistory: () => GameHistory | null, a
 
     const canRestart = historyLength > 0 || motions.length > 0 || gameResult !== null;
 
-    return { context, request, motions, gameResult, officialPuzzle, selectTarget, cancel, undo, canUndo, restart, canRestart }
+    return { context, request, motions, gameResult, officialPuzzle, actions, selectTarget, cancel, undo, canUndo, restart, canRestart, restoreToAction }
 }
 
 function findOfficialPuzzleMatch(gameHistory: GameHistory): OfficialPuzzle | null {

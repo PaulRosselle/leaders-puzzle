@@ -1,0 +1,192 @@
+.history {
+  /* Size of each element of an entry (pieces, ability, coordinates). */
+  --history-element-size: 40px;
+  --history-entry-padding: 4px;
+
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  min-height: 0;
+  padding: 10px;
+  border: 1px solid var(--bar-area-border);
+  border-radius: 10px;
+}
+
+/* ---------- Header ---------- */
+
+.history__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.history__title {
+  font-family: var(--font-title);
+  font-size: 14px;
+  font-weight: normal;
+  line-height: 1;
+  letter-spacing: 0.14em;
+  color: var(--app-golden);
+}
+
+.history__share {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  margin: -6px -4px -6px 0; /* Big touch target, without making the header taller. */
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--bar-icon);
+  cursor: pointer;
+  transition:
+    background-color 120ms ease,
+    color 120ms ease;
+}
+
+.history__share .toolbar__icon {
+  width: 20px;
+  height: 20px;
+}
+
+@media (hover: hover) {
+  .history__share:not(:disabled):hover {
+    background: var(--bar-hover-bg);
+    color: var(--text-1);
+  }
+}
+
+.history__share:focus-visible {
+  outline: 2px solid var(--bar-focus);
+  outline-offset: -2px;
+}
+
+.history__share:disabled {
+  color: var(--bar-icon-disabled);
+  cursor: default;
+}
+
+.history__empty {
+  font-family: var(--font-body);
+  font-size: 14px;
+  color: var(--text-2);
+}
+
+/* ---------- List ---------- */
+
+.history__list {
+  display: flex;
+  gap: 6px;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+
+.history__item {
+  display: flex;
+  flex: none;
+}
+
+/* One action: active character, ability, target, destination (port of the
+   Android CharacterActionView). The empty parts are simply not rendered. */
+.history__entry {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: var(--history-entry-padding);
+  border: 1px solid transparent;
+  border-radius: 12px;
+  background: var(--bar-card-bg);
+  color: var(--text-1);
+  cursor: pointer;
+  transition:
+    background-color 120ms ease,
+    border-color 120ms ease;
+}
+
+@media (hover: hover) {
+  .history__entry:not(:disabled):hover {
+    border-color: var(--bar-area-border);
+    background: color-mix(in srgb, var(--app-golden) 10%, var(--bar-card-bg));
+  }
+}
+
+.history__entry:not(:disabled):active {
+  background: color-mix(in srgb, var(--app-golden) 16%, var(--bar-card-bg));
+}
+
+.history__entry:focus-visible {
+  outline: 2px solid var(--bar-focus);
+  outline-offset: 1px;
+}
+
+/* State shown on the board: nothing to go back to. */
+.history__entry--current {
+  border-color: var(--app-golden);
+  cursor: default;
+}
+
+.history__element {
+  flex: none;
+  width: var(--history-element-size);
+  height: var(--history-element-size);
+}
+
+.history__ability {
+  display: block;
+  padding: calc(var(--history-element-size) * 0.08);
+  object-fit: contain;
+  pointer-events: none;
+  user-select: none;
+}
+
+.history__destination {
+  display: grid;
+  place-items: center;
+  font-family: var(--font-title);
+  font-size: calc(var(--history-element-size) * 0.8);
+  line-height: 1;
+  text-transform: uppercase;
+  color: var(--text-1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .history__share,
+  .history__entry {
+    transition: none;
+  }
+}
+
+/* ---------- Vertical: entries stacked, elements on a row ---------- */
+
+.history--vertical .history__list {
+  flex-direction: column;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+.history--vertical .history__entry {
+  flex: 1;
+  flex-direction: row;
+}
+
+/* ---------- Horizontal: entries side by side, elements in a column ---------- */
+
+.history--horizontal .history__list {
+  flex-direction: row;
+  align-items: stretch; /* All the entries have the height of the tallest one. */
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+.history--horizontal .history__entry {
+  flex-direction: column;
+  justify-content: flex-start;
+}

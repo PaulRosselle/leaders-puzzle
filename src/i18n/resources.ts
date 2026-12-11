@@ -10,6 +10,7 @@ import frPuzzles from './locales/fr/puzzles.json'
 import frPuzzleErrors from './locales/fr/puzzleErrors.json'
 import frInfoPanel from './locales/fr/infoPanel.json'
 import frIdentity from './locales/fr/identity.json'
+import frHistory from './locales/fr/history.json'
 
 import enEndGame from './locales/en/endGame.json'
 import enImportModal from './locales/en/importModal.json'
@@ -21,6 +22,7 @@ import enPuzzles from './locales/en/puzzles.json'
 import enPuzzleErrors from './locales/en/puzzleErrors.json'
 import enInfoPanel from './locales/en/infoPanel.json'
 import enIdentity from './locales/en/identity.json'
+import enHistory from './locales/en/history.json'
 /*
  * One JSON file per namespace (= one area of the UI), one folder per language.
  *
@@ -38,6 +40,7 @@ export const fr = {
   puzzleErrors: frPuzzleErrors,
   infoPanel: frInfoPanel,
   identity: frIdentity,
+  history: frHistory,
 }
 
 export const en = {
@@ -51,6 +54,7 @@ export const en = {
   puzzleErrors: enPuzzleErrors,
   infoPanel: enInfoPanel,
   identity: enIdentity,
+  history: enHistory,
 }
 
 export const resources = { fr, en } satisfies Record<Language, unknown>
