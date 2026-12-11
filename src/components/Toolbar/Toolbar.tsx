@@ -17,8 +17,8 @@ const GROUPS: readonly ToolbarGroup[] = ['start', 'end']
 
 /**
  * Landscape: vertical bar on the left. Portrait: horizontal bar at the bottom.
- * The switch is done in CSS only (see Toolbar.css), as well as the labels,
- * displayed when the space given by the layout is big enough (see GameLayout).
+ * The switch is done in CSS only (see Toolbar.css), as well as the labels
+ * (landscape only), displayed when the space given by the layout is big enough.
  */
 export function Toolbar({ actions = {}, disabled = {}, more }: ToolbarProps) {
   const { t } = useTranslation('toolbar')

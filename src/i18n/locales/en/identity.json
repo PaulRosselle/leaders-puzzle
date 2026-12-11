@@ -1,6 +1,7 @@
 {
   "label": "Current puzzle",
   "number": "Puzzle #{{id}}",
+  "numberShort": "#{{id}}",
   "custom": "Custom puzzle",
   "previous": "Previous puzzle",
   "next": "Next puzzle",

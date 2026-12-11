@@ -1,119 +1,107 @@
 .identity {
+  /* Sizes follow the width of the panel, not the screen. */
+  container: identity / inline-size;
+
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: var(--space-3);
 }
 
 /* ---------- Header: arrows, number, difficulty ---------- */
 
+/*
+ * Arrows on each side of the number and the difficulty. In a narrow panel,
+ * the difficulty takes the whole width under them (see below).
+ */
 .identity__header {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    'previous title next'
+    'previous difficulty next';
   align-items: center;
-  gap: 8px;
+  gap: var(--space-1) var(--space-2);
 }
 
-.identity__arrow {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  border: 1px solid var(--bar-area-border);
-  border-radius: 10px;
-  background: transparent;
-  color: var(--app-golden);
-  cursor: pointer;
-  transition:
-    background-color 120ms ease,
-    color 120ms ease,
-    transform 80ms ease;
+.identity__arrow--previous {
+  grid-area: previous;
 }
 
-.identity__arrow .toolbar__icon {
-  width: 22px;
-  height: 22px;
+.identity__arrow--next {
+  grid-area: next;
 }
 
-@media (hover: hover) {
-  .identity__arrow:not(:disabled):hover {
-    background: var(--bar-hover-bg);
-  }
-}
-
-.identity__arrow:not(:disabled):active {
-  background: var(--bar-hover-bg);
-  transform: scale(0.94);
-}
-
-.identity__arrow:focus-visible {
-  outline: 2px solid var(--bar-focus);
-  outline-offset: 2px;
-}
-
-.identity__arrow:disabled {
-  border-color: transparent;
-  color: var(--bar-icon-disabled);
-  cursor: default;
-}
-
-.identity__summary {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-  min-width: 0;
-  text-align: center;
-}
-
+/* Number and check stay on one line (the check never goes under the number). */
 .identity__title-row {
+  grid-area: title;
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: 4px 8px;
+  gap: 6px;
+  min-width: 0;
 }
 
 .identity__title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   font-family: var(--font-title);
-  font-size: 32px;
+  font-size: var(--title-xl);
   font-weight: normal;
   line-height: 1;
-  letter-spacing: 0.04em;
+  letter-spacing: var(--tracking-title);
   color: var(--text-1);
 }
 
-/* A check in a golden disc, next to the number (compact): its label is only
-   in the tooltip and for screen readers. */
+.identity__title-short {
+  display: none;
+}
+
 .identity__solved {
+  --icon-size: 13px;
+
   flex: none;
   display: grid;
   place-items: center;
-  width: 24px;
-  height: 24px;
+  width: 20px;
+  height: 20px;
   border-radius: 50%;
   background: var(--app-golden);
   color: var(--on-golden);
 }
 
-.identity__solved .toolbar__icon {
-  width: 16px;
-  height: 16px;
-}
-
-.identity__solved-label {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
+/* Label on the left, markers on the right, both in the color of the difficulty. */
 .identity__difficulty {
+  grid-area: difficulty;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: var(--space-2);
+  color: var(--difficulty-color, var(--text-2));
+}
+
+.identity__difficulty--easy {
+  --difficulty-color: var(--difficulty-easy);
+}
+
+.identity__difficulty--medium {
+  --difficulty-color: var(--difficulty-medium);
+}
+
+.identity__difficulty--hard {
+  --difficulty-color: var(--difficulty-hard);
+}
+
+.identity__difficulty--extreme {
+  --difficulty-color: var(--difficulty-extreme);
+}
+
+.identity__difficulty-label {
+  font-family: var(--font-title);
+  font-size: var(--title-sm);
+  line-height: 1;
+  letter-spacing: var(--tracking-title);
 }
 
 /* Markers are sized in em (2.25em wide each, see DifficultyMarkers.css). */
@@ -126,59 +114,30 @@
   width: 2.25em;
 }
 
-/* Test: visible label next to the markers. To keep the markers only, hide
-   this element (the difficulty is still read by screen readers). */
-.identity__difficulty-label {
-  font-family: var(--font-title);
-  font-size: 16px;
-  line-height: 1;
-  letter-spacing: 0.06em;
-  color: var(--text-2);
-}
-
-.identity__sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
 /* ---------- Objective ---------- */
 
 .identity__objective {
   display: flex;
   flex-direction: column;
   gap: 6px;
-  padding: 12px 14px;
-  border: 1px solid var(--bar-area-border);
-  border-radius: 10px;
+  padding: var(--space-3);
   background: color-mix(in srgb, var(--app-golden) 4%, transparent);
-}
-
-.identity__objective-title {
-  font-family: var(--font-title);
-  font-size: 14px;
-  line-height: 1;
-  letter-spacing: 0.14em;
-  color: var(--app-golden);
 }
 
 .identity__objective-text {
   font-family: var(--font-title);
-  font-size: 24px;
+  font-size: var(--title-lg);
   line-height: 1.1;
-  letter-spacing: 0.03em;
+  letter-spacing: var(--tracking-title);
   color: var(--text-1);
 }
 
 .identity__team {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-2);
   font-family: var(--font-body);
-  font-size: 14px;
+  font-size: var(--body-sm);
   line-height: 1.3;
   color: var(--text-2);
 }
@@ -193,21 +152,40 @@
   background: var(--bg-0);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .identity__arrow {
-    transition: none;
+/* ---------- Narrow panel (small landscape screens) ---------- */
+
+@container identity (max-width: 280px) {
+  .identity__header {
+    column-gap: var(--space-1);
   }
-}
 
-/* ---------- Portrait: compact, in the top bar ---------- */
-
-@media (orientation: portrait) {
-  .identity {
-    gap: 8px;
+  .identity .identity__arrow {
+    --ui-button-height: var(--control-sm);
   }
 
   .identity__title {
-    font-size: 28px;
+    font-size: var(--title-lg);
+  }
+
+  .identity__objective-text {
+    font-size: var(--title-md);
+  }
+}
+
+/* Very narrow: short number, difficulty on its own row. */
+@container identity (max-width: 220px) {
+  .identity__header {
+    grid-template-areas:
+      'previous title next'
+      'difficulty difficulty difficulty';
+  }
+
+  .identity__title-long {
+    display: none;
+  }
+
+  .identity__title-short {
+    display: inline;
   }
 }
 
@@ -216,7 +194,7 @@
 @media (orientation: portrait), (max-height: 500px) {
   .identity__objective {
     align-items: center;
-    gap: 4px;
+    gap: var(--space-1);
     padding: 0;
     border: 0;
     background: none;
@@ -228,6 +206,23 @@
   }
 
   .identity__objective-text {
-    font-size: 20px;
+    font-size: var(--title-md);
+  }
+
+  /* Centered text that may wrap: the pawn flows with the first word. */
+  .identity__team {
+    display: block;
+  }
+
+  .identity__team-pawn {
+    display: inline-block;
+    margin-right: var(--space-2);
+    vertical-align: -2px;
+  }
+}
+
+@media (orientation: portrait) {
+  .identity {
+    gap: var(--space-2);
   }
 }

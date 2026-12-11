@@ -4,7 +4,7 @@ import { MORE_MENU_ITEMS, type ToolbarItem, type ToolbarItemId } from '../../dat
 import type { Action } from '../../gamelogic/entities/actions/Action'
 import { BottomSheet } from '../BottomSheet/BottomSheet'
 import { HistoryPanel } from '../HistoryPanel/HistoryPanel'
-import { ToolbarIcon } from '../Toolbar/ToolbarIcon'
+import { Icon } from '../Icon/Icon'
 import './MoreSheet.css'
 
 export const MORE_SHEET_ID = 'more-sheet'
@@ -38,7 +38,7 @@ export function MoreSheet({ actions, disabled, onClose, onSelectItem, onRestore,
 
   return (
     <BottomSheet id={MORE_SHEET_ID} labelledBy="more-sheet-title" onClose={onClose}>
-      <h2 id="more-sheet-title" className="more-sheet__title">
+      <h2 id="more-sheet-title" className="sr-only">
         {t('items.more')}
       </h2>
 
@@ -54,7 +54,7 @@ export function MoreSheet({ actions, disabled, onClose, onSelectItem, onRestore,
             disabled={disabled[item.id] ?? false}
             onClick={() => onSelectItem(item)}
           >
-            <ToolbarIcon icon={item.icon} />
+            <Icon icon={item.icon} />
             <span className="more-sheet__label">{t(`items.${item.id}`)}</span>
           </button>
         ))}

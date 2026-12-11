@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import restartIcon from '../../assets/icons/restart.svg'
 import undoIcon from '../../assets/icons/undo.svg'
-import { ToolbarIcon } from '../Toolbar/ToolbarIcon'
+import { Button } from '../Button/Button'
 import './InfoPanel.css'
 
 type InfoPanelProps = {
@@ -19,7 +19,7 @@ type InfoPanelProps = {
 /**
  * Second information zone: side panel in landscape, top bar in portrait.
  * In portrait, only the identity is displayed: the actions are in the toolbar
- * at the bottom (see Toolbar), the history will be in the "more" menu. The
+ * at the bottom (see Toolbar), the history is in the "more" sheet. The
  * switch is done in CSS.
  */
 export function InfoPanel({ identity, history, onRestart, onUndo, canRestart, canUndo }: InfoPanelProps) {
@@ -31,27 +31,26 @@ export function InfoPanel({ identity, history, onRestart, onUndo, canRestart, ca
       {identity}
       <div className="info-panel__history">{history}</div>
 
+      {/* Always stacked: restart on top, undo (the most used) at the bottom. */}
       <div className="info-panel__actions">
-        <button
-          type="button"
-          className="info-panel__button info-panel__button--restart"
+        <Button
+          icon={restartIcon}
+          variant="secondary"
           title={tToolbar('tooltips.restart')}
           disabled={!canRestart}
           onClick={onRestart}
         >
-          <ToolbarIcon icon={restartIcon} />
-          <span className="info-panel__button-label">{tToolbar('items.restart')}</span>
-        </button>
-        <button
-          type="button"
-          className="info-panel__button info-panel__button--undo"
+          {tToolbar('items.restart')}
+        </Button>
+        <Button
+          icon={undoIcon}
+          variant="primary"
           title={tToolbar('tooltips.undo')}
           disabled={!canUndo}
           onClick={onUndo}
         >
-          <ToolbarIcon icon={undoIcon} />
-          <span className="info-panel__button-label">{tToolbar('items.undo')}</span>
-        </button>
+          {tToolbar('items.undo')}
+        </Button>
       </div>
     </aside>
   )

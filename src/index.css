@@ -8,26 +8,77 @@ html {
   -webkit-tap-highlight-color: transparent;
 }
 
+/*
+ * Design tokens. Every component takes its sizes and colors from here: a value
+ * that is not in this list should be an exception, with a comment.
+ *
+ * Color rule: gold (--app-golden) means "main action" (undo) or "state"
+ * (selected, solved, focus, title of a section). Navigation and secondary
+ * icons use --bar-icon, and --text-1 on hover.
+ */
 :root {
+  /* ---------- Colors ---------- */
   --bg-0: #1C1E20;
   --text-1: #EBDFC7;
   --text-2: #857F73;
   --app-golden: #EDAE32;
   --app-red: #F14A40;
-  --font-title: 'Bebas Neue Adjusted', sans-serif;
-  --font-body: 'Jost', sans-serif;
 
   /* Bars around the board (toolbar, info panel). */
   --bar-bg: #151719;
-  --bar-hairline: #f9b135a6; /* Only on the edge that faces the board. */
+  --bar-hairline: color-mix(in srgb, var(--app-golden) 65%, transparent); /* Only on the edge that faces the board. */
   --bar-icon: #b2b5ba;
   --bar-icon-disabled: #5d6065;
   --bar-hover-bg: #0b0c0d;
-  --bar-focus: #f2a93b;
+  --bar-focus: var(--app-golden);
   --bar-area-border: #4a3d28;
-  --bar-card-bg: #1e2022; /* Entries of the history. */
+  --bar-card-bg: #1e2022; /* Entries of the history, tiles of the "more" sheet. */
   --bar-disabled-bg: #2a2b2d;
   --on-golden: #1b1209; /* Text / icon on a golden background. */
+
+  /* Difficulty, as text on --bar-bg (contrast >= 4.5:1). The markers have
+     their own images. */
+  --difficulty-easy: #B8B221;
+  --difficulty-medium: var(--app-golden);
+  --difficulty-hard: #E67409;
+  --difficulty-extreme: #E85A3C;
+
+  /* ---------- Typography ---------- */
+  --font-title: 'Bebas Neue Adjusted', sans-serif;
+  --font-body: 'Jost', sans-serif;
+
+  /* Titles (Bebas: capitals only, they look smaller than their size). */
+  --title-sm: 17px; /* Section labels, difficulty, tiles of the "more" sheet. */
+  --title-md: 20px; /* Buttons, objective (compact). */
+  --title-lg: 24px; /* Objective. */
+  --title-xl: 30px; /* Puzzle number. */
+
+  /* Body text (Jost). */
+  --body-sm: 14px;
+
+  --tracking-title: 0.04em; /* Titles and buttons. */
+  --tracking-label: 0.1em; /* Section labels (small capitals, more air). */
+
+  /* ---------- Sizes ---------- */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-pill: 999px;
+
+  --icon-sm: 20px;
+  --icon-md: 24px;
+
+  --control-sm: 36px;
+  --control-md: 40px;
+  --control-lg: 44px; /* Comfortable touch target. */
+
+  --duration-fast: 120ms;
 
   /* Safe areas of the screen (notch, rounded corners, gesture bar). 0 on most
      screens. Requires `viewport-fit=cover` in index.html. */
@@ -55,4 +106,32 @@ body {
   src: url('/fonts/BebasNeue-Regular.ttf') format('truetype');
   font-weight: 400;
   font-style: normal;
+}
+
+/* ---------- Shared classes ---------- */
+
+/* Read by screen readers, not displayed. */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Title of a zone of a bar ("Objectif", "Historique"). */
+.section-label {
+  font-family: var(--font-title);
+  font-size: var(--title-sm);
+  font-weight: normal;
+  line-height: 1;
+  letter-spacing: var(--tracking-label);
+  color: var(--app-golden);
+}
+
+/* Bordered zone of a bar (objective, history). */
+.bar-card {
+  border: 1px solid var(--bar-area-border);
+  border-radius: var(--radius-md);
 }

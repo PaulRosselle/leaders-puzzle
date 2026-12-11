@@ -2,40 +2,24 @@
  * Anchored to the edge of the screen (see GameLayout.css): no margin, no
  * rounded corners, a hairline only on the edge that faces the board. The
  * background goes under the safe areas, the buttons stay out of them.
+ *
+ * The buttons are `Button` (see Button.css): this file only handles their
+ * size and the labels.
  */
 .toolbar {
-  /* ---------- Theme (colors: see index.css) ---------- */
-  --toolbar-bg: var(--bar-bg);
-  --toolbar-icon: var(--bar-icon);
-  --toolbar-icon-hover: var(--text-1);
-  --toolbar-icon-disabled: var(--bar-icon-disabled);
-  --toolbar-hover-bg: var(--bar-hover-bg);
-  --toolbar-hairline: var(--bar-hairline);
-  --toolbar-focus: var(--bar-focus);
-
   /* ---------- Layout ---------- */
-  --toolbar-button-max: 44px; /* Comfortable touch target. */
-  --toolbar-padding: 4px;
-  --toolbar-gap: 2px; /* Between two items of a group. */
-  --toolbar-group-gap: 8px; /* Between the groups. */
-
-  /* Space taken by the safe areas. */
-  --toolbar-inset-top: var(--safe-top);
-  --toolbar-inset-bottom: var(--safe-bottom);
-  --toolbar-inset-left: var(--safe-left);
-  --toolbar-inset-right: var(--safe-right);
+  --toolbar-padding: var(--space-1);
+  --toolbar-gap: 2px; /* Between two items of a group (exception: dense list). */
+  --toolbar-group-gap: var(--space-2); /* Between the groups. */
 
   /* Button size: the maximum, reduced when the screen is too small (zoom)
      so that the buttons always fit. Defined per layout, below. */
-  --toolbar-button-size: var(--toolbar-button-max);
-  /* The icon and the corners follow the button size (24px / 10px at 44px). */
-  --toolbar-icon-size: calc(var(--toolbar-button-size) * 0.5455);
-  --toolbar-button-radius: calc(var(--toolbar-button-size) * 0.23);
+  --toolbar-button-size: var(--control-lg);
 
   z-index: 10; /* Above the board, below the end game modal (z-index: 100). */
   display: flex;
   gap: var(--toolbar-group-gap);
-  background: var(--toolbar-bg);
+  background: var(--bar-bg);
 }
 
 .toolbar__group {
@@ -43,95 +27,18 @@
   gap: var(--toolbar-gap);
 }
 
-/* ---------- Buttons ---------- */
+.toolbar .toolbar__button {
+  --ui-button-height: var(--toolbar-button-size);
+  /* The icon follows the button size (24px at 44px). */
+  --icon-size: calc(var(--toolbar-button-size) * 0.5455);
 
-.toolbar__button {
-  display: grid;
-  place-items: center;
-  flex: none;
   width: var(--toolbar-button-size);
-  height: var(--toolbar-button-size);
-  border: 0;
-  border-radius: var(--toolbar-button-radius);
-  background: transparent;
-  color: var(--toolbar-icon);
-  cursor: pointer;
-  transition:
-    background-color 120ms ease,
-    color 120ms ease,
-    filter 120ms ease,
-    transform 80ms ease;
-}
-
-.toolbar__icon {
-  width: var(--toolbar-icon-size);
-  height: var(--toolbar-icon-size);
-  background-color: currentColor;
-  -webkit-mask: var(--toolbar-icon-url) center / contain no-repeat;
-  mask: var(--toolbar-icon-url) center / contain no-repeat;
+  padding: 0;
 }
 
 /* Hidden by default: displayed when there is enough room (see below). */
-.toolbar__label {
+.toolbar .toolbar__button .ui-button__label {
   display: none;
-}
-
-/* Hover only on devices that really hover: avoids a "stuck" hover after a tap. */
-@media (hover: hover) {
-  .toolbar__button:not(:disabled):hover {
-    background: var(--toolbar-hover-bg);
-    color: var(--toolbar-icon-hover);
-  }
-}
-
-.toolbar__button:not(:disabled):active {
-  background: var(--toolbar-hover-bg);
-  color: var(--toolbar-icon-hover);
-  transform: scale(0.94);
-}
-
-/* Keyboard navigation only (no ring after a mouse click). */
-.toolbar__button:focus-visible {
-  outline: 2px solid var(--toolbar-focus);
-  outline-offset: -2px;
-}
-
-.toolbar__button:disabled {
-  color: var(--toolbar-icon-disabled);
-  cursor: default;
-}
-
-/* Main action of the bar (undo): filled in gold, like in the info panel. */
-.toolbar__button--highlighted {
-  background: var(--app-golden);
-  color: var(--on-golden);
-}
-
-@media (hover: hover) {
-  .toolbar__button--highlighted:not(:disabled):hover {
-    background: var(--app-golden);
-    color: var(--on-golden);
-    filter: brightness(1.1);
-  }
-}
-
-.toolbar__button--highlighted:not(:disabled):active {
-  background: var(--app-golden);
-  color: var(--on-golden);
-}
-
-.toolbar__button--highlighted:focus-visible {
-  outline-offset: 2px;
-}
-
-.toolbar__button--highlighted:disabled {
-  background: var(--bar-disabled-bg);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .toolbar__button {
-    transition: none;
-  }
 }
 
 /* ---------- Landscape (default): vertical bar on the left ---------- */
@@ -140,12 +47,12 @@
   flex-direction: column;
   justify-content: space-between; /* "start" group on top, "end" group at the bottom. */
   max-width: 100%;
-  padding: calc(var(--toolbar-padding) + var(--toolbar-inset-top)) var(--toolbar-padding)
-    calc(var(--toolbar-padding) + var(--toolbar-inset-bottom)) calc(var(--toolbar-padding) + var(--toolbar-inset-left));
-  border-right: 1px solid var(--toolbar-hairline);
+  padding: calc(var(--toolbar-padding) + var(--safe-top)) var(--toolbar-padding)
+    calc(var(--toolbar-padding) + var(--safe-bottom)) calc(var(--toolbar-padding) + var(--safe-left));
+  border-right: 1px solid var(--bar-hairline);
 
   /* Height taken by everything that is not a button, for the 4 visible
-     buttons (grid, import, edit, settings):
+     buttons (puzzles, import, editor, settings):
        - the padding of the bar (top and bottom);
        - the gap between the 2 groups;
        - 2 gaps inside the groups (start: 3 items, end: 1 item).
@@ -153,11 +60,8 @@
   --toolbar-fixed-length: calc(2 * var(--toolbar-padding) + var(--toolbar-group-gap) + 2 * var(--toolbar-gap));
 
   --toolbar-button-size: min(
-    var(--toolbar-button-max),
-    calc(
-      (100dvh - var(--toolbar-inset-top) - var(--toolbar-inset-bottom) - var(--toolbar-fixed-length)) /
-        4
-    )
+    var(--control-lg),
+    calc((100dvh - var(--safe-top) - var(--safe-bottom) - var(--toolbar-fixed-length)) / 4)
   );
 }
 
@@ -166,60 +70,47 @@
 }
 
 /* Items only meant for the portrait layout. */
-.toolbar__button--portrait {
+.toolbar .toolbar__button--portrait {
   display: none;
 }
 
 /*
- * Labels on the right of the icons, when the space between the board and the
- * left edge of the screen is wide enough for them (it never makes the board
- * smaller). The width needed depends on the longest label: about 240px for
- * "Ouvrir dans l’éditeur". A label that is a bit too long is cut (…).
+ * Labels on the right of the icons, only when the space between the board and
+ * the left edge of the screen is wide enough for them: they never make the
+ * board smaller (the layout gives this space, see GameLayout.css). The width
+ * needed depends on the longest label (about 150px for "Importer").
  */
 @media (orientation: landscape) {
-  @container toolbar-area (min-width: 240px) {
-    .toolbar__button:not(.toolbar__button--portrait) {
-      display: flex;
-      align-items: center;
+  @container toolbar-area (min-width: 160px) {
+    .toolbar .toolbar__button:not(.toolbar__button--portrait) {
+      --ui-button-font-size: calc(var(--toolbar-button-size) * 0.45);
+
       justify-content: flex-start;
       width: auto;
       max-width: 100%;
       gap: calc(var(--toolbar-button-size) * 0.27);
       padding: 0 calc(var(--toolbar-button-size) * 0.36) 0 calc(var(--toolbar-button-size) * 0.23);
-      font-family: var(--font-title);
-      font-size: calc(var(--toolbar-button-size) * 0.45);
-      line-height: 1;
-      letter-spacing: 0.04em;
       text-align: left;
-      white-space: nowrap;
     }
 
-    .toolbar__icon {
-      flex: none;
-    }
-
-    .toolbar__label {
+    .toolbar .toolbar__button .ui-button__label {
       display: block;
-      min-width: 0;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      color: inherit; /* Follows hover / active / disabled of the button. */
     }
   }
 }
 
-/* ---------- Portrait: horizontal bar at the bottom ---------- */
+/* ---------- Portrait: horizontal bar at the bottom, icons only ---------- */
 
 @media (orientation: portrait) {
   .toolbar {
     flex-direction: row;
     align-items: stretch;
     max-width: none;
-    padding: var(--toolbar-padding) calc(var(--toolbar-padding) + var(--toolbar-inset-right))
-      calc(var(--toolbar-padding) + var(--toolbar-inset-bottom)) calc(var(--toolbar-padding) + var(--toolbar-inset-left));
+    padding: var(--toolbar-padding) calc(var(--toolbar-padding) + var(--safe-right))
+      calc(var(--toolbar-padding) + var(--safe-bottom)) calc(var(--toolbar-padding) + var(--safe-left));
     border-right: 0;
-    border-top: 1px solid var(--toolbar-hairline);
-    --toolbar-button-size: var(--toolbar-button-max);
+    border-top: 1px solid var(--bar-hairline);
+    --toolbar-button-size: var(--control-lg);
   }
 
   /* Buttons become direct flex items of the bar and share its width:
@@ -228,51 +119,17 @@
     display: contents;
   }
 
-  .toolbar__button {
+  .toolbar .toolbar__button {
     flex: 1 1 0;
     width: auto;
     min-width: 0;
   }
 
-  .toolbar__button--landscape {
+  .toolbar .toolbar__button--landscape {
     display: none;
   }
 
-  .toolbar__button--portrait {
-    display: grid;
-  }
-
-  /*
-   * Labels under the icons, when the space between the board and the bottom
-   * edge of the screen is tall enough for the taller bar (about 69px, plus the
-   * gesture bar of some phones).
-   */
-  @container toolbar-area (min-height: 110px) {
-    .toolbar__button--portrait {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 4px;
-      height: 60px;
-      padding: 0 4px;
-      font-family: var(--font-title);
-      font-size: 17px;
-      line-height: 1;
-      letter-spacing: 0.04em;
-      white-space: nowrap;
-    }
-
-    .toolbar__icon {
-      flex: none;
-    }
-
-    .toolbar__label {
-      display: block;
-      max-width: 100%;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      color: inherit;
-    }
+  .toolbar .toolbar__button--portrait {
+    display: inline-flex;
   }
 }

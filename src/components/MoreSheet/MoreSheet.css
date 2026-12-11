@@ -1,19 +1,10 @@
-/* Read by screen readers (title of the dialog), not displayed. */
-.more-sheet__title {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
-/* ---------- Actions: a grid of tiles ---------- */
+/* ---------- Actions: a grid of tiles (icon + label: these icons are less
+   common than the ones of the toolbar) ---------- */
 
 .more-sheet__grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 8px;
+  gap: var(--space-2);
 }
 
 .more-sheet__item {
@@ -23,30 +14,26 @@
   justify-content: center;
   gap: 6px;
   min-height: 72px;
-  padding: 8px 4px;
+  padding: var(--space-2) var(--space-1);
   border: 0;
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   background: var(--bar-card-bg);
   color: var(--text-1);
   cursor: pointer;
-  transition: background-color 120ms ease;
+  transition: background-color var(--duration-fast) ease;
 }
 
-.more-sheet__item .toolbar__icon {
-  flex: none;
-  width: 24px;
-  height: 24px;
-}
-
-/* Long labels ("Ouvrir dans l’éditeur") go on two lines. */
+/* Short labels: on one line, never cut in the middle of a word. */
 .more-sheet__label {
   max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   font-family: var(--font-title);
-  font-size: 15px;
+  font-size: var(--title-sm);
   line-height: 1.05;
-  letter-spacing: 0.04em;
+  letter-spacing: var(--tracking-title);
   text-align: center;
-  overflow-wrap: anywhere;
 }
 
 @media (hover: hover) {

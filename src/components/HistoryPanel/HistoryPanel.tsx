@@ -8,7 +8,7 @@ import { PositionLabelMapper } from '../../data/parser/PositionLabelMapper'
 import type { Action } from '../../gamelogic/entities/actions/Action'
 import type { Character } from '../../gamelogic/entities/core/Character'
 import { CharacterToken } from '../CharacterToken/CharacterToken'
-import { ToolbarIcon } from '../Toolbar/ToolbarIcon'
+import { IconButton } from '../Button/Button'
 import './HistoryPanel.css'
 
 const ABILITY_ICON = getAbilitySource('active')
@@ -58,21 +58,19 @@ export function HistoryPanel({ actions, orientation, onRestore, onShare }: Histo
   }
 
   return (
-    <section className={`history history--${orientation}`} aria-labelledby="history-title">
+    <section className={`history history--${orientation} bar-card`} aria-labelledby="history-title">
       <header className="history__header">
-        <h2 id="history-title" className="history__title">
+        <h2 id="history-title" className="section-label">
           {t('title')}
         </h2>
-        <button
-          type="button"
+        <IconButton
+          icon={shareIcon}
+          label={t('share')}
+          size="sm"
           className="history__share"
-          aria-label={t('share')}
-          title={t('share')}
           disabled={actions.length === 0}
           onClick={onShare}
-        >
-          <ToolbarIcon icon={shareIcon} />
-        </button>
+        />
       </header>
 
       {descriptions.length === 0 ? (

@@ -1,0 +1,62 @@
+import type { ComponentPropsWithoutRef, ReactNode, Ref } from 'react'
+import { Icon } from '../Icon/Icon'
+import './Button.css'
+
+/**
+ * - `ghost`: no background, grey icon (toolbar, secondary icons);
+ * - `outlined`: thin neutral border, grey icon (navigation, e.g. puzzle arrows);
+ * - `secondary`: golden border and text (secondary action of a pair);
+ * - `primary`: filled in gold (main action, one per zone).
+ */
+export type ButtonVariant = 'ghost' | 'outlined' | 'secondary' | 'primary'
+
+/** Height: 36px (`sm`), 40px (`md`), 44px (`lg`, touch target). */
+export type ButtonSize = 'sm' | 'md' | 'lg'
+
+type ButtonProps = Omit<ComponentPropsWithoutRef<'button'>, 'children'> & {
+  icon?: string
+  /** Visible label. Without it, the button is a square icon button. */
+  children?: ReactNode
+  variant?: ButtonVariant
+  size?: ButtonSize
+  buttonRef?: Ref<HTMLButtonElement>
+}
+
+export function Button({
+  icon,
+  children,
+  variant = 'ghost',
+  size = 'md',
+  className,
+  buttonRef,
+  type = 'button',
+  ...rest
+}: ButtonProps) {
+  const classes = [
+    'ui-button',
+    `ui-button--${variant}`,
+    `ui-button--${size}`,
+    children === undefined ? 'ui-button--icon' : null,
+    className,
+  ]
+    .filter(Boolean)
+    .join(' ')
+
+  return (
+    <button ref={buttonRef} type={type} className={classes} {...rest}>
+      {icon && <Icon icon={icon} />}
+      {children !== undefined && <span className="ui-button__label">{children}</span>}
+    </button>
+  )
+}
+
+type IconButtonProps = Omit<ButtonProps, 'children' | 'icon' | 'aria-label'> & {
+  icon: string
+  /** Accessible name, and tooltip unless `title` is given. */
+  label: string
+}
+
+/** Square button with an icon only. */
+export function IconButton({ icon, label, title, ...rest }: IconButtonProps) {
+  return <Button icon={icon} aria-label={label} title={title ?? label} {...rest} />
+}

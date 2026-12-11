@@ -10,7 +10,7 @@ import { SHARE_ORIENTATIONS, type ShareOrientation } from '../../settings/Settin
 import { useSettings } from '../../settings/useSettings'
 import { SegmentedControl, type SegmentedOption } from '../controls/SegmentedControl'
 import { Modal } from '../Modal/Modal'
-import { ToolbarIcon } from '../Toolbar/ToolbarIcon'
+import { Icon } from '../Icon/Icon'
 import './ShareModal.css'
 
 type ShareModalProps = {
@@ -187,7 +187,7 @@ export function ShareModal({ actions, puzzle, onClose, onDone }: ShareModalProps
             disabled={image === null || busy}
             onClick={handleCopy}
           >
-            <ToolbarIcon icon={copyIcon} />
+            <Icon icon={copyIcon} />
             <span>{t('copy')}</span>
           </button>
 
@@ -198,7 +198,7 @@ export function ShareModal({ actions, puzzle, onClose, onDone }: ShareModalProps
               disabled={image === null || busy}
               onClick={handleShare}
             >
-              <ToolbarIcon icon={shareIcon} />
+              <Icon icon={shareIcon} />
               <span>{t('share')}</span>
             </button>
           )}

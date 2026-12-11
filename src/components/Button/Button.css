@@ -1,0 +1,156 @@
+/*
+ * The only button style of the bars. A component can still adjust it through
+ * the custom properties below (e.g. the toolbar shrinks its buttons when the
+ * screen is zoomed), never by redefining colors.
+ */
+.ui-button {
+  --ui-button-height: var(--control-md);
+  --ui-button-padding: var(--space-3);
+  --ui-button-font-size: var(--title-md);
+  --icon-size: var(--icon-sm);
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-width: 0;
+  height: var(--ui-button-height);
+  padding: 0 var(--ui-button-padding);
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  background: transparent;
+  font-family: var(--font-title);
+  font-size: var(--ui-button-font-size);
+  line-height: 1;
+  letter-spacing: var(--tracking-title);
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--duration-fast) ease,
+    border-color var(--duration-fast) ease,
+    color var(--duration-fast) ease,
+    filter var(--duration-fast) ease,
+    transform 80ms ease;
+}
+
+.ui-button__label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: inherit; /* Follows hover / active / disabled of the button. */
+}
+
+.ui-button:not(:disabled):active {
+  transform: scale(0.96);
+}
+
+.ui-button:focus-visible {
+  outline: 2px solid var(--bar-focus);
+  outline-offset: 2px;
+}
+
+.ui-button:disabled {
+  cursor: default;
+}
+
+/* ---------- Sizes ---------- */
+
+.ui-button--sm {
+  --ui-button-height: var(--control-sm);
+  --ui-button-padding: var(--space-2);
+}
+
+.ui-button--md {
+  --ui-button-height: var(--control-md);
+}
+
+.ui-button--lg {
+  --ui-button-height: var(--control-lg);
+  --icon-size: var(--icon-md);
+}
+
+/* Square: icon only. */
+.ui-button--icon {
+  flex: none;
+  width: var(--ui-button-height);
+  padding: 0;
+}
+
+/* ---------- Variants ---------- */
+
+/* Ghost and outlined: neutral, the icon lights up on hover. */
+.ui-button--ghost,
+.ui-button--outlined {
+  color: var(--bar-icon);
+}
+
+.ui-button--outlined {
+  border-color: var(--bar-area-border);
+}
+
+@media (hover: hover) {
+  .ui-button--ghost:not(:disabled):hover,
+  .ui-button--outlined:not(:disabled):hover {
+    background: var(--bar-hover-bg);
+    color: var(--text-1);
+  }
+}
+
+.ui-button--ghost:not(:disabled):active,
+.ui-button--outlined:not(:disabled):active {
+  background: var(--bar-hover-bg);
+  color: var(--text-1);
+}
+
+.ui-button--ghost:focus-visible,
+.ui-button--outlined:focus-visible {
+  outline-offset: -2px;
+}
+
+.ui-button--ghost:disabled,
+.ui-button--outlined:disabled {
+  border-color: transparent;
+  color: var(--bar-icon-disabled);
+}
+
+/* Secondary: golden outline. */
+.ui-button--secondary {
+  border-color: var(--app-golden);
+  color: var(--app-golden);
+}
+
+@media (hover: hover) {
+  .ui-button--secondary:not(:disabled):hover {
+    background: color-mix(in srgb, var(--app-golden) 12%, transparent);
+  }
+}
+
+.ui-button--secondary:disabled {
+  border-color: var(--bar-disabled-bg);
+  color: var(--bar-icon-disabled);
+}
+
+/* Primary: filled in gold. */
+.ui-button--primary {
+  border-color: var(--app-golden);
+  background: var(--app-golden);
+  color: var(--on-golden);
+}
+
+@media (hover: hover) {
+  .ui-button--primary:not(:disabled):hover {
+    filter: brightness(1.1);
+  }
+}
+
+.ui-button--primary:disabled {
+  border-color: var(--bar-disabled-bg);
+  background: var(--bar-disabled-bg);
+  color: var(--bar-icon-disabled);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ui-button {
+    transition: none;
+  }
+}

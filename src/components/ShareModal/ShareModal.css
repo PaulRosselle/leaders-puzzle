@@ -171,9 +171,8 @@
     filter 120ms ease;
 }
 
-.share-modal__action .toolbar__icon {
-  width: 22px;
-  height: 22px;
+.share-modal__action .icon {
+  --icon-size: var(--icon-sm);
 }
 
 .share-modal__action--secondary {

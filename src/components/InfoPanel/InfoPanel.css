@@ -3,13 +3,11 @@
  * rounded corners, a hairline only on the edge that faces the board.
  */
 .info-panel {
-  --info-panel-padding: 12px;
-  --info-panel-gap: 12px;
-  --info-panel-button-height: 48px;
+  --info-panel-padding: var(--space-3);
 
   display: flex;
   flex-direction: column;
-  gap: var(--info-panel-gap);
+  gap: var(--space-3);
   background: var(--bar-bg);
 }
 
@@ -26,89 +24,12 @@
   flex: 1;
 }
 
-/* ---------- Actions ---------- */
+/* ---------- Actions: always stacked ---------- */
 
 .info-panel__actions {
   display: flex;
-  flex-wrap: wrap; /* Stacked when the panel is too narrow for both. */
-  gap: 8px;
-}
-
-.info-panel__button {
-  flex: 1 1 auto;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  height: var(--info-panel-button-height);
-  padding: 0 14px;
-  border: 1px solid var(--app-golden);
-  border-radius: 10px;
-  font-family: var(--font-title);
-  font-size: 22px;
-  line-height: 1;
-  letter-spacing: 0.06em;
-  white-space: nowrap;
-  cursor: pointer;
-  transition:
-    background-color 120ms ease,
-    border-color 120ms ease,
-    color 120ms ease,
-    filter 120ms ease,
-    transform 80ms ease;
-}
-
-.info-panel__button .toolbar__icon {
-  flex: none;
-  width: 22px;
-  height: 22px;
-}
-
-/* Secondary action: outlined. */
-.info-panel__button--restart {
-  background: transparent;
-  color: var(--app-golden);
-}
-
-/* Main action (the most used one): filled in gold. */
-.info-panel__button--undo {
-  background: var(--app-golden);
-  color: var(--on-golden);
-}
-
-@media (hover: hover) {
-  .info-panel__button--restart:not(:disabled):hover {
-    background: color-mix(in srgb, var(--app-golden) 12%, transparent);
-  }
-
-  .info-panel__button--undo:not(:disabled):hover {
-    filter: brightness(1.1);
-  }
-}
-
-.info-panel__button:not(:disabled):active {
-  transform: scale(0.97);
-}
-
-.info-panel__button:focus-visible {
-  outline: 2px solid var(--bar-focus);
-  outline-offset: 2px;
-}
-
-.info-panel__button:disabled {
-  border-color: var(--bar-disabled-bg);
-  color: var(--bar-icon-disabled);
-  cursor: default;
-}
-
-.info-panel__button--undo:disabled {
-  background: var(--bar-disabled-bg);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .info-panel__button {
-    transition: none;
-  }
+  flex-direction: column;
+  gap: var(--space-2);
 }
 
 /* ---------- Landscape (default): side panel on the right ---------- */
@@ -136,7 +57,7 @@
     border-bottom: 1px solid var(--bar-hairline);
   }
 
-  /* The history will be in the "more" menu (bottom sheet), the actions are in the toolbar. */
+  /* The history is in the "more" sheet, the actions are in the toolbar. */
   .info-panel__history,
   .info-panel__actions {
     display: none;

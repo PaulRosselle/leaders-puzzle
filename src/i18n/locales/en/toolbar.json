@@ -3,20 +3,20 @@
   "items": {
     "restart": "Restart",
     "undo": "Undo",
-    "grid": "Official puzzles",
+    "grid": "Puzzles",
     "import": "Import",
-    "edit": "Open in editor",
+    "edit": "Editor",
     "settings": "Settings",
-    "more": "More options"
+    "more": "More"
   },
   "tooltips": {
     "restart": "Restart (Ctrl+R)",
     "undo": "Undo (Ctrl+Z)",
     "grid": "Official puzzles",
-    "import": "Import",
-    "edit": "Open in editor",
+    "import": "Import a puzzle",
+    "edit": "Open in the editor",
     "settings": "Settings",
-    "more": "More options"
+    "more": "History and tools"
   },
   "close": "Close"
 }

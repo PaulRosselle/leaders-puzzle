@@ -24,10 +24,10 @@
   display: flex;
   flex-direction: column;
   max-height: 75dvh;
-  padding: 0 calc(16px + var(--safe-right)) calc(16px + var(--safe-bottom)) calc(16px + var(--safe-left));
+  padding: 0 calc(var(--space-4) + var(--safe-right)) calc(var(--space-4) + var(--safe-bottom)) calc(var(--space-4) + var(--safe-left));
   background: var(--bar-bg);
   border-top: 1px solid var(--bar-hairline);
-  border-radius: 16px 16px 0 0;
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
   box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.45);
   transform: translateY(var(--sheet-drag));
   /* The vertical gestures are handled by the sheet (swipe down), the
@@ -99,7 +99,7 @@
 .bottom-sheet__content {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: var(--space-4);
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;

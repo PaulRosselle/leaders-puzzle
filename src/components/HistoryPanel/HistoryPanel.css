@@ -5,12 +5,10 @@
 
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--space-2);
   min-width: 0;
   min-height: 0;
-  padding: 10px;
-  border: 1px solid var(--bar-area-border);
-  border-radius: 10px;
+  padding: var(--space-3);
 }
 
 /* ---------- Header ---------- */
@@ -22,56 +20,14 @@
   gap: 8px;
 }
 
-.history__title {
-  font-family: var(--font-title);
-  font-size: 14px;
-  font-weight: normal;
-  line-height: 1;
-  letter-spacing: 0.14em;
-  color: var(--app-golden);
-}
-
+/* Big touch target, without making the header taller. */
 .history__share {
-  display: grid;
-  place-items: center;
-  width: 36px;
-  height: 36px;
-  margin: -6px -4px -6px 0; /* Big touch target, without making the header taller. */
-  border: 0;
-  border-radius: 8px;
-  background: transparent;
-  color: var(--bar-icon);
-  cursor: pointer;
-  transition:
-    background-color 120ms ease,
-    color 120ms ease;
-}
-
-.history__share .toolbar__icon {
-  width: 20px;
-  height: 20px;
-}
-
-@media (hover: hover) {
-  .history__share:not(:disabled):hover {
-    background: var(--bar-hover-bg);
-    color: var(--text-1);
-  }
-}
-
-.history__share:focus-visible {
-  outline: 2px solid var(--bar-focus);
-  outline-offset: -2px;
-}
-
-.history__share:disabled {
-  color: var(--bar-icon-disabled);
-  cursor: default;
+  margin: -8px -4px -8px 0;
 }
 
 .history__empty {
   font-family: var(--font-body);
-  font-size: 14px;
+  font-size: var(--body-sm);
   color: var(--text-2);
 }
 
@@ -102,13 +58,13 @@
   gap: 6px;
   padding: var(--history-entry-padding);
   border: 1px solid transparent;
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   background: var(--bar-card-bg);
   color: var(--text-1);
   cursor: pointer;
   transition:
-    background-color 120ms ease,
-    border-color 120ms ease;
+    background-color var(--duration-fast) ease,
+    border-color var(--duration-fast) ease;
 }
 
 @media (hover: hover) {
@@ -158,7 +114,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .history__share,
   .history__entry {
     transition: none;
   }
