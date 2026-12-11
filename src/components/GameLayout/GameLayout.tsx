@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef, type ReactNode } from 'react'
+import { useUiScale } from '../../hooks/useUiScale'
 import './GameLayout.css'
 
 type GameLayoutProps = {
@@ -15,6 +16,9 @@ type GameLayoutProps = {
  * The switch is done in CSS only (see GameLayout.css).
  */
 export function GameLayout({ board, info, toolbar }: GameLayoutProps) {
+  // Past a certain zoom, the bars stop growing (see useUiScale).
+  useUiScale()
+
   const layoutRef = useRef<HTMLDivElement>(null)
   const infoRef = useRef<HTMLDivElement>(null)
   const toolbarRef = useRef<HTMLDivElement>(null)

@@ -31,6 +31,12 @@
      Its labels are only displayed in a wider space (see Toolbar.css). */
   --toolbar-min-thickness: 49px;
 
+  /* Scale of the bars: 1, or less when the viewport is smaller than what the
+     bars are designed for (strong browser zoom). Set by useUiScale. The
+     minimums above are multiplied by it where they are used: the bars are
+     really that much smaller, the board can take the space. */
+  --bar-scale: var(--ui-scale, 1);
+
   height: 100%;
   display: grid;
 }
@@ -57,6 +63,13 @@
   grid-area: info;
 }
 
+/* The bars are scaled down as a whole (sizes, texts, icons): their content
+   keeps the same proportions and never overlaps, whatever the zoom. */
+.game-layout__info > *,
+.game-layout__toolbar > * {
+  zoom: var(--bar-scale);
+}
+
 .game-layout__toolbar {
   grid-area: toolbar;
   /* The toolbar shows its labels when this space is big enough (see Toolbar.css). */
@@ -66,8 +79,8 @@
 /* ---------- Landscape (default): toolbar | board | info panel ---------- */
 
 .game-layout {
-  --start-min: calc(var(--toolbar-min-thickness) + var(--safe-left));
-  --end-min: calc(var(--info-panel-min-width) + var(--safe-right));
+  --start-min: calc(var(--toolbar-min-thickness) * var(--bar-scale) + var(--safe-left));
+  --end-min: calc(var(--info-panel-min-width) * var(--bar-scale) + var(--safe-right));
   /* Source image of the board: 683 x 785 (see Board.css). */
   --board-size: min(
     calc((100dvh - var(--safe-top) - var(--safe-bottom)) * 683 / 785),
@@ -98,8 +111,8 @@
 @media (orientation: portrait) {
   .game-layout {
     --toolbar-min-thickness: 53px;
-    --start-min: var(--info-bar-height, calc(var(--info-bar-min-height) + var(--safe-top)));
-    --end-min: calc(var(--toolbar-min-thickness) + var(--safe-bottom));
+    --start-min: var(--info-bar-height, calc(var(--info-bar-min-height) * var(--bar-scale) + var(--safe-top)));
+    --end-min: calc(var(--toolbar-min-thickness) * var(--bar-scale) + var(--safe-bottom));
     --board-size: min(
       calc((100dvw - var(--safe-left) - var(--safe-right)) * 785 / 683),
       calc(100dvh - var(--start-min) - var(--end-min))

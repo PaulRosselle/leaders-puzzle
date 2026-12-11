@@ -148,8 +148,8 @@
   width: 14px;
   height: 14px;
   border-radius: 50%;
-  border: 2px solid var(--app-golden);
-  background: var(--bg-0);
+  border: 2px solid  color-mix(in srgb, var(--app-golden) 50%, var(--bar-area-border));
+  background: #000000;
 }
 
 /* ---------- Narrow panel (small landscape screens) ---------- */
