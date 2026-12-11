@@ -26,9 +26,10 @@
      stored in --info-bar-height (see GameLayout.tsx). This value is only used
      before the first measure. */
   --info-bar-min-height: 132px;
-  /* Toolbar with icons only: button (44px) + padding (2 * 4px) + hairline.
+  /* Toolbar with icons only: button + padding (2 * 4px) + hairline. Button:
+     40px in landscape, 44px in portrait (touch bar, see Toolbar.css).
      Its labels are only displayed in a wider space (see Toolbar.css). */
-  --toolbar-min-thickness: 53px;
+  --toolbar-min-thickness: 49px;
 
   height: 100%;
   display: grid;
@@ -96,6 +97,7 @@
 
 @media (orientation: portrait) {
   .game-layout {
+    --toolbar-min-thickness: 53px;
     --start-min: var(--info-bar-height, calc(var(--info-bar-min-height) + var(--safe-top)));
     --end-min: calc(var(--toolbar-min-thickness) + var(--safe-bottom));
     --board-size: min(

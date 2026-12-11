@@ -29,8 +29,9 @@
 
 .toolbar .toolbar__button {
   --ui-button-height: var(--toolbar-button-size);
-  /* The icon follows the button size (24px at 44px). */
-  --icon-size: calc(var(--toolbar-button-size) * 0.5455);
+  /* The icon follows the button size: 20px at 40px, as the buttons of the
+     info panel (--icon-sm at --control-md, see Button.css). */
+  --icon-size: calc(var(--toolbar-button-size) * 0.5);
 
   width: var(--toolbar-button-size);
   padding: 0;
@@ -59,8 +60,9 @@
      TODO: update the numbers below when a button is added or removed. */
   --toolbar-fixed-length: calc(2 * var(--toolbar-padding) + var(--toolbar-group-gap) + 2 * var(--toolbar-gap));
 
+  /* Same height as the buttons of the info panel (--control-md). */
   --toolbar-button-size: min(
-    var(--control-lg),
+    var(--control-md),
     calc((100dvh - var(--safe-top) - var(--safe-bottom) - var(--toolbar-fixed-length)) / 4)
   );
 }
@@ -83,13 +85,15 @@
 @media (orientation: landscape) {
   @container toolbar-area (min-width: 160px) {
     .toolbar .toolbar__button:not(.toolbar__button--portrait) {
-      --ui-button-font-size: calc(var(--toolbar-button-size) * 0.45);
+      /* 20px at 40px, as the labels of the info panel (--title-md). */
+      --ui-button-font-size: calc(var(--toolbar-button-size) * 0.5);
 
       justify-content: flex-start;
       width: auto;
       max-width: 100%;
-      gap: calc(var(--toolbar-button-size) * 0.27);
-      padding: 0 calc(var(--toolbar-button-size) * 0.36) 0 calc(var(--toolbar-button-size) * 0.23);
+      /* Same spacing as before at the maximum size: 12px gap, 16px / 10px padding. */
+      gap: calc(var(--toolbar-button-size) * 0.3);
+      padding: 0 calc(var(--toolbar-button-size) * 0.4) 0 calc(var(--toolbar-button-size) * 0.25);
       text-align: left;
     }
 
@@ -110,6 +114,7 @@
       calc(var(--toolbar-padding) + var(--safe-bottom)) calc(var(--toolbar-padding) + var(--safe-left));
     border-right: 0;
     border-top: 1px solid var(--bar-hairline);
+    /* Touch bar: keeps the comfortable touch target and its 24px icons. */
     --toolbar-button-size: var(--control-lg);
   }
 
@@ -120,6 +125,8 @@
   }
 
   .toolbar .toolbar__button {
+    --icon-size: var(--icon-md);
+
     flex: 1 1 0;
     width: auto;
     min-width: 0;
