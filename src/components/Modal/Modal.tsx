@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react'
 import type { KeyboardEvent, ReactNode, RefObject } from 'react'
 import './Modal.css'
 import { useRestoreFocus } from '../../hooks/useRestoreFocus'
+import { useBackButton } from '../../hooks/useBackButton'
 import { getTabbableElements, trapTab } from '../../utils/focusTrap'
 
 type ModalProps = {
@@ -17,11 +18,12 @@ type ModalProps = {
 
 /**
  * Shell shared by the modals: dark background, dialog panel, Escape / click
- * outside to close, focus kept inside, focus given back to the opener.
+ * outside / back button to close, focus kept inside, focus given back to the opener.
  */
 export function Modal({ labelledBy, onClose, initialFocusRef, panelClassName = '', children }: ModalProps) {
   const panelRef = useRef<HTMLDivElement>(null)
   useRestoreFocus()
+  useBackButton(onClose)
 
   useEffect(() => {
     const initialFocus = initialFocusRef?.current ?? getTabbableElements(panelRef.current)[0]

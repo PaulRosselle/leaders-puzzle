@@ -1,12 +1,12 @@
 {
-  "title": "Paramètres",
+  "title": "Options",
   "close": "Fermer",
   "coordinates": {
     "title": "Coordonnées du plateau",
     "description": "Affiche les coordonnées de chaque case sur le plateau"
   },
   "animationSpeed": {
-    "title": "Vitesse d’animation",
+    "title": "Vitesse d'animation",
     "slow": "Lente",
     "fast": "Rapide"
   },
@@ -21,16 +21,6 @@
     "title": "Thème du plateau",
     "default": "Clair",
     "dark": "Sombre"
-  },
-  "toolbarPosition": {
-    "title": "Position de la barre d’actions",
-    "description": "Place la barre d’actions à gauche ou à droite de l’écran",
-    "left": "Gauche",
-    "right": "Droite"
-  },
-  "toolbarLabels": {
-    "title": "Libellé des boutons",
-    "description": "Affiche un libellé à côté de chaque bouton de la barre d’actions lorsque la place le permet"
   },
   "language": {
     "title": "Langue"

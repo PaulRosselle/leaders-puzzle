@@ -3,19 +3,20 @@
   "items": {
     "restart": "Recommencer",
     "undo": "Annuler",
-    "grid": "Puzzles officiels",
+    "grid": "Puzzles",
     "import": "Importer",
-    "edit": "Ouvrir dans l’éditeur",
-    "settings": "Paramètres",
-    "more": "Plus d’options"
+    "edit": "Éditeur",
+    "settings": "Options",
+    "more": "Plus"
   },
   "tooltips": {
     "restart": "Recommencer (Ctrl+R)",
     "undo": "Annuler (Ctrl+Z)",
     "grid": "Puzzles officiels",
-    "import": "Importer",
-    "edit": "Ouvrir dans l’éditeur",
-    "settings": "Paramètres",
-    "more": "Plus d’options"
-  }
+    "import": "Importer un puzzle",
+    "edit": "Ouvrir dans l'éditeur",
+    "settings": "Options",
+    "more": "Historique et outils"
+  },
+  "close": "Fermer"
 }

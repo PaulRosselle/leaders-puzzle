@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { ActionAnimator } from './animation/ActionAnimator'
 import { Board } from './components/Board/Board'
 import { applyMotions } from './utils/applyMotions'
@@ -13,6 +13,8 @@ import { usePlayableShine } from './hooks/usePlayableShine'
 import { HighlightStatus } from './data/highlight/HighlightStatus'
 import { EndGameModal } from './components/EndGameModal/EndGameModal'
 import { Toolbar } from './components/Toolbar/Toolbar'
+import { GameLayout } from './components/GameLayout/GameLayout'
+import { InfoPanel } from './components/InfoPanel/InfoPanel'
 import { openInEditor } from './utils/openInEditor'
 import { ImportModal } from './components/ImportModal/ImportModal'
 import { useSettings } from './settings/useSettings'
@@ -23,11 +25,20 @@ import { CharacterNotification } from './components/CharacterNotification/Charac
 import { useCharacterNotification } from './hooks/useCharacterNotification'
 import { createNotificationData } from './data/CharacterNotificationData'
 import { OfficialPuzzlesModal } from './components/OfficialPuzzlesModal/OfficialPuzzlesModal'
-import { PuzzleBadge } from './components/PuzzleBadge/PuzzleBadge'
+import { IdentityPanel } from './components/IdentityPanel/IdentityPanel'
+import { HistoryPanel } from './components/HistoryPanel/HistoryPanel'
+import { ShareModal } from './components/ShareModal/ShareModal'
+import { MORE_SHEET_ID, MoreSheet } from './components/MoreSheet/MoreSheet'
+import type { ToolbarItem, ToolbarItemId } from './data/ToolbarItems'
+import { Toast } from './components/Toast/Toast'
+import { useToast } from './hooks/useToast'
+import { useTranslation } from 'react-i18next'
 import { findPlayerLeader } from './utils/findPlayerLeader'
 import { PuzzleLoader } from './data/puzzle/PuzzleLoader'
 import { PuzzleErrorModal } from './components/PuzzleErrorModal/PuzzleErrorModal'
-import { getNextPuzzle } from './data/puzzle/OfficialPuzzle'
+import { getAdjacentPuzzle, getNextPuzzle, type OfficialPuzzle } from './data/puzzle/OfficialPuzzle'
+import { getPuzzleObjective } from './data/puzzle/PuzzleObjective'
+import { loadCompletedPuzzleIds } from './data/puzzle/CompletedPuzzles'
 import { useRestartShortcut } from './hooks/useRestartShortcut'
 import { useCurrentPuzzle } from './hooks/useCurrentPuzzle'
 
@@ -67,6 +78,12 @@ function PuzzleScreen({ rawState, onSelectPuzzle }: PuzzleScreenProps) {
   useLanguageSync()
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [puzzlesOpen, setPuzzlesOpen] = useState(false)
+  const [shareOpen, setShareOpen] = useState(false)
+  const [moreOpen, setMoreOpen] = useState(false)
+  const [customName, setCustomName] = useState('')
+  const moreButtonRef = useRef<HTMLButtonElement>(null)
+  const { toast, showToast, hideToast } = useToast()
+  const { t: tShare } = useTranslation('share')
   const [puzzleErrorsOpen, setPuzzleErrorsOpen] = useState(puzzleCheck.status === 'invalid')
   const { data: notification, toggle: toggleNotification, hide: hideNotification } = useCharacterNotification()
 
@@ -76,13 +93,61 @@ function PuzzleScreen({ rawState, onSelectPuzzle }: PuzzleScreenProps) {
     [toggleNotification],
   )
 
-  const { context, request, motions, gameResult, officialPuzzle, selectTarget, cancel, undo, canUndo, restart, canRestart } =
+  const { context, request, motions, gameResult, officialPuzzle, actions, selectTarget, cancel, undo, canUndo, restart, canRestart, restoreToAction } =
     useGameController(createGameHistory, animator)
 
   const nextPuzzle = useMemo(
     () => (officialPuzzle ? getNextPuzzle(officialPuzzle, settings.puzzleSort) : null),
     [officialPuzzle, settings.puzzleSort],
   )
+
+  // Arrows of the identity panel: same order as the list of official puzzles, no loop.
+  const previousPuzzle = useMemo(
+    () => (officialPuzzle ? getAdjacentPuzzle(officialPuzzle, settings.puzzleSort, -1) : null),
+    [officialPuzzle, settings.puzzleSort],
+  )
+  const followingPuzzle = useMemo(
+    () => (officialPuzzle ? getAdjacentPuzzle(officialPuzzle, settings.puzzleSort, 1) : null),
+    [officialPuzzle, settings.puzzleSort],
+  )
+  const selectOfficialPuzzle = useCallback(
+    (puzzle: OfficialPuzzle) => onSelectPuzzle(puzzle.data),
+    [onSelectPuzzle],
+  )
+
+  // Won now, or in a previous game (saved in the storage).
+  const solved = useMemo(
+    () => officialPuzzle !== null && (gameResult?.playerWon === true || loadCompletedPuzzleIds().has(officialPuzzle.id)),
+    [officialPuzzle, gameResult],
+  )
+
+  const toolbarActions: Partial<Record<ToolbarItemId, () => void>> = {
+    undo,
+    restart,
+    edit: () => { if (context) openInEditor(context) },
+    grid: () => setPuzzlesOpen(true),
+    import: () => setImportOpen(true),
+    settings: () => setSettingsOpen(true),
+    more: () => setMoreOpen((open) => !open),
+  }
+  const toolbarDisabled: Partial<Record<ToolbarItemId, boolean>> = {
+    undo: !canUndo,
+    restart: !canRestart,
+    edit: context === null,
+  }
+
+  const closeMore = useCallback(() => setMoreOpen(false), [])
+
+  /**
+   * Everything done from the "more" sheet closes it first: going back in the
+   * history is destructive, and a modal replaces the sheet. The focus goes back
+   * to the "more" button first, so that a modal gives it back there when closed.
+   */
+  const runFromMore = (run: () => void) => {
+    moreButtonRef.current?.focus()
+    setMoreOpen(false)
+    run()
+  }
 
   useUndoShortcut(canUndo, undo)
   useRestartShortcut(canRestart, restart)
@@ -133,27 +198,53 @@ function PuzzleScreen({ rawState, onSelectPuzzle }: PuzzleScreenProps) {
 
   return (
     <>
-      <Board
-        background={settings.boardBackground}
-        pieces={pieces}
-        markers={markers}
-        targetsByPosition={targetsByPosition}
-        onSelectTarget={selectTarget}
-        onCancel={cancel}
-        onCharacterLongPress={handleCharacterLongPress}
-        showCoordinates={settings.showBoardCoordinates}
-        highlightColor={settings.highlightColor}>
-          {officialPuzzle && <PuzzleBadge puzzle={officialPuzzle} />}
-      </Board>
-      <Toolbar
-        position={settings.toolbarPosition}
-        showLabels={settings.showToolbarLabels}
-        actions={{ undo, restart, edit: () => { if (context) openInEditor(context) },
-          grid: () => setPuzzlesOpen(true),
-          import: () => setImportOpen(true),
-          settings: () => setSettingsOpen(true)
-        }}
-        disabled={{ undo: !canUndo, restart: !canRestart, edit: context === null }}
+      <GameLayout
+        board={
+          <Board
+            background={settings.boardBackground}
+            pieces={pieces}
+            markers={markers}
+            targetsByPosition={targetsByPosition}
+            onSelectTarget={selectTarget}
+            onCancel={cancel}
+            onCharacterLongPress={handleCharacterLongPress}
+            showCoordinates={settings.showBoardCoordinates}
+            highlightColor={settings.highlightColor}
+          />
+        }
+        info={
+          <InfoPanel
+            identity={
+              <IdentityPanel
+                puzzle={officialPuzzle}
+                objective={getPuzzleObjective(officialPuzzle)}
+                solved={solved}
+                previous={previousPuzzle}
+                next={followingPuzzle}
+                onSelectPuzzle={selectOfficialPuzzle}
+              />
+            }
+            history={
+              <HistoryPanel
+                actions={actions}
+                orientation="vertical"
+                onRestore={restoreToAction}
+                onShare={() => setShareOpen(true)}
+              />
+            }
+            onRestart={restart}
+            onUndo={undo}
+            canRestart={canRestart}
+            canUndo={canUndo}
+          />
+        }
+        toolbar={
+          <Toolbar
+            actions={toolbarActions}
+            disabled={toolbarDisabled}
+            more={{ sheetId: MORE_SHEET_ID, open: moreOpen, buttonRef: moreButtonRef }}
+          />
+        }
       />
       <CharacterNotification data={notification} onClose={hideNotification} />
       {importOpen && (
@@ -167,6 +258,27 @@ function PuzzleScreen({ rawState, onSelectPuzzle }: PuzzleScreenProps) {
         />
       )}
       {settingsOpen && <SettingsModal onClose={() => setSettingsOpen(false)} />}
+      {shareOpen && (
+        <ShareModal
+          actions={actions}
+          puzzle={officialPuzzle}
+          customName={customName}
+          onCustomNameChange={setCustomName}
+          onClose={() => setShareOpen(false)}
+          onDone={(outcome) => showToast(tShare(`toast.${outcome}`))}
+        />
+      )}
+      {moreOpen && (
+        <MoreSheet
+          actions={actions}
+          disabled={toolbarDisabled}
+          onClose={closeMore}
+          onSelectItem={(item: ToolbarItem) => runFromMore(() => toolbarActions[item.id]?.())}
+          onRestore={(index) => runFromMore(() => restoreToAction(index))}
+          onShare={() => runFromMore(() => setShareOpen(true))}
+        />
+      )}
+      <Toast toast={toast} onHidden={hideToast} />
       {puzzleCheck.status === 'invalid' && puzzleErrorsOpen && (
         <PuzzleErrorModal errors={puzzleCheck.errors} onClose={() => setPuzzleErrorsOpen(false)} />
       )}

@@ -1,103 +1,64 @@
-import { Fragment, useCallback, useEffect, useRef, useState } from 'react'
+import type { CSSProperties, RefObject } from 'react'
 import { useTranslation } from 'react-i18next'
-import {
-  MORE_MENU_ITEMS,
-  TOOLBAR_ITEMS,
-  type ToolbarGroup,
-  type ToolbarItem,
-  type ToolbarItemId,
-} from '../../data/ToolbarItems'
-import type { ToolbarPosition } from '../../settings/Settings'
+import { TOOLBAR_ITEMS, type ToolbarGroup, type ToolbarItemId } from '../../data/ToolbarItems'
 import { ToolbarButton } from './ToolbarButton'
-import { ToolbarMenu } from './ToolbarMenu'
 import './Toolbar.css'
 
 type ToolbarProps = {
-  /** Side of the screen of the vertical bar (landscape only). */
-  position?: ToolbarPosition
-  showLabels?: boolean
-  /**
-   * Action of each button (also used by the "more" menu, which has the same
-   * entries). A button without action does nothing. `more` is handled here.
-   */
+  /** Action of each button. A button without action does nothing. */
   actions?: Partial<Record<ToolbarItemId, () => void>>
   /** Buttons to display as disabled (e.g. `{ undo: !canUndo }`). */
   disabled?: Partial<Record<ToolbarItemId, boolean>>
+  /** The "more" button opens the sheet with this id (see MoreSheet). */
+  more?: { sheetId: string; open: boolean; buttonRef: RefObject<HTMLButtonElement | null> }
 }
 
 const GROUPS: readonly ToolbarGroup[] = ['start', 'end']
-const MORE_MENU_ID = 'toolbar-more-menu'
+
+/*
+ * What the vertical bar (landscape) holds, read by Toolbar.css to size the
+ * buttons so that they always fit: the number of buttons, and the number of
+ * gaps between them. Hidden items (`portrait`) are not flex items, so they
+ * add no gap; every group is rendered, even when empty.
+ */
+const LANDSCAPE_ITEMS = TOOLBAR_ITEMS.filter((item) => item.visibleOn !== 'portrait')
+const LANDSCAPE_LAYOUT = {
+  '--toolbar-landscape-count': Math.max(1, LANDSCAPE_ITEMS.length),
+  '--toolbar-landscape-item-gaps': GROUPS.reduce((gaps, group) => {
+    const count = LANDSCAPE_ITEMS.filter((item) => item.group === group).length
+    return gaps + Math.max(0, count - 1)
+  }, 0),
+  '--toolbar-landscape-group-gaps': GROUPS.length - 1,
+} as CSSProperties
 
 /**
  * Landscape: vertical bar on the left. Portrait: horizontal bar at the bottom.
- * The switch is done in CSS only (see Toolbar.css).
+ * The switch is done in CSS only (see Toolbar.css), as well as the labels
+ * (landscape only), displayed when the space given by the layout is big enough.
  */
-export function Toolbar({ position = 'left', showLabels = false, actions = {}, disabled = {} }: ToolbarProps) {
+export function Toolbar({ actions = {}, disabled = {}, more }: ToolbarProps) {
   const { t } = useTranslation('toolbar')
-  const [menuOpen, setMenuOpen] = useState(false)
-  const moreButtonRef = useRef<HTMLButtonElement>(null)
-
-  const closeMenu = useCallback((restoreFocus: boolean) => {
-    setMenuOpen(false)
-    if (restoreFocus) moreButtonRef.current?.focus()
-  }, [])
-
-  // The "more" button disappears in landscape: the menu must not stay open.
-  useEffect(() => {
-    const landscape = window.matchMedia('(orientation: landscape)')
-    const handleChange = (event: MediaQueryListEvent) => {
-      if (event.matches) setMenuOpen(false)
-    }
-
-    landscape.addEventListener('change', handleChange)
-    return () => landscape.removeEventListener('change', handleChange)
-  }, [])
-
-  // Same behavior as the button of the toolbar with the same id.
-  const selectMenuItem = (item: ToolbarItem) => {
-    // Focus first: a modal opened by the action gives it back to the "more" button when closed.
-    closeMenu(true)
-    actions[item.id]?.()
-  }
 
   return (
-    <div className={`toolbar toolbar--${position}${showLabels ? ' toolbar--labels' : ''}`}
-      role="toolbar"
-      aria-label={t('label')}>
+    <div className="toolbar" role="toolbar" aria-label={t('label')} style={LANDSCAPE_LAYOUT}>
       {GROUPS.map((group) => (
         <div key={group} className={`toolbar__group toolbar__group--${group}`}>
           {TOOLBAR_ITEMS.filter((item) => item.group === group).map((item) => {
             const isMore = item.id === 'more'
 
             return (
-              <Fragment key={item.id}>
-                {item.separatorBefore && (
-                  <div className="toolbar__separator" role="separator" aria-orientation="horizontal" />
-                )}
-                <ToolbarButton
-                  item={item}
-                  showLabel={showLabels}
-                  disabled={disabled[item.id] ?? false}
-                  onClick={isMore ? () => setMenuOpen((open) => !open) : actions[item.id]}
-                  buttonRef={isMore ? moreButtonRef : undefined}
-                  popup={isMore ? { expanded: menuOpen, controls: MORE_MENU_ID } : undefined}
-                />
-              </Fragment>
+              <ToolbarButton
+                key={item.id}
+                item={item}
+                disabled={disabled[item.id] ?? false}
+                onClick={actions[item.id]}
+                buttonRef={isMore ? more?.buttonRef : undefined}
+                popup={isMore && more ? { expanded: more.open, controls: more.sheetId } : undefined}
+              />
             )
           })}
         </div>
       ))}
-
-      {menuOpen && (
-        <ToolbarMenu
-          id={MORE_MENU_ID}
-          items={MORE_MENU_ITEMS}
-          disabled={disabled}
-          anchorRef={moreButtonRef}
-          onSelect={selectMenuItem}
-          onClose={closeMenu}
-        />
-      )}
     </div>
   )
 }

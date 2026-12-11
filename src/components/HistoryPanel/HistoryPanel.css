@@ -1,0 +1,147 @@
+.history {
+  /* Size of each element of an entry (pieces, ability, coordinates). */
+  --history-element-size: 40px;
+  --history-entry-padding: 4px;
+
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+  min-height: 0;
+  padding: var(--space-3);
+}
+
+/* ---------- Header ---------- */
+
+.history__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+/* Big touch target, without making the header taller. */
+.history__share {
+  margin: -8px -4px -8px 0;
+}
+
+.history__empty {
+  font-family: var(--font-body);
+  font-size: var(--body-sm);
+  color: var(--text-2);
+}
+
+/* ---------- List ---------- */
+
+.history__list {
+  display: flex;
+  gap: 6px;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+
+.history__item {
+  display: flex;
+  flex: none;
+}
+
+/* One action: active character, ability, target, destination (port of the
+   Android CharacterActionView). The empty parts are simply not rendered. */
+.history__entry {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: var(--history-entry-padding);
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  background: var(--bar-card-bg);
+  color: var(--text-1);
+  cursor: pointer;
+  transition:
+    background-color var(--duration-fast) ease,
+    border-color var(--duration-fast) ease;
+}
+
+@media (hover: hover) {
+  .history__entry:not(:disabled):hover {
+    border-color: var(--bar-area-border);
+    background: color-mix(in srgb, var(--app-golden) 10%, var(--bar-card-bg));
+  }
+}
+
+.history__entry:not(:disabled):active {
+  background: color-mix(in srgb, var(--app-golden) 16%, var(--bar-card-bg));
+}
+
+.history__entry:focus-visible {
+  outline: 2px solid var(--bar-focus);
+  outline-offset: 1px;
+}
+
+/* State shown on the board: nothing to go back to. */
+.history__entry--current {
+  border-color: var(--app-golden);
+  cursor: default;
+}
+
+.history__element {
+  flex: none;
+  width: var(--history-element-size);
+  height: var(--history-element-size);
+}
+
+.history__ability {
+  display: block;
+  padding: calc(var(--history-element-size) * 0.08);
+  object-fit: contain;
+  pointer-events: none;
+  user-select: none;
+}
+
+.history__destination {
+  display: grid;
+  place-items: center;
+  font-family: var(--font-title);
+  font-size: calc(var(--history-element-size) * 0.8);
+  line-height: 1;
+  text-transform: uppercase;
+  color: var(--text-1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .history__entry {
+    transition: none;
+  }
+}
+
+/* ---------- Vertical: entries stacked, elements on a row ---------- */
+
+.history--vertical .history__list {
+  flex-direction: column;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+.history--vertical .history__entry {
+  flex: 1;
+  flex-direction: row;
+}
+
+/* ---------- Horizontal: entries side by side, elements in a column ---------- */
+
+.history--horizontal .history__list {
+  flex-direction: row;
+  align-items: stretch; /* All the entries have the height of the tallest one. */
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+.history--horizontal .history__entry {
+  flex-direction: column;
+  justify-content: flex-start;
+}

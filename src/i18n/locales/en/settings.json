@@ -22,16 +22,6 @@
     "default": "Light",
     "dark": "Dark"
   },
-  "toolbarPosition": {
-    "title": "Toolbar position",
-    "description": "Places the toolbar on the left or right of the screen",
-    "left": "Left",
-    "right": "Right"
-  },
-  "toolbarLabels": {
-    "title": "Button labels",
-    "description": "Shows a label next to each toolbar button when there is enough room"
-  },
   "language": {
     "title": "Language"
   }

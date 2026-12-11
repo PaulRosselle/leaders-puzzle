@@ -131,10 +131,3 @@
   line-height: 1.35;
   color: var(--text-2, #857f73);
 }
-
-/* The position of the toolbar only matters when the toolbar is vertical. */
-@media (orientation: portrait) {
-  .setting-row--landscape-only {
-    display: none;
-  }
-}

@@ -5,7 +5,7 @@ import {
   DEFAULT_SETTINGS,
   LANGUAGES,
   PUZZLE_SORTS,
-  TOOLBAR_POSITIONS,
+  SHARE_ORIENTATIONS,
   type Settings,
 } from './Settings'
 
@@ -47,10 +47,11 @@ export function loadSettings(): Settings {
         Object.values(BoardBackground).filter((value): value is BoardBackground => typeof value === 'number'),
         DEFAULT_SETTINGS.boardBackground,
       ),
-      toolbarPosition: pickOption(record.toolbarPosition, TOOLBAR_POSITIONS, DEFAULT_SETTINGS.toolbarPosition),
-      showToolbarLabels: pickBoolean(record.showToolbarLabels, DEFAULT_SETTINGS.showToolbarLabels),
       language: pickOption(record.language, LANGUAGES, DEFAULT_SETTINGS.language),
       puzzleSort: pickOption(record.puzzleSort, PUZZLE_SORTS, DEFAULT_SETTINGS.puzzleSort),
+      shareOrientation: pickOption(record.shareOrientation, SHARE_ORIENTATIONS, DEFAULT_SETTINGS.shareOrientation),
+      shareShowPuzzleName: pickBoolean(record.shareShowPuzzleName, DEFAULT_SETTINGS.shareShowPuzzleName),
+      shareIncludeLink: pickBoolean(record.shareIncludeLink, DEFAULT_SETTINGS.shareIncludeLink),
     }
   } catch {
     // Storage unavailable (private mode...) or corrupted JSON.

@@ -1,0 +1,69 @@
+/* ---------- Actions: a grid of tiles (icon + label: these icons are less
+   common than the ones of the toolbar) ---------- */
+
+.more-sheet__grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+
+.more-sheet__item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 72px;
+  padding: var(--space-2) var(--space-1);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: var(--bar-card-bg);
+  color: var(--text-1);
+  cursor: pointer;
+  transition: background-color var(--duration-fast) ease;
+}
+
+/* Short labels: on one line, never cut in the middle of a word. */
+.more-sheet__label {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--font-title);
+  font-size: var(--title-sm);
+  line-height: 1.05;
+  letter-spacing: var(--tracking-title);
+  text-align: center;
+}
+
+@media (hover: hover) {
+  .more-sheet__item:not(:disabled):hover {
+    background: var(--bar-hover-bg);
+  }
+}
+
+.more-sheet__item:not(:disabled):active {
+  background: var(--bar-hover-bg);
+}
+
+.more-sheet__item:focus-visible {
+  outline: 2px solid var(--bar-focus);
+  outline-offset: -2px;
+}
+
+.more-sheet__item:disabled {
+  color: var(--bar-icon-disabled);
+  cursor: default;
+}
+
+/* Their own height: the sheet scrolls rather than squeezing them. */
+.more-sheet__grid,
+.bottom-sheet .history {
+  flex: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .more-sheet__item {
+    transition: none;
+  }
+}

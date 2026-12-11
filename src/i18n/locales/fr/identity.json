@@ -1,0 +1,18 @@
+{
+  "label": "Puzzle en cours",
+  "number": "Puzzle #{{id}}",
+  "numberShort": "#{{id}}",
+  "custom": "Puzzle personnalisé",
+  "previous": "Puzzle précédent",
+  "next": "Puzzle suivant",
+  "previousTooltip": "Puzzle précédent (#{{id}})",
+  "nextTooltip": "Puzzle suivant (#{{id}})",
+  "solved": "Résolu",
+  "difficulty": "Difficulté : {{difficulty}}",
+  "objective": {
+    "title": "Objectif",
+    "winThisTurn": "Gagnez ce tour.",
+    "winAtNextTurnStart": "Gagnez au début de votre prochain tour."
+  },
+  "team": "Vous contrôlez les personnages noirs."
+}

@@ -1,0 +1,65 @@
+/*
+ * Anchored to the edge of the screen (see GameLayout.css): no margin, no
+ * rounded corners, a hairline only on the edge that faces the board.
+ */
+.info-panel {
+  --info-panel-padding: var(--space-3);
+
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  background: var(--bar-bg);
+}
+
+/* ---------- History ---------- */
+
+.info-panel__history {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.info-panel__history > * {
+  flex: 1;
+}
+
+/* ---------- Actions: always stacked ---------- */
+
+.info-panel__actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+/* ---------- Landscape (default): side panel on the right ---------- */
+
+.info-panel {
+  flex: none;
+  /* As wide as the space next to the board allows, up to its maximum. */
+  width: min(100%, calc(var(--info-panel-max-width) + var(--safe-right)));
+  min-width: calc(var(--info-panel-min-width) + var(--safe-right));
+  padding: calc(var(--info-panel-padding) + var(--safe-top)) calc(var(--info-panel-padding) + var(--safe-right))
+    calc(var(--info-panel-padding) + var(--safe-bottom)) var(--info-panel-padding);
+  border-left: 1px solid var(--bar-hairline);
+}
+
+/* ---------- Portrait: top bar, identity only ---------- */
+/* Its height is measured by the layout (see GameLayout.tsx). */
+
+@media (orientation: portrait) {
+  .info-panel {
+    width: auto;
+    min-width: 0;
+    padding: calc(var(--info-panel-padding) + var(--safe-top)) calc(var(--info-panel-padding) + var(--safe-right))
+      var(--info-panel-padding) calc(var(--info-panel-padding) + var(--safe-left));
+    border-left: 0;
+    border-bottom: 1px solid var(--bar-hairline);
+  }
+
+  /* The history is in the "more" sheet, the actions are in the toolbar. */
+  .info-panel__history,
+  .info-panel__actions {
+    display: none;
+  }
+}

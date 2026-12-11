@@ -1,0 +1,46 @@
+.toast-region {
+  position: fixed;
+  left: 0;
+  right: 0;
+  /* Above the bottom of the screen; in portrait, above the toolbar. */
+  bottom: calc(var(--safe-bottom) + 24px);
+  z-index: 120; /* Above the modals (110). */
+  display: flex;
+  justify-content: center;
+  padding-inline: 16px;
+  pointer-events: none; /* Never blocks the game. */
+}
+
+.toast {
+  max-width: min(420px, 100%);
+  padding: 10px 16px;
+  border: 1px solid var(--bar-hairline);
+  border-radius: 10px;
+  background: var(--bar-bg);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5);
+  color: var(--text-1);
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.3;
+  text-align: center;
+  animation: toast-in 180ms ease-out;
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@media (orientation: portrait) {
+  .toast-region {
+    bottom: calc(var(--safe-bottom) + 96px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toast {
+    animation: none;
+  }
+}
