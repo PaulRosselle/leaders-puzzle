@@ -41,8 +41,9 @@ type Drag = {
  */
 export function BottomSheet({ id, labelledBy, onClose, children }: BottomSheetProps) {
   const { t } = useTranslation('toolbar')
-  const [phase, setPhase] = useState<Phase>('opening')
   const [reducedMotion] = useState(prefersReducedMotion)
+  // No opening animation with reduced motion: open right away.
+  const [phase, setPhase] = useState<Phase>(() => (reducedMotion ? 'open' : 'opening'))
   const panelRef = useRef<HTMLDivElement>(null)
   const dragRef = useRef<Drag | null>(null)
   const draggedRef = useRef(false) // The click that ends a drag is ignored.
@@ -58,8 +59,7 @@ export function BottomSheet({ id, labelledBy, onClose, children }: BottomSheetPr
 
   useEffect(() => {
     getTabbableElements(panelRef.current)[0]?.focus({ preventScroll: true })
-    if (reducedMotion) setPhase('open')
-  }, [reducedMotion])
+  }, [])
 
   const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     // The shortcuts of the game (Ctrl+Z...) must not act while the sheet is open.

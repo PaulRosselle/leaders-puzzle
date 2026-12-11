@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { GameController } from '../data/controller/GameController'
 import { OFFICIAL_PUZZLES, type OfficialPuzzle } from '../data/puzzle/OfficialPuzzle'
@@ -35,7 +35,12 @@ export function useGameController(createGameHistory: () => GameHistory | null, a
     const [context, setContext] = useState<GameContext | null>(null)
     const [request, setRequest] = useState<InteractionRequest | null>(null)
     const [gameResult, setGameResult] = useState<GameResult | null>(null)
-    const [officialPuzzle, setOfficialPuzzle] = useState<OfficialPuzzle | null>(null)
+    // Official puzzle matching the game, known from the first render. Computed
+    // on its own history: the effect below needs a fresh one for each game.
+    const officialPuzzle = useMemo(() => {
+        const gameHistory = createGameHistory()
+        return gameHistory !== null ? findOfficialPuzzleMatch(gameHistory) : null
+    }, [createGameHistory])
 
     // Actions played since the start of the game (shown in the history panel).
     const [actions, setActions] = useState<readonly Action[]>([])
@@ -57,14 +62,9 @@ export function useGameController(createGameHistory: () => GameHistory | null, a
 
     useEffect(() => {
         const gameHistory = createGameHistory()
-        if (gameHistory === null) {
-            setOfficialPuzzle(null) // No stale badge from a previous puzzle.
-            return
-        }
+        if (gameHistory === null) return
 
-        // We search for an official puzzle matching the game history
-        const puzzle = findOfficialPuzzleMatch(gameHistory)
-        setOfficialPuzzle(puzzle)
+        const puzzle = officialPuzzle
         const syncHistory = () => setActions([...controller.getCurrentHistory().actions])
 
         let active = true
@@ -204,7 +204,7 @@ export function useGameController(createGameHistory: () => GameHistory | null, a
             setGameResult(null)
             void controller.dispose()
         }
-    }, [animator, createGameHistory])
+    }, [animator, createGameHistory, officialPuzzle])
 
     const selectTarget = useCallback(
         (target: InteractionTarget) => {

@@ -52,18 +52,20 @@
     calc(var(--toolbar-padding) + var(--safe-bottom)) calc(var(--toolbar-padding) + var(--safe-left));
   border-right: 1px solid var(--bar-hairline);
 
-  /* Height taken by everything that is not a button, for the 4 visible
-     buttons (puzzles, import, editor, settings):
-       - the padding of the bar (top and bottom);
-       - the gap between the 2 groups;
-       - 2 gaps inside the groups (start: 3 items, end: 1 item).
-     TODO: update the numbers below when a button is added or removed. */
-  --toolbar-fixed-length: calc(2 * var(--toolbar-padding) + var(--toolbar-group-gap) + 2 * var(--toolbar-gap));
+  /* Height taken by everything that is not a button: the padding of the bar
+     (top and bottom) and the gaps. The numbers of buttons and gaps come from
+     the list of items (set inline by Toolbar.tsx): nothing to update here
+     when a button is added or removed. */
+  --toolbar-fixed-length: calc(
+    2 * var(--toolbar-padding)
+    + var(--toolbar-landscape-group-gaps) * var(--toolbar-group-gap)
+    + var(--toolbar-landscape-item-gaps) * var(--toolbar-gap)
+  );
 
   /* Same height as the buttons of the info panel (--control-md). */
   --toolbar-button-size: min(
     var(--control-md),
-    calc((100dvh - var(--safe-top) - var(--safe-bottom) - var(--toolbar-fixed-length)) / 4)
+    calc((100dvh - var(--safe-top) - var(--safe-bottom) - var(--toolbar-fixed-length)) / var(--toolbar-landscape-count))
   );
 }
 

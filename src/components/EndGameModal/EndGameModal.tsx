@@ -28,10 +28,16 @@ export function EndGameModal({ playerWon, leader, onNextPuzzle, onClosed }: EndG
   const dialogRef = useRef<HTMLDivElement>(null)
   const firstButtonRef = useRef<HTMLButtonElement>(null)
 
+  const close = () => {
+    if (phase !== 'shown') return
+    if (reducedMotion) onClosed() // No hide animation: animationend would never fire.
+    else setPhase('hiding')
+  }
+
   // Gives the focus back to the opener once the modal is gone.
   useRestoreFocus()
   // Same as Escape (ignored while the opening animation plays).
-  useBackButton(() => close())
+  useBackButton(close)
 
   const resultKey = playerWon ? 'victory' : 'defeat'
   const type = playerWon ? EndGameType.Victory : EndGameType.Defeat
@@ -44,12 +50,6 @@ export function EndGameModal({ playerWon, leader, onNextPuzzle, onClosed }: EndG
     if (phase === 'showing') dialogRef.current?.focus()
     else if (phase === 'shown') firstButtonRef.current?.focus()
   }, [phase])
-
-  const close = () => {
-    if (phase !== 'shown') return
-    if (reducedMotion) onClosed() // No hide animation: animationend would never fire.
-    else setPhase('hiding')
-  }
 
   const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     if (event.key === 'Escape') {

@@ -63,6 +63,12 @@ type ShareModalProps = {
 
 type PreparedImage = { blob: Blob; url: string }
 
+type ImageRequest = {
+  readonly actions: ShareModalProps['actions']
+  readonly orientation: ShareOrientation
+  readonly title: string | null
+}
+
 /**
  * Preview of the image of the history, with its options. The image is
  * generated as soon as the modal opens (and again when an option changes):
@@ -79,8 +85,8 @@ export function ShareModal({ actions, puzzle, customName, onCustomNameChange, on
   const { shareOrientation, shareShowPuzzleName, shareIncludeLink } = settings
 
   const [image, setImage] = useState<PreparedImage | null>(null)
-  const [generating, setGenerating] = useState(false)
-  const [failed, setFailed] = useState(false)
+  // Last generation that ended (image ready or error), with the request it answered.
+  const [settled, setSettled] = useState<{ request: ImageRequest; failed: boolean } | null>(null)
   const [busy, setBusy] = useState(false)
   const [shareAvailable] = useState(canShareFiles)
 
@@ -95,6 +101,14 @@ export function ShareModal({ actions, puzzle, customName, onCustomNameChange, on
   // The image follows the name with a delay, not at each key.
   const imageName = useDebouncedValue(puzzleName, NAME_DEBOUNCE_MS)
   const imageTitle = shareShowPuzzleName ? imageName : null
+  // A new object each time an option changes: the image of an older request
+  // does not count as the current one.
+  const imageRequest: ImageRequest = useMemo(
+    () => ({ actions, orientation: shareOrientation, title: imageTitle }),
+    [actions, shareOrientation, imageTitle],
+  )
+  const generating = settled?.request !== imageRequest
+  const failed = !generating && settled.failed
   // The shown image does not have the typed name yet: copying it now would send the old one.
   const imageOutdated = generating || (shareShowPuzzleName && imageName !== puzzleName)
 
@@ -106,28 +120,25 @@ export function ShareModal({ actions, puzzle, customName, onCustomNameChange, on
   // The previous image stays shown until the new one is ready.
   useEffect(() => {
     let active = true
-    setFailed(false)
-    setGenerating(true)
 
-    createHistoryImage(actions, {
-      orientation: shareOrientation,
-      title: imageTitle,
+    createHistoryImage(imageRequest.actions, {
+      orientation: imageRequest.orientation,
+      title: imageRequest.title,
     })
       .then((blob) => {
-        if (active) setImage({ blob, url: URL.createObjectURL(blob) })
+        if (!active) return
+        setImage({ blob, url: URL.createObjectURL(blob) })
+        setSettled({ request: imageRequest, failed: false })
       })
       .catch((error) => {
         console.error('History image error', error)
-        if (active) setFailed(true)
-      })
-      .finally(() => {
-        if (active) setGenerating(false)
+        if (active) setSettled({ request: imageRequest, failed: true })
       })
 
     return () => {
       active = false
     }
-  }, [actions, shareOrientation, imageTitle])
+  }, [imageRequest])
 
   // Each image is released once replaced (or when the modal closes).
   useEffect(() => {
