@@ -80,6 +80,7 @@ function PuzzleScreen({ rawState, onSelectPuzzle }: PuzzleScreenProps) {
   const [puzzlesOpen, setPuzzlesOpen] = useState(false)
   const [shareOpen, setShareOpen] = useState(false)
   const [moreOpen, setMoreOpen] = useState(false)
+  const [customName, setCustomName] = useState('')
   const moreButtonRef = useRef<HTMLButtonElement>(null)
   const { toast, showToast, hideToast } = useToast()
   const { t: tShare } = useTranslation('share')
@@ -261,6 +262,8 @@ function PuzzleScreen({ rawState, onSelectPuzzle }: PuzzleScreenProps) {
         <ShareModal
           actions={actions}
           puzzle={officialPuzzle}
+          customName={customName}
+          onCustomNameChange={setCustomName}
           onClose={() => setShareOpen(false)}
           onDone={(outcome) => showToast(tShare(`toast.${outcome}`))}
         />

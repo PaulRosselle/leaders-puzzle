@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState, type ChangeEvent, type CompositionEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import copyIcon from '../../assets/icons/copy.svg'
 import shareIcon from '../../assets/icons/share.svg'
@@ -13,10 +13,49 @@ import { Modal } from '../Modal/Modal'
 import { Icon } from '../Icon/Icon'
 import './ShareModal.css'
 
+/** Name of a custom puzzle: at most 25 characters among these ones. */
+export const CUSTOM_NAME_MAX_LENGTH = 25
+const CUSTOM_NAME_CHARACTERS = new Set(
+  'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789' +
+    'ÀÁÂÃÄÅÆÇÈÉÊËÌÍÎÏÑÒÓÔÕÖØÙÚÛÜÝàáâãäåæçèéêëìíîïñòóôõöøùúûüýþÿŒœŠšŽžŸ &',
+)
+
+/**
+ * Removes the characters that are not allowed, then cuts at the maximum length.
+ * NFC first: an accent typed or pasted as two characters (e + ◌́, macOS) becomes one (é).
+ */
+export function sanitizeCustomName(value: string): string {
+  let result = ''
+  for (const character of value.normalize('NFC')) {
+    if (!CUSTOM_NAME_CHARACTERS.has(character)) continue
+    result += character
+    if (result.length === CUSTOM_NAME_MAX_LENGTH) break
+  }
+  return result
+}
+
+/** Delay before the image is generated again while the player types. */
+const NAME_DEBOUNCE_MS = 300
+
+function useDebouncedValue<T>(value: T, delay: number): T {
+  const [debounced, setDebounced] = useState(value)
+  useEffect(() => {
+    const timeout = setTimeout(() => setDebounced(value), delay)
+    return () => clearTimeout(timeout)
+  }, [value, delay])
+  return debounced
+}
+
 type ShareModalProps = {
   actions: readonly Action[]
   /** `null` for a custom puzzle. */
   puzzle: OfficialPuzzle | null
+  /**
+   * Name typed for a custom puzzle (ignored for an official one). Kept by the
+   * parent: it survives the closing of the modal, but it is not saved.
+   */
+  customName: string
+  onCustomNameChange: (name: string) => void
   onClose: () => void
   /** Result to confirm with a toast (not called when the player cancels the share sheet). */
   onDone: (outcome: 'copied' | 'downloaded' | 'shared' | 'shareFailed') => void
@@ -33,19 +72,31 @@ type PreparedImage = { blob: Blob; url: string }
  * paste it in a conversation), "Share" opens the share sheet of the system
  * (only where the browser can share files).
  */
-export function ShareModal({ actions, puzzle, onClose, onDone }: ShareModalProps) {
+export function ShareModal({ actions, puzzle, customName, onCustomNameChange, onClose, onDone }: ShareModalProps) {
   const { t } = useTranslation('share')
   const { t: tIdentity } = useTranslation('identity')
   const { settings, updateSettings } = useSettings()
   const { shareOrientation, shareShowPuzzleName, shareIncludeLink } = settings
 
   const [image, setImage] = useState<PreparedImage | null>(null)
+  const [generating, setGenerating] = useState(false)
   const [failed, setFailed] = useState(false)
   const [busy, setBusy] = useState(false)
   const [shareAvailable] = useState(canShareFiles)
 
-  const puzzleName = puzzle ? tIdentity('number', { id: puzzle.id }) : tIdentity('custom')
+  const isCustom = puzzle === null
+  const defaultCustomName = tIdentity('custom')
+
+  // Sanitized again here: during a composition (dead key, IME) the raw text is kept.
+  const typedName = sanitizeCustomName(customName).trim().replace(/ {2,}/g, ' ')
+  const puzzleName = puzzle ? tIdentity('number', { id: puzzle.id }) : typedName || defaultCustomName
   const fileName = puzzle ? `leaders-puzzle-${puzzle.id}.png` : 'leaders-puzzle.png'
+
+  // The image follows the name with a delay, not at each key.
+  const imageName = useDebouncedValue(puzzleName, NAME_DEBOUNCE_MS)
+  const imageTitle = shareShowPuzzleName ? imageName : null
+  // The shown image does not have the typed name yet: copying it now would send the old one.
+  const imageOutdated = generating || (shareShowPuzzleName && imageName !== puzzleName)
 
   const orientationOptions: readonly SegmentedOption<ShareOrientation>[] = useMemo(
     () => SHARE_ORIENTATIONS.map((value) => ({ value, label: t(`orientation.${value}`) })),
@@ -56,10 +107,11 @@ export function ShareModal({ actions, puzzle, onClose, onDone }: ShareModalProps
   useEffect(() => {
     let active = true
     setFailed(false)
+    setGenerating(true)
 
     createHistoryImage(actions, {
       orientation: shareOrientation,
-      title: shareShowPuzzleName ? puzzleName : null,
+      title: imageTitle,
     })
       .then((blob) => {
         if (active) setImage({ blob, url: URL.createObjectURL(blob) })
@@ -68,11 +120,14 @@ export function ShareModal({ actions, puzzle, onClose, onDone }: ShareModalProps
         console.error('History image error', error)
         if (active) setFailed(true)
       })
+      .finally(() => {
+        if (active) setGenerating(false)
+      })
 
     return () => {
       active = false
     }
-  }, [actions, shareOrientation, shareShowPuzzleName, puzzleName])
+  }, [actions, shareOrientation, imageTitle])
 
   // Each image is released once replaced (or when the modal closes).
   useEffect(() => {
@@ -80,9 +135,22 @@ export function ShareModal({ actions, puzzle, onClose, onDone }: ShareModalProps
     return () => URL.revokeObjectURL(image.url)
   }, [image])
 
+  const handleNameChange = (event: ChangeEvent<HTMLInputElement>) => {
+    const { value } = event.target
+    // Not filtered during a composition: the dead key "^" would be removed before "ê" exists.
+    const composing = (event.nativeEvent as InputEvent).isComposing
+    onCustomNameChange(composing ? value : sanitizeCustomName(value))
+  }
+
+  const handleNameCompositionEnd = (event: CompositionEvent<HTMLInputElement>) => {
+    onCustomNameChange(sanitizeCustomName(event.currentTarget.value))
+  }
+
+  const actionsDisabled = image === null || busy || imageOutdated
+
   // Both called at once, without waiting for anything (see shareImage.ts).
   const handleCopy = () => {
-    if (image === null || busy) return
+    if (image === null || actionsDisabled) return
     setBusy(true)
 
     copyImage(image.blob, fileName)
@@ -94,7 +162,7 @@ export function ShareModal({ actions, puzzle, onClose, onDone }: ShareModalProps
   }
 
   const handleShare = () => {
-    if (image === null || busy) return
+    if (image === null || actionsDisabled) return
     setBusy(true)
 
     shareImage(image.blob, fileName, {
@@ -112,6 +180,17 @@ export function ShareModal({ actions, puzzle, onClose, onDone }: ShareModalProps
       })
       .finally(() => setBusy(false))
   }
+
+  const showNameCheckbox = (
+    <label className="share-modal__checkbox">
+      <input
+        type="checkbox"
+        checked={shareShowPuzzleName}
+        onChange={(event) => updateSettings({ shareShowPuzzleName: event.target.checked })}
+      />
+      <span>{t('showName')}</span>
+    </label>
+  )
 
   return (
     <Modal labelledBy="share-modal-title" onClose={onClose} panelClassName="share-modal">
@@ -151,14 +230,29 @@ export function ShareModal({ actions, puzzle, onClose, onDone }: ShareModalProps
             />
           </div>
 
-          <label className="share-modal__checkbox">
-            <input
-              type="checkbox"
-              checked={shareShowPuzzleName}
-              onChange={(event) => updateSettings({ shareShowPuzzleName: event.target.checked })}
-            />
-            <span>{t('showName')}</span>
-          </label>
+          {/* Custom puzzle: its name on the same row. Always enabled: it is also the title of the share sheet. */}
+          {isCustom ? (
+            <div className="share-modal__option">
+              {showNameCheckbox}
+              <input
+                type="text"
+                className="share-modal__name-input"
+                value={customName}
+                placeholder={defaultCustomName}
+                aria-label={t('customName.label')}
+                maxLength={CUSTOM_NAME_MAX_LENGTH}
+                autoComplete="off"
+                autoCorrect="off"
+                autoCapitalize="words"
+                spellCheck={false}
+                enterKeyHint="done"
+                onChange={handleNameChange}
+                onCompositionEnd={handleNameCompositionEnd}
+              />
+            </div>
+          ) : (
+            showNameCheckbox
+          )}
 
           {/* The link is only sent with the share sheet: no link in a copied image. */}
           {shareAvailable && (
@@ -184,7 +278,7 @@ export function ShareModal({ actions, puzzle, onClose, onDone }: ShareModalProps
           <button
             type="button"
             className={`share-modal__action ${shareAvailable ? 'share-modal__action--secondary' : 'share-modal__action--primary'}`}
-            disabled={image === null || busy}
+            disabled={actionsDisabled}
             onClick={handleCopy}
           >
             <Icon icon={copyIcon} />
@@ -195,7 +289,7 @@ export function ShareModal({ actions, puzzle, onClose, onDone }: ShareModalProps
             <button
               type="button"
               className="share-modal__action share-modal__action--primary"
-              disabled={image === null || busy}
+              disabled={actionsDisabled}
               onClick={handleShare}
             >
               <Icon icon={shareIcon} />

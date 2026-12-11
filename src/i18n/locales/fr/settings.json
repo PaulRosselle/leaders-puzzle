@@ -6,7 +6,7 @@
     "description": "Affiche les coordonnées de chaque case sur le plateau"
   },
   "animationSpeed": {
-    "title": "Vitesse d’animation",
+    "title": "Vitesse d'animation",
     "slow": "Lente",
     "fast": "Rapide"
   },

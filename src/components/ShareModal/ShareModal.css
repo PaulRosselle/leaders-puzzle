@@ -143,6 +143,51 @@
   color: var(--text-2);
 }
 
+/* ---------- Name of a custom puzzle (same row as "Show the name") ---------- */
+
+.share-modal__option > .share-modal__checkbox {
+  flex: none;
+}
+
+/* Goes under the checkbox when the row is too narrow (flex-wrap of the option). */
+.share-modal__name-input {
+  flex: 1 1 180px;
+  min-width: 0;
+  height: 44px; /* Touch target, as the checkbox. */
+  padding: 0 12px;
+  border: 1px solid var(--bar-area-border);
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, #000 25%, transparent);
+  color: var(--text-1);
+  font-family: var(--font-body);
+  font-size: 16px; /* Exception: below 16px, iOS zooms on the field. */
+  /* The body forbids the selection: without this, Safari cannot edit the field. */
+  -webkit-user-select: text;
+  user-select: text;
+  transition: border-color var(--duration-fast) ease;
+}
+
+.share-modal__name-input::placeholder {
+  color: var(--text-2);
+  opacity: 1;
+}
+
+@media (hover: hover) {
+  .share-modal__name-input:hover {
+    border-color: color-mix(in srgb, var(--app-golden) 50%, var(--bar-area-border));
+  }
+}
+
+.share-modal__name-input:focus {
+  outline: none;
+  border-color: var(--app-golden);
+}
+
+.share-modal__name-input:focus-visible {
+  outline: 2px solid var(--bar-focus);
+  outline-offset: 2px;
+}
+
 /* ---------- Actions: "Copy" and "Share" (same pattern as "Restart" / "Undo") ---------- */
 
 .share-modal__actions {
@@ -208,7 +253,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .share-modal__action {
+  .share-modal__action,
+  .share-modal__name-input {
     transition: none;
   }
 }
