@@ -1,10 +1,12 @@
 import officialPuzzles from '../../resources/official_puzzles.json'
-import type { PuzzleSort } from '../../settings/Settings'
+import type { OfficialPuzzleSort } from '../../settings/Settings'
 
 export const DIFFICULTIES = ['Easy', 'Medium', 'Hard', 'Extreme'] as const
 export type Difficulty = (typeof DIFFICULTIES)[number]
 
 export type OfficialPuzzle = {
+  /** Added on loading (not in the JSON): tells the two kinds of puzzles apart (see Puzzle). */
+  kind: 'official'
   id: number
   difficulty: Difficulty
   /** Arguments to put in the URL (e.g. `#white=...&black=...`). */
@@ -30,40 +32,22 @@ export const DIFFICULTY_STYLES: Record<Difficulty, DifficultyStyle> = {
   Extreme: { level: 4, crownColor: '#C34200', markerTint: '#C85F00' },
 }
 
-export const OFFICIAL_PUZZLES = officialPuzzles as OfficialPuzzle[]
+export function compareDifficulty(a: Difficulty, b: Difficulty): number {
+  return DIFFICULTY_STYLES[a].level - DIFFICULTY_STYLES[b].level
+}
 
-export function sortPuzzles(puzzles: readonly OfficialPuzzle[], sort: PuzzleSort): OfficialPuzzle[] {
+export const OFFICIAL_PUZZLES: readonly OfficialPuzzle[] = (officialPuzzles as Omit<OfficialPuzzle, 'kind'>[]).map(
+  (puzzle) => ({ ...puzzle, kind: 'official' }),
+)
+
+export function sortOfficialPuzzles(puzzles: readonly OfficialPuzzle[], sort: OfficialPuzzleSort): OfficialPuzzle[] {
   return [...puzzles].sort((a, b) => {
     if (sort === 'difficulty') {
-      const byDifficulty = DIFFICULTY_STYLES[a.difficulty].level - DIFFICULTY_STYLES[b.difficulty].level
+      const byDifficulty = compareDifficulty(a.difficulty, b.difficulty)
       if (byDifficulty !== 0) return byDifficulty
     }
     return a.id - b.id
   })
-}
-
-export function getNextPuzzle(current: OfficialPuzzle,
-                              sort: PuzzleSort,
-                              puzzles: readonly OfficialPuzzle[] = OFFICIAL_PUZZLES): OfficialPuzzle | null {
-  const sorted = sortPuzzles(puzzles, sort)
-  const index = sorted.findIndex((puzzle) => puzzle.id === current.id)
-  if (index === -1) return null
-  return sorted[(index + 1) % sorted.length]
-}
-
-/**
- * Puzzle just before (`-1`) or just after (`1`) the current one, in the order
- * chosen by the player. Unlike `getNextPuzzle`, it does not loop: `null` at
- * both ends of the list (and for a puzzle that is not in the list).
- */
-export function getAdjacentPuzzle(current: OfficialPuzzle,
-                                  sort: PuzzleSort,
-                                  offset: -1 | 1,
-                                  puzzles: readonly OfficialPuzzle[] = OFFICIAL_PUZZLES): OfficialPuzzle | null {
-  const sorted = sortPuzzles(puzzles, sort)
-  const index = sorted.findIndex((puzzle) => puzzle.id === current.id)
-  if (index === -1) return null
-  return sorted[index + offset] ?? null
 }
 
 export function getLatestPuzzle(): OfficialPuzzle {

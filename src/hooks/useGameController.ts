@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { GameController } from '../data/controller/GameController'
-import { OFFICIAL_PUZZLES, type OfficialPuzzle } from '../data/puzzle/OfficialPuzzle'
+import { findPuzzleByHash } from '../data/puzzle/Puzzle'
 import type { Action } from '../gamelogic/entities/actions/Action'
 import type { ActionMotion } from '../gamelogic/entities/actions/ActionMotion'
 import { GameHistory } from '../gamelogic/entities/actions/GameHistory'
@@ -35,12 +35,16 @@ export function useGameController(createGameHistory: () => GameHistory | null, a
     const [context, setContext] = useState<GameContext | null>(null)
     const [request, setRequest] = useState<InteractionRequest | null>(null)
     const [gameResult, setGameResult] = useState<GameResult | null>(null)
-    // Official puzzle matching the game, known from the first render. Computed
-    // on its own history: the effect below needs a fresh one for each game.
-    const officialPuzzle = useMemo(() => {
+    // Puzzle (official or community) matching the game, known from the first
+    // render. Computed on its own history: the effect below needs a fresh one
+    // for each game.
+    const puzzle = useMemo(() => {
         const gameHistory = createGameHistory()
-        return gameHistory !== null ? findOfficialPuzzleMatch(gameHistory) : null
+        return gameHistory !== null ? findPuzzleByHash(createHash(gameHistory)) : null
     }, [createGameHistory])
+    // Nemesis moves and special victories only exist for the official puzzles:
+    // a community puzzle is played like an imported one.
+    const officialPuzzle = puzzle?.kind === 'official' ? puzzle : null
 
     // Actions played since the start of the game (shown in the history panel).
     const [actions, setActions] = useState<readonly Action[]>([])
@@ -64,7 +68,6 @@ export function useGameController(createGameHistory: () => GameHistory | null, a
         const gameHistory = createGameHistory()
         if (gameHistory === null) return
 
-        const puzzle = officialPuzzle
         const syncHistory = () => setActions([...controller.getCurrentHistory().actions])
 
         let active = true
@@ -110,7 +113,7 @@ export function useGameController(createGameHistory: () => GameHistory | null, a
                 if (!active) return
                 // The end modal lets the player undo: no automatic undo here.
                 pendingUndoRef.current = false
-                if (playerWon && puzzle !== null) markPuzzleCompleted(puzzle.id)
+                if (playerWon && puzzle !== null) markPuzzleCompleted(puzzle)
                 setContext(controller.getCurrentContext())
                 syncHistory();
                 setGameResult({ playerWon })
@@ -175,13 +178,13 @@ export function useGameController(createGameHistory: () => GameHistory | null, a
                 console.error('Game error', error)
             },
         }, {
-            victoryCondition: puzzle !== null ? getSpecialVictory(puzzle.id) : null,
+            victoryCondition: officialPuzzle !== null ? getSpecialVictory(officialPuzzle.id) : null,
         })
 
         const start = async (): Promise<void> => {
-            if (puzzle !== null) {
+            if (officialPuzzle !== null) {
                 try {
-                    autoPlayer = new AutoPlayer(await loadNemesisMoves(puzzle.id))
+                    autoPlayer = new AutoPlayer(await loadNemesisMoves(officialPuzzle.id))
                 } catch (error) {
                     // The game remains playable, the Nemesis just has to be played manually.
                     console.error('Unable to load Nemesis moves', error)
@@ -204,7 +207,7 @@ export function useGameController(createGameHistory: () => GameHistory | null, a
             setGameResult(null)
             void controller.dispose()
         }
-    }, [animator, createGameHistory, officialPuzzle])
+    }, [animator, createGameHistory, puzzle, officialPuzzle])
 
     const selectTarget = useCallback(
         (target: InteractionTarget) => {
@@ -296,16 +299,5 @@ export function useGameController(createGameHistory: () => GameHistory | null, a
 
     const canRestart = historyLength > 0 || motions.length > 0 || gameResult !== null;
 
-    return { context, request, motions, gameResult, officialPuzzle, actions, selectTarget, cancel, undo, canUndo, restart, canRestart, restoreToAction }
-}
-
-function findOfficialPuzzleMatch(gameHistory: GameHistory): OfficialPuzzle | null {
-    const hash = createHash(gameHistory)
-    for (const officialPuzzle of OFFICIAL_PUZZLES) {
-        if (hash === officialPuzzle.hash) {
-            return officialPuzzle;
-        }
-    }
-
-    return null;
+    return { context, request, motions, gameResult, puzzle, officialPuzzle, actions, selectTarget, cancel, undo, canUndo, restart, canRestart, restoreToAction }
 }

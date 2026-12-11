@@ -1,7 +1,14 @@
 {
-  "title": "Puzzles officiels",
+  "title": "Puzzles",
   "close": "Fermer",
+  "tabs": {
+    "label": "Listes de puzzles",
+    "official": "Officiels",
+    "community": "Communauté"
+  },
   "puzzleLabel": "Puzzle {{id}}, difficulté {{difficulty}}",
+  "communityLabel": "{{name}}, par {{author}}, difficulté {{difficulty}}",
+  "by": "par {{author}}",
   "completed": "résolu",
   "progress": "{{completed}} puzzles résolus sur {{total}}",
   "difficulty": {
@@ -12,7 +19,13 @@
   },
   "sort": {
     "label": "Trier par",
+    "button": "Trier par : {{sort}}",
     "id": "Numéro",
-    "difficulty": "Difficulté"
+    "difficulty": "Difficulté",
+    "name": "Nom",
+    "author": "Auteur"
+  },
+  "empty": {
+    "community": "Aucun puzzle de la communauté pour l'instant."
   }
 }

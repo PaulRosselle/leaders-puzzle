@@ -1,11 +1,10 @@
 import { forwardRef, type CSSProperties } from 'react'
 import { useTranslation } from 'react-i18next'
-import checkIcon from '../../assets/icons/check.svg'
 import { DIFFICULTY_STYLES, type OfficialPuzzle } from '../../data/puzzle/OfficialPuzzle'
 import { getPuzzleAssetSource } from '../../data/asset/PuzzleAsset'
 import { cssUrl } from '../../utils/cssUrl'
 import { DifficultyMarkers } from '../DifficultyMarkers/DifficultyMarkers'
-import { Icon } from '../Icon/Icon'
+import { CompletedBadge } from '../CompletedBadge/CompletedBadge'
 
 type OfficialPuzzleCardProps = {
   puzzle: OfficialPuzzle
@@ -20,7 +19,7 @@ const CROWN_URL = cssUrl(getPuzzleAssetSource('crown'))
  * Card of an official puzzle. Two independent states, on two different visual
  * axes so that they never get mixed up:
  * - completed: golden background + check badge (lasting);
- * - current: light outline around the card, slightly bigger (temporary).
+ * - current: light ring around the card (temporary); golden with the focus.
  */
 export const OfficialPuzzleCard = forwardRef<HTMLButtonElement, OfficialPuzzleCardProps>(function OfficialPuzzleCard(
   { puzzle, isCurrent = false, isCompleted = false, onSelect },
@@ -49,11 +48,7 @@ export const OfficialPuzzleCard = forwardRef<HTMLButtonElement, OfficialPuzzleCa
       aria-label={isCompleted ? `${label}, ${t('completed')}` : label}
       onClick={() => onSelect(puzzle)}
     >
-      {isCompleted && (
-        <span className="puzzle-card__badge" aria-hidden="true">
-          <Icon icon={checkIcon} />
-        </span>
-      )}
+      {isCompleted && <CompletedBadge className="puzzle-card__badge" />}
 
       <span className="puzzle-card__emblem" aria-hidden="true">
         <span className="puzzle-card__crown" />
