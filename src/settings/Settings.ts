@@ -7,6 +7,10 @@ export type Language = (typeof LANGUAGES)[number]
 export const PUZZLE_SORTS = ['id', 'difficulty'] as const
 export type PuzzleSort = (typeof PUZZLE_SORTS)[number]
 
+/** Layout of the history in the shared image (see HistoryImage). */
+export const SHARE_ORIENTATIONS = ['horizontal', 'vertical'] as const
+export type ShareOrientation = (typeof SHARE_ORIENTATIONS)[number]
+
 /** French if the browser is in French (`fr`, `fr-CA`...), English otherwise. */
 export function detectLanguage(): Language {
   const browserLanguage = typeof navigator === 'undefined' ? '' : navigator.language
@@ -24,6 +28,10 @@ export type Settings = {
   boardBackground: BoardBackground
   language: Language
   puzzleSort: PuzzleSort
+  /* Last choices made in the share modal. */
+  shareOrientation: ShareOrientation
+  shareShowPuzzleName: boolean
+  shareIncludeLink: boolean
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -34,7 +42,10 @@ export const DEFAULT_SETTINGS: Settings = {
   boardBackground: BoardBackground.Default,
   // Only used until the player picks a language (the saved choice always wins).
   language: detectLanguage(),
-  puzzleSort: 'difficulty'
+  puzzleSort: 'difficulty',
+  shareOrientation: 'horizontal',
+  shareShowPuzzleName: false,
+  shareIncludeLink: false,
 }
 
 /** `ActionAnimator` works with a multiplier of the durations: slower = bigger. */

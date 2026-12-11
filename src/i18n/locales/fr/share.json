@@ -1,0 +1,24 @@
+{
+  "title": "Partager l’historique",
+  "close": "Fermer",
+  "preview": "Aperçu de l’image partagée",
+  "generating": "Préparation de l’image…",
+  "error": "L’image n’a pas pu être générée.",
+  "orientation": {
+    "title": "Disposition",
+    "horizontal": "Horizontale",
+    "vertical": "Verticale"
+  },
+  "showName": "Nom du puzzle",
+  "includeLink": "Lien du puzzle",
+  "includeLinkDescription": "Ajouté au message, avec « Partager » uniquement",
+  "copy": "Copier l’image",
+  "share": "Partager",
+  "shareTitle": "LEADERS – {{name}}",
+  "toast": {
+    "shared": "Image partagée",
+    "copied": "Image copiée dans le presse-papiers",
+    "downloaded": "Image téléchargée",
+    "shareFailed": "Le partage a échoué"
+  }
+}

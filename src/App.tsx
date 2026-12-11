@@ -27,6 +27,10 @@ import { createNotificationData } from './data/CharacterNotificationData'
 import { OfficialPuzzlesModal } from './components/OfficialPuzzlesModal/OfficialPuzzlesModal'
 import { IdentityPanel } from './components/IdentityPanel/IdentityPanel'
 import { HistoryPanel } from './components/HistoryPanel/HistoryPanel'
+import { ShareModal } from './components/ShareModal/ShareModal'
+import { Toast } from './components/Toast/Toast'
+import { useToast } from './hooks/useToast'
+import { useTranslation } from 'react-i18next'
 import { findPlayerLeader } from './utils/findPlayerLeader'
 import { PuzzleLoader } from './data/puzzle/PuzzleLoader'
 import { PuzzleErrorModal } from './components/PuzzleErrorModal/PuzzleErrorModal'
@@ -72,6 +76,9 @@ function PuzzleScreen({ rawState, onSelectPuzzle }: PuzzleScreenProps) {
   useLanguageSync()
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [puzzlesOpen, setPuzzlesOpen] = useState(false)
+  const [shareOpen, setShareOpen] = useState(false)
+  const { toast, showToast, hideToast } = useToast()
+  const { t: tShare } = useTranslation('share')
   const [puzzleErrorsOpen, setPuzzleErrorsOpen] = useState(puzzleCheck.status === 'invalid')
   const { data: notification, toggle: toggleNotification, hide: hideNotification } = useCharacterNotification()
 
@@ -184,7 +191,14 @@ function PuzzleScreen({ rawState, onSelectPuzzle }: PuzzleScreenProps) {
                 onSelectPuzzle={selectOfficialPuzzle}
               />
             }
-            history={<HistoryPanel actions={actions} orientation="vertical" onRestore={restoreToAction} />}
+            history={
+              <HistoryPanel
+                actions={actions}
+                orientation="vertical"
+                onRestore={restoreToAction}
+                onShare={() => setShareOpen(true)}
+              />
+            }
             onRestart={restart}
             onUndo={undo}
             canRestart={canRestart}
@@ -214,6 +228,15 @@ function PuzzleScreen({ rawState, onSelectPuzzle }: PuzzleScreenProps) {
         />
       )}
       {settingsOpen && <SettingsModal onClose={() => setSettingsOpen(false)} />}
+      {shareOpen && (
+        <ShareModal
+          actions={actions}
+          puzzle={officialPuzzle}
+          onClose={() => setShareOpen(false)}
+          onDone={(outcome) => showToast(tShare(`toast.${outcome}`))}
+        />
+      )}
+      <Toast toast={toast} onHidden={hideToast} />
       {puzzleCheck.status === 'invalid' && puzzleErrorsOpen && (
         <PuzzleErrorModal errors={puzzleCheck.errors} onClose={() => setPuzzleErrorsOpen(false)} />
       )}
