@@ -1,7 +1,9 @@
 import communityPuzzles from '../../resources/community_puzzles.json'
 import type { CommunityPuzzleSort } from '../../settings/Settings'
 import { createHash } from '../../utils/hashGameState'
+import type { NemesisAvoidStages } from '../controller/NemesisAvoidance'
 import { getCommunityNemesisMovesNames } from '../controller/NemesisMoves'
+import { PositionLabelMapper } from '../parser/PositionLabelMapper'
 import { GameLoader } from '../parser/import/GameLoader'
 import { compareDifficulty, DIFFICULTIES, OFFICIAL_PUZZLES, type Difficulty } from './OfficialPuzzle'
 
@@ -26,9 +28,16 @@ export type CommunityPuzzle = {
    * opposing Nemesis uses the fallback (target closest to the player's leader).
    */
   nemesisMoves?: string
+  /**
+   * Optional: cells the opposing Nemesis refuses, by stage, for puzzles too big
+   * for pre-computed moves (see NemesisAvoidance). E.g. `[["C3"]]`, or
+   * `[["D3"], ["F2"]]` to avoid F2 only once the Nemesis has been forced into D3.
+   * With `nemesisMoves`, the moves file is used as exceptions.
+   */
+  nemesisAvoid?: NemesisAvoidStages
 }
 
-/** Required fields (`nemesisMoves` is optional). */
+/** Required fields (`nemesisMoves` and `nemesisAvoid` are optional). */
 const FIELDS = ['name', 'author', 'difficulty', 'data', 'hash'] as const
 
 /**
@@ -64,6 +73,17 @@ function loadCommunityPuzzles(entries: readonly unknown[]): CommunityPuzzle[] {
       }
     }
 
+    // A wrong `nemesisAvoid` only loses the avoidance: the puzzle stays in the list.
+    let nemesisAvoid: NemesisAvoidStages | undefined
+    if (record.nemesisAvoid !== undefined) {
+      nemesisAvoid = parseNemesisAvoid(record.nemesisAvoid)
+      if (nemesisAvoid === undefined) {
+        problems.push(
+          `${label}: "nemesisAvoid" must be a non-empty list of non-empty lists of cells, e.g. [["D3"], ["F2"]] (ignored)`,
+        )
+      }
+    }
+
     puzzles.push({
       kind: 'community',
       name: record.name as string,
@@ -72,6 +92,7 @@ function loadCommunityPuzzles(entries: readonly unknown[]): CommunityPuzzle[] {
       data: record.data as string,
       hash: record.hash as string,
       ...(nemesisMoves !== undefined ? { nemesisMoves } : {}),
+      ...(nemesisAvoid !== undefined ? { nemesisAvoid } : {}),
     })
   })
 
@@ -84,6 +105,29 @@ function loadCommunityPuzzles(entries: readonly unknown[]): CommunityPuzzle[] {
   }
 
   return puzzles
+}
+
+/**
+ * Reads `nemesisAvoid`: a non-empty array of stages, each a non-empty array of valid
+ * cell labels. Labels are upper-cased.
+ *
+ * @returns the stages, or undefined if the value is invalid
+ */
+function parseNemesisAvoid(value: unknown): NemesisAvoidStages | undefined {
+  if (!Array.isArray(value) || value.length === 0) return undefined
+
+  const stages: string[][] = []
+  for (const stage of value) {
+    if (!Array.isArray(stage) || stage.length === 0) return undefined
+
+    const cells: string[] = []
+    for (const cell of stage) {
+      if (typeof cell !== 'string' || PositionLabelMapper.fromLabel(cell) === null) return undefined
+      cells.push(cell.toUpperCase())
+    }
+    stages.push(cells)
+  }
+  return stages
 }
 
 /** Development only: the hashes must be unique and match the data. */
@@ -168,4 +212,4 @@ export function sortCommunityPuzzles(puzzles: readonly CommunityPuzzle[], sort: 
     }
     return 0
   })
-}
+}

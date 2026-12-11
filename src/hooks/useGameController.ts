@@ -16,7 +16,7 @@ import { createHash } from '../utils/hashGameState'
 import { HistoryQuery } from '../gamelogic/queries/HistoryQuery'
 import { AutoPlayQuery } from '../gamelogic/queries/AutoPlayQuery'
 import { AutoPlayer } from '../data/controller/AutoPlayer'
-import { createFallbackNemesisMoves, loadNemesisMoves } from '../data/controller/NemesisMoves'
+import { createFallbackNemesisMoves, loadNemesisStrategy } from '../data/controller/NemesisMoves'
 import { markPuzzleCompleted } from '../data/puzzle/CompletedPuzzles'
 import { getSpecialVictory } from '../data/controller/SpecialVictories'
 
@@ -185,10 +185,10 @@ export function useGameController(createGameHistory: () => GameHistory | null, a
         const start = async (): Promise<void> => {
             if (puzzle !== null) {
                 try {
-                    autoPlayer = new AutoPlayer(await loadNemesisMoves(puzzle))
+                    autoPlayer = new AutoPlayer(await loadNemesisStrategy(puzzle))
                 } catch (error) {
                     // The Nemesis is still played automatically, with the fallback only.
-                    console.error('Unable to load Nemesis moves', error)
+                    console.error('Unable to load Nemesis strategy', error)
                     autoPlayer = new AutoPlayer(createFallbackNemesisMoves())
                 }
             }
@@ -302,4 +302,4 @@ export function useGameController(createGameHistory: () => GameHistory | null, a
     const canRestart = historyLength > 0 || motions.length > 0 || gameResult !== null;
 
     return { context, request, motions, gameResult, puzzle, officialPuzzle, actions, selectTarget, cancel, undo, canUndo, restart, canRestart, restoreToAction }
-}
+}
