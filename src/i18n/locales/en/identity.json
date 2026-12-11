@@ -1,0 +1,17 @@
+{
+  "label": "Current puzzle",
+  "number": "Puzzle #{{id}}",
+  "custom": "Custom puzzle",
+  "previous": "Previous puzzle",
+  "next": "Next puzzle",
+  "previousTooltip": "Previous puzzle (#{{id}})",
+  "nextTooltip": "Next puzzle (#{{id}})",
+  "solved": "Solved",
+  "difficulty": "Difficulty: {{difficulty}}",
+  "objective": {
+    "title": "Objective",
+    "winThisTurn": "Win this turn.",
+    "winAtNextTurnStart": "Win at the start of your next turn."
+  },
+  "team": "You control the black characters."
+}

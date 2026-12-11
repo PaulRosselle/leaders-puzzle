@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import restartIcon from '../../assets/icons/restart.svg'
 import undoIcon from '../../assets/icons/undo.svg'
@@ -5,6 +6,8 @@ import { ToolbarIcon } from '../Toolbar/ToolbarIcon'
 import './InfoPanel.css'
 
 type InfoPanelProps = {
+  /** Number, difficulty and objective of the puzzle (see IdentityPanel). */
+  identity: ReactNode
   onRestart: () => void
   onUndo: () => void
   canRestart: boolean
@@ -16,14 +19,14 @@ type InfoPanelProps = {
  * In portrait, only the identity is displayed: the history and the actions
  * are in the toolbar at the bottom (see Toolbar). The switch is done in CSS.
  */
-export function InfoPanel({ onRestart, onUndo, canRestart, canUndo }: InfoPanelProps) {
+export function InfoPanel({ identity, onRestart, onUndo, canRestart, canUndo }: InfoPanelProps) {
   const { t } = useTranslation('infoPanel')
   const { t: tToolbar } = useTranslation('toolbar')
 
   return (
     <aside className="info-panel" aria-label={t('label')}>
-      {/* Temporary placeholders, replaced by the identity and history panels. */}
-      <section className="info-panel__area info-panel__area--identity">Identity</section>
+      {identity}
+      {/* Temporary placeholder, replaced by the history panel. */}
       <section className="info-panel__area info-panel__area--history">History</section>
 
       <div className="info-panel__actions">

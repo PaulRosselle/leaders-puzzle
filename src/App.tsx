@@ -25,11 +25,13 @@ import { CharacterNotification } from './components/CharacterNotification/Charac
 import { useCharacterNotification } from './hooks/useCharacterNotification'
 import { createNotificationData } from './data/CharacterNotificationData'
 import { OfficialPuzzlesModal } from './components/OfficialPuzzlesModal/OfficialPuzzlesModal'
-import { PuzzleBadge } from './components/PuzzleBadge/PuzzleBadge'
+import { IdentityPanel } from './components/IdentityPanel/IdentityPanel'
 import { findPlayerLeader } from './utils/findPlayerLeader'
 import { PuzzleLoader } from './data/puzzle/PuzzleLoader'
 import { PuzzleErrorModal } from './components/PuzzleErrorModal/PuzzleErrorModal'
-import { getNextPuzzle } from './data/puzzle/OfficialPuzzle'
+import { getAdjacentPuzzle, getNextPuzzle, type OfficialPuzzle } from './data/puzzle/OfficialPuzzle'
+import { getPuzzleObjective } from './data/puzzle/PuzzleObjective'
+import { loadCompletedPuzzleIds } from './data/puzzle/CompletedPuzzles'
 import { useRestartShortcut } from './hooks/useRestartShortcut'
 import { useCurrentPuzzle } from './hooks/useCurrentPuzzle'
 
@@ -84,6 +86,26 @@ function PuzzleScreen({ rawState, onSelectPuzzle }: PuzzleScreenProps) {
   const nextPuzzle = useMemo(
     () => (officialPuzzle ? getNextPuzzle(officialPuzzle, settings.puzzleSort) : null),
     [officialPuzzle, settings.puzzleSort],
+  )
+
+  // Arrows of the identity panel: same order as the list of official puzzles, no loop.
+  const previousPuzzle = useMemo(
+    () => (officialPuzzle ? getAdjacentPuzzle(officialPuzzle, settings.puzzleSort, -1) : null),
+    [officialPuzzle, settings.puzzleSort],
+  )
+  const followingPuzzle = useMemo(
+    () => (officialPuzzle ? getAdjacentPuzzle(officialPuzzle, settings.puzzleSort, 1) : null),
+    [officialPuzzle, settings.puzzleSort],
+  )
+  const selectOfficialPuzzle = useCallback(
+    (puzzle: OfficialPuzzle) => onSelectPuzzle(puzzle.data),
+    [onSelectPuzzle],
+  )
+
+  // Won now, or in a previous game (saved in the storage).
+  const solved = useMemo(
+    () => officialPuzzle !== null && (gameResult?.playerWon === true || loadCompletedPuzzleIds().has(officialPuzzle.id)),
+    [officialPuzzle, gameResult],
   )
 
   useUndoShortcut(canUndo, undo)
@@ -146,11 +168,27 @@ function PuzzleScreen({ rawState, onSelectPuzzle }: PuzzleScreenProps) {
             onCancel={cancel}
             onCharacterLongPress={handleCharacterLongPress}
             showCoordinates={settings.showBoardCoordinates}
-            highlightColor={settings.highlightColor}>
-              {officialPuzzle && <PuzzleBadge puzzle={officialPuzzle} />}
-          </Board>
+            highlightColor={settings.highlightColor}
+          />
         }
-        info={<InfoPanel onRestart={restart} onUndo={undo} canRestart={canRestart} canUndo={canUndo} />}
+        info={
+          <InfoPanel
+            identity={
+              <IdentityPanel
+                puzzle={officialPuzzle}
+                objective={getPuzzleObjective(officialPuzzle)}
+                solved={solved}
+                previous={previousPuzzle}
+                next={followingPuzzle}
+                onSelectPuzzle={selectOfficialPuzzle}
+              />
+            }
+            onRestart={restart}
+            onUndo={undo}
+            canRestart={canRestart}
+            canUndo={canUndo}
+          />
+        }
         toolbar={
           <Toolbar
             actions={{ undo, restart, edit: () => { if (context) openInEditor(context) },

@@ -12,8 +12,10 @@
   /* Used here and by the bars (custom properties are inherited). */
   --info-panel-min-width: 260px;
   --info-panel-max-width: 360px;
-  /* Portrait top bar: identity placeholder (64px) + padding (2 * 12px) + hairline. */
-  --info-bar-min-height: 89px;
+  /* Portrait top bar: its real height (safe area included) is measured and
+     stored in --info-bar-height (see GameLayout.tsx). This value is only used
+     before the first measure. */
+  --info-bar-min-height: 132px;
   /* Toolbar with icons only: button (44px) + padding (2 * 4px) + hairline. */
   --toolbar-min-thickness: 53px;
 
@@ -83,7 +85,7 @@
 @media (orientation: portrait) {
   .game-layout {
     --side-min: max(
-      calc(var(--info-bar-min-height) + var(--safe-top)),
+      var(--info-bar-height, calc(var(--info-bar-min-height) + var(--safe-top))),
       calc(var(--toolbar-min-thickness) + var(--safe-bottom))
     );
     --board-size: min(

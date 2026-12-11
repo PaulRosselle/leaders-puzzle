@@ -51,6 +51,21 @@ export function getNextPuzzle(current: OfficialPuzzle,
   return sorted[(index + 1) % sorted.length]
 }
 
+/**
+ * Puzzle just before (`-1`) or just after (`1`) the current one, in the order
+ * chosen by the player. Unlike `getNextPuzzle`, it does not loop: `null` at
+ * both ends of the list (and for a puzzle that is not in the list).
+ */
+export function getAdjacentPuzzle(current: OfficialPuzzle,
+                                  sort: PuzzleSort,
+                                  offset: -1 | 1,
+                                  puzzles: readonly OfficialPuzzle[] = OFFICIAL_PUZZLES): OfficialPuzzle | null {
+  const sorted = sortPuzzles(puzzles, sort)
+  const index = sorted.findIndex((puzzle) => puzzle.id === current.id)
+  if (index === -1) return null
+  return sorted[index + offset] ?? null
+}
+
 export function getLatestPuzzle(): OfficialPuzzle {
   return OFFICIAL_PUZZLES.reduce((latest, puzzle) => (puzzle.id > latest.id ? puzzle : latest))
 }

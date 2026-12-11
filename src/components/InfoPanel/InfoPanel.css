@@ -13,7 +13,7 @@
   background: var(--bar-bg);
 }
 
-/* ---------- Areas (temporary placeholders) ---------- */
+/* ---------- Areas (temporary placeholder: history) ---------- */
 
 .info-panel__area {
   display: grid;
@@ -26,11 +26,6 @@
   font-family: var(--font-title);
   font-size: 20px;
   letter-spacing: 0.06em;
-}
-
-.info-panel__area--identity {
-  flex: none;
-  min-height: 120px;
 }
 
 .info-panel__area--history {
@@ -136,6 +131,7 @@
 }
 
 /* ---------- Portrait: top bar, identity only ---------- */
+/* Its height is measured by the layout (see GameLayout.tsx). */
 
 @media (orientation: portrait) {
   .info-panel {
@@ -145,11 +141,6 @@
       var(--info-panel-padding) calc(var(--info-panel-padding) + var(--safe-left));
     border-left: 0;
     border-bottom: 1px solid var(--bar-hairline);
-  }
-
-  /* Keep in sync with --info-bar-min-height (GameLayout.css). */
-  .info-panel__area--identity {
-    min-height: 64px;
   }
 
   /* The history will be in the "more" menu (bottom sheet), the actions are in the toolbar. */
