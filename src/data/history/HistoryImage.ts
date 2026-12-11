@@ -28,6 +28,7 @@ const ENTRY_RADIUS = 8
 const MARGIN = 8 // Around the image.
 const TITLE_SIZE = 22
 const TITLE_GAP = 6 // Between the title and the history.
+export const HISTORY_IMAGE_SCALE = 2
 
 const FONT_FAMILY = '"Bebas Neue Adjusted", sans-serif'
 
@@ -125,15 +126,20 @@ export async function createHistoryImage(actions: readonly Action[], options: Hi
   context.font = titleFont
   const titleWidth = options.title ? Math.ceil(context.measureText(options.title).width) : 0
   const titleHeight = options.title ? TITLE_SIZE + TITLE_GAP : 0
+  
+  const width = 2 * MARGIN + Math.max(historyWidth, titleWidth)
+  const height = 2 * MARGIN + titleHeight + historyHeight
 
-  canvas.width = 2 * MARGIN + Math.max(historyWidth, titleWidth)
-  canvas.height = 2 * MARGIN + titleHeight + historyHeight
+  canvas.width = Math.round(width * HISTORY_IMAGE_SCALE)
+  canvas.height = Math.round(height * HISTORY_IMAGE_SCALE)
+  context.scale(HISTORY_IMAGE_SCALE, HISTORY_IMAGE_SCALE)
+  context.imageSmoothingQuality = 'high'
 
   // ---------- Drawing ----------
 
   const colors = readColors()
   context.fillStyle = colors.background
-  context.fillRect(0, 0, canvas.width, canvas.height)
+  context.fillRect(0, 0, width, height)
 
   if (options.title) {
     context.font = titleFont
