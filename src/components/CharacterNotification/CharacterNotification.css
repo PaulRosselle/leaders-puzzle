@@ -6,7 +6,7 @@
   --notification-separator: color-mix(in srgb, var(--app-golden, #f9b235) 35%, transparent);
 
   /* Space kept on each side of the screen. In landscape, the vertical toolbar
-     (left) takes about 52px + its inset, see Toolbar.css. */
+     (left) takes about 53px + the safe area, see Toolbar.css. */
   --notification-side: max(8px, env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
 
   position: fixed;

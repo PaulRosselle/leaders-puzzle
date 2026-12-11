@@ -1,26 +1,29 @@
+/*
+ * Anchored to the edge of the screen (see GameLayout.css): no margin, no
+ * rounded corners, a hairline only on the edge that faces the board. The
+ * background goes under the safe areas, the buttons stay out of them.
+ */
 .toolbar {
-  /* ---------- Theme ---------- */
-  --toolbar-bg: #151719;
-  --toolbar-icon: #b2b5ba;
-  --toolbar-icon-hover: var(--text-1, #ebdfc7);
-  --toolbar-icon-disabled: #5d6065;
-  --toolbar-hover-bg: #0b0c0d;
-  --toolbar-separator: #f9b135a6;
-  --toolbar-focus: #f2a93b;
+  /* ---------- Theme (colors: see index.css) ---------- */
+  --toolbar-bg: var(--bar-bg);
+  --toolbar-icon: var(--bar-icon);
+  --toolbar-icon-hover: var(--text-1);
+  --toolbar-icon-disabled: var(--bar-icon-disabled);
+  --toolbar-hover-bg: var(--bar-hover-bg);
+  --toolbar-hairline: var(--bar-hairline);
+  --toolbar-focus: var(--bar-focus);
 
   /* ---------- Layout ---------- */
   --toolbar-button-max: 44px; /* Comfortable touch target. */
-  --toolbar-default-inset: 12px;
   --toolbar-padding: 4px;
   --toolbar-gap: 2px; /* Between two items of a group. */
   --toolbar-group-gap: 8px; /* Between the groups. */
-  --toolbar-separator-space: 9px; /* Separator: 1px line + 2 * 4px inset. */
 
-  /* Distance kept from each edge of the screen (notch / gesture bar aware). */
-  --toolbar-inset-top: max(var(--toolbar-default-inset), env(safe-area-inset-top));
-  --toolbar-inset-bottom: max(var(--toolbar-default-inset), env(safe-area-inset-bottom));
-  --toolbar-inset-left: max(var(--toolbar-default-inset), env(safe-area-inset-left));
-  --toolbar-inset-right: max(var(--toolbar-default-inset), env(safe-area-inset-right));
+  /* Space taken by the safe areas (used by the "more" menu too). */
+  --toolbar-inset-top: var(--safe-top);
+  --toolbar-inset-bottom: var(--safe-bottom);
+  --toolbar-inset-left: var(--safe-left);
+  --toolbar-inset-right: var(--safe-right);
 
   /* Button size: the maximum, reduced when the screen is too small (zoom)
      so that the buttons always fit. Defined per layout, below. */
@@ -29,17 +32,11 @@
   --toolbar-icon-size: calc(var(--toolbar-button-size) * 0.5455);
   --toolbar-button-radius: calc(var(--toolbar-button-size) * 0.23);
 
-  /* Placed by the layout (see GameLayout.css): it fills its cell. */
   position: relative; /* Anchor of the "more" menu. */
   z-index: 10; /* Above the board, below the end game modal (z-index: 100). */
-  flex: 1;
   display: flex;
   gap: var(--toolbar-group-gap);
-  padding: var(--toolbar-padding);
   background: var(--toolbar-bg);
-  border-radius: 14px;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.35);
-  border: 1px solid var(--toolbar-separator);
 }
 
 .toolbar__group {
@@ -63,6 +60,7 @@
   transition:
     background-color 120ms ease,
     color 120ms ease,
+    filter 120ms ease,
     transform 80ms ease;
 }
 
@@ -72,6 +70,11 @@
   background-color: currentColor;
   -webkit-mask: var(--toolbar-icon-url) center / contain no-repeat;
   mask: var(--toolbar-icon-url) center / contain no-repeat;
+}
+
+/* Hidden by default: displayed when there is enough room (see below). */
+.toolbar__label {
+  display: none;
 }
 
 /* Hover only on devices that really hover: avoids a "stuck" hover after a tap. */
@@ -99,6 +102,33 @@
   cursor: default;
 }
 
+/* Main action of the bar (undo): filled in gold, like in the info panel. */
+.toolbar__button--highlighted {
+  background: var(--app-golden);
+  color: var(--on-golden);
+}
+
+@media (hover: hover) {
+  .toolbar__button--highlighted:not(:disabled):hover {
+    background: var(--app-golden);
+    color: var(--on-golden);
+    filter: brightness(1.1);
+  }
+}
+
+.toolbar__button--highlighted:not(:disabled):active {
+  background: var(--app-golden);
+  color: var(--on-golden);
+}
+
+.toolbar__button--highlighted:focus-visible {
+  outline-offset: 2px;
+}
+
+.toolbar__button--highlighted:disabled {
+  background: var(--bar-disabled-bg);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .toolbar__button {
     transition: none;
@@ -110,18 +140,18 @@
 .toolbar {
   flex-direction: column;
   justify-content: space-between; /* "start" group on top, "end" group at the bottom. */
+  max-width: 100%;
+  padding: calc(var(--toolbar-padding) + var(--toolbar-inset-top)) var(--toolbar-padding)
+    calc(var(--toolbar-padding) + var(--toolbar-inset-bottom)) calc(var(--toolbar-padding) + var(--toolbar-inset-left));
+  border-right: 1px solid var(--toolbar-hairline);
 
   /* Height taken by everything that is not a button, for the 4 visible
      buttons (grid, import, edit, settings):
        - the padding of the bar (top and bottom);
        - the gap between the 2 groups;
-       - 2 gaps inside the groups (start: 3 items, end: 1 item);
-       - no separator.
-     TODO: update the numbers below when a button/separator is added or removed. */
-  --toolbar-fixed-length: calc(
-    2 * var(--toolbar-padding) + var(--toolbar-group-gap) + 2 * var(--toolbar-gap) +
-      0 * var(--toolbar-separator-space)
-  );
+       - 2 gaps inside the groups (start: 3 items, end: 1 item).
+     TODO: update the numbers below when a button is added or removed. */
+  --toolbar-fixed-length: calc(2 * var(--toolbar-padding) + var(--toolbar-group-gap) + 2 * var(--toolbar-gap));
 
   --toolbar-button-size: min(
     var(--toolbar-button-max),
@@ -136,56 +166,46 @@
   flex-direction: column;
 }
 
-.toolbar__separator {
-  flex: none;
-  height: 1px;
-  margin: 4px calc(var(--toolbar-button-size) * 0.22);
-  background: var(--toolbar-separator);
-}
-
 /* Items only meant for the portrait layout. */
 .toolbar__button--portrait {
   display: none;
 }
 
-/* Hidden by default (setting off, or not enough room). */
-.toolbar__label {
-  display: none;
-}
-
 /*
- * Enough room for the labels without shrinking the board: the board column is
- * ~87% of the window height wide (683 / 785, see GameLayout.css), the info
- * panel needs at least 260px (--info-panel-min-width, see InfoPanel.css) and
- * the bar with its labels about 270px. Media queries cannot read CSS
- * variables, so the numbers are written here: update them if one changes.
+ * Labels on the right of the icons, when the space between the board and the
+ * left edge of the screen is wide enough for them (it never makes the board
+ * smaller). The width needed depends on the longest label: about 240px for
+ * "Ouvrir dans l’éditeur". A label that is a bit too long is cut (…).
  */
-@media (orientation: landscape) and (min-width: calc(87vh + 530px)) {
-  .toolbar--labels .toolbar__button:not(.toolbar__button--portrait) {
-    display: flex;
-    align-items: center;
-    justify-content: flex-start;
-    width: auto;
-    gap: calc(var(--toolbar-button-size) * 0.27);
-    padding: 0 calc(var(--toolbar-button-size) * 0.36) 0 calc(var(--toolbar-button-size) * 0.23);
-    font-family: var(--font-title);
-    font-size: calc(var(--toolbar-button-size) * 0.45);
-    line-height: 1;
-    letter-spacing: 0.04em;
-    text-align: left;
-    white-space: nowrap;
-  }
+@media (orientation: landscape) {
+  @container toolbar-area (min-width: 240px) {
+    .toolbar__button:not(.toolbar__button--portrait) {
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      width: auto;
+      max-width: 100%;
+      gap: calc(var(--toolbar-button-size) * 0.27);
+      padding: 0 calc(var(--toolbar-button-size) * 0.36) 0 calc(var(--toolbar-button-size) * 0.23);
+      font-family: var(--font-title);
+      font-size: calc(var(--toolbar-button-size) * 0.45);
+      line-height: 1;
+      letter-spacing: 0.04em;
+      text-align: left;
+      white-space: nowrap;
+    }
 
-  .toolbar--labels .toolbar__icon {
-    flex: none;
-  }
+    .toolbar__icon {
+      flex: none;
+    }
 
-  .toolbar--labels .toolbar__label {
-    display: block;
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    color: inherit; /* Follows hover / active / disabled of the button. */
+    .toolbar__label {
+      display: block;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      color: inherit; /* Follows hover / active / disabled of the button. */
+    }
   }
 }
 
@@ -193,33 +213,26 @@
 
 @media (orientation: portrait) {
   .toolbar {
-    --toolbar-padding-inline: 12px;
-
     flex-direction: row;
-    align-items: center;
-    padding-inline: var(--toolbar-padding-inline);
-
-    /* 3 visible buttons (restart, undo, more) and 2 gaps between them
-       (the groups are transparent, see below). */
-    --toolbar-button-size: min(
-      var(--toolbar-button-max),
-      calc(
-        (100vw - var(--toolbar-inset-left) - var(--toolbar-inset-right) - 2 * var(--toolbar-padding-inline) -
-            2 * var(--toolbar-group-gap)) /
-          3
-      )
-    );
+    align-items: stretch;
+    max-width: none;
+    padding: var(--toolbar-padding) calc(var(--toolbar-padding) + var(--toolbar-inset-right))
+      calc(var(--toolbar-padding) + var(--toolbar-inset-bottom)) calc(var(--toolbar-padding) + var(--toolbar-inset-left));
+    border-right: 0;
+    border-top: 1px solid var(--toolbar-hairline);
+    --toolbar-button-size: var(--toolbar-button-max);
   }
 
-  /* Buttons become direct flex items of the bar: restart on the left,
-     undo in the middle, more on the right (space-between). */
+  /* Buttons become direct flex items of the bar and share its width:
+     restart on the left, undo in the middle, more on the right. */
   .toolbar__group {
     display: contents;
   }
 
-  /* No separators: the buttons are already spread apart. */
-  .toolbar__separator {
-    display: none;
+  .toolbar__button {
+    flex: 1 1 0;
+    width: auto;
+    min-width: 0;
   }
 
   .toolbar__button--landscape {
@@ -228,5 +241,39 @@
 
   .toolbar__button--portrait {
     display: grid;
+  }
+
+  /*
+   * Labels under the icons, when the space between the board and the bottom
+   * edge of the screen is tall enough for the taller bar (about 69px, plus the
+   * gesture bar of some phones).
+   */
+  @container toolbar-area (min-height: 110px) {
+    .toolbar__button--portrait {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      height: 60px;
+      padding: 0 4px;
+      font-family: var(--font-title);
+      font-size: 17px;
+      line-height: 1;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+    }
+
+    .toolbar__icon {
+      flex: none;
+    }
+
+    .toolbar__label {
+      display: block;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      color: inherit;
+    }
   }
 }

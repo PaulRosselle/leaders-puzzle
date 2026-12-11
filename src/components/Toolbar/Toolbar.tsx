@@ -1,4 +1,4 @@
-import { Fragment, useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   MORE_MENU_ITEMS,
@@ -12,7 +12,6 @@ import { ToolbarMenu } from './ToolbarMenu'
 import './Toolbar.css'
 
 type ToolbarProps = {
-  showLabels?: boolean
   /**
    * Action of each button (also used by the "more" menu, which has the same
    * entries). A button without action does nothing. `more` is handled here.
@@ -27,10 +26,10 @@ const MORE_MENU_ID = 'toolbar-more-menu'
 
 /**
  * Landscape: vertical bar on the left. Portrait: horizontal bar at the bottom.
- * The switch is done in CSS only (see Toolbar.css). The bar fills the cell
- * given by the layout (see GameLayout).
+ * The switch is done in CSS only (see Toolbar.css), as well as the labels,
+ * displayed when the space given by the layout is big enough (see GameLayout).
  */
-export function Toolbar({ showLabels = false, actions = {}, disabled = {} }: ToolbarProps) {
+export function Toolbar({ actions = {}, disabled = {} }: ToolbarProps) {
   const { t } = useTranslation('toolbar')
   const [menuOpen, setMenuOpen] = useState(false)
   const moreButtonRef = useRef<HTMLButtonElement>(null)
@@ -59,7 +58,7 @@ export function Toolbar({ showLabels = false, actions = {}, disabled = {} }: Too
   }
 
   return (
-    <div className={`toolbar${showLabels ? ' toolbar--labels' : ''}`}
+    <div className="toolbar"
       role="toolbar"
       aria-label={t('label')}>
       {GROUPS.map((group) => (
@@ -68,19 +67,14 @@ export function Toolbar({ showLabels = false, actions = {}, disabled = {} }: Too
             const isMore = item.id === 'more'
 
             return (
-              <Fragment key={item.id}>
-                {item.separatorBefore && (
-                  <div className="toolbar__separator" role="separator" aria-orientation="horizontal" />
-                )}
-                <ToolbarButton
-                  item={item}
-                  showLabel={showLabels}
-                  disabled={disabled[item.id] ?? false}
-                  onClick={isMore ? () => setMenuOpen((open) => !open) : actions[item.id]}
-                  buttonRef={isMore ? moreButtonRef : undefined}
-                  popup={isMore ? { expanded: menuOpen, controls: MORE_MENU_ID } : undefined}
-                />
-              </Fragment>
+              <ToolbarButton
+                key={item.id}
+                item={item}
+                disabled={disabled[item.id] ?? false}
+                onClick={isMore ? () => setMenuOpen((open) => !open) : actions[item.id]}
+                buttonRef={isMore ? moreButtonRef : undefined}
+                popup={isMore ? { expanded: menuOpen, controls: MORE_MENU_ID } : undefined}
+              />
             )
           })}
         </div>

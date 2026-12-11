@@ -15,7 +15,7 @@
   );
 
   position: absolute;
-  right: 0;
+  right: calc(var(--menu-offset) + var(--toolbar-inset-right));
   bottom: calc(100% + var(--menu-offset));
   display: flex;
   flex-direction: column;

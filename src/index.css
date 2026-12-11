@@ -16,6 +16,24 @@ html {
   --app-red: #F14A40;
   --font-title: 'Bebas Neue Adjusted', sans-serif;
   --font-body: 'Jost', sans-serif;
+
+  /* Bars around the board (toolbar, info panel). */
+  --bar-bg: #151719;
+  --bar-hairline: #f9b135a6; /* Only on the edge that faces the board. */
+  --bar-icon: #b2b5ba;
+  --bar-icon-disabled: #5d6065;
+  --bar-hover-bg: #0b0c0d;
+  --bar-focus: #f2a93b;
+  --bar-area-border: #4a3d28;
+  --bar-disabled-bg: #2a2b2d;
+  --on-golden: #1b1209; /* Text / icon on a golden background. */
+
+  /* Safe areas of the screen (notch, rounded corners, gesture bar). 0 on most
+     screens. Requires `viewport-fit=cover` in index.html. */
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
 }
 
 html, body, #root {

@@ -153,7 +153,6 @@ function PuzzleScreen({ rawState, onSelectPuzzle }: PuzzleScreenProps) {
         info={<InfoPanel onRestart={restart} onUndo={undo} canRestart={canRestart} canUndo={canUndo} />}
         toolbar={
           <Toolbar
-            showLabels={settings.showToolbarLabels}
             actions={{ undo, restart, edit: () => { if (context) openInEditor(context) },
               grid: () => setPuzzlesOpen(true),
               import: () => setImportOpen(true),
