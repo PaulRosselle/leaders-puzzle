@@ -25,6 +25,7 @@ html {
   --bar-hover-bg: #0b0c0d;
   --bar-focus: #f2a93b;
   --bar-area-border: #4a3d28;
+  --bar-card-bg: #1e2022; /* Entries of the history. */
   --bar-disabled-bg: #2a2b2d;
   --on-golden: #1b1209; /* Text / icon on a golden background. */
 

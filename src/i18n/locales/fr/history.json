@@ -1,0 +1,14 @@
+{
+  "title": "Historique",
+  "share": "Partager",
+  "empty": "Aucune action jouée.",
+  "current": "État actuel",
+  "restore": "Revenir à l’état après cette action",
+  "entry": {
+    "movement": "{{index}}. {{character}} : déplacement en {{destination}}",
+    "ability": "{{index}}. {{character}} : capacité",
+    "abilityTarget": "{{index}}. {{character}} : capacité sur {{target}}",
+    "abilityDestination": "{{index}}. {{character}} : capacité, vers {{destination}}",
+    "abilityTargetDestination": "{{index}}. {{character}} : capacité sur {{target}}, vers {{destination}}"
+  }
+}

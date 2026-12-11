@@ -1,0 +1,14 @@
+{
+  "title": "History",
+  "share": "Share",
+  "empty": "No action played yet.",
+  "current": "Current state",
+  "restore": "Go back to the state after this action",
+  "entry": {
+    "movement": "{{index}}. {{character}}: move to {{destination}}",
+    "ability": "{{index}}. {{character}}: ability",
+    "abilityTarget": "{{index}}. {{character}}: ability on {{target}}",
+    "abilityDestination": "{{index}}. {{character}}: ability, to {{destination}}",
+    "abilityTargetDestination": "{{index}}. {{character}}: ability on {{target}}, to {{destination}}"
+  }
+}
