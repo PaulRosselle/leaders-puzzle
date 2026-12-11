@@ -2,6 +2,8 @@
   "title": "Official puzzles",
   "close": "Close",
   "puzzleLabel": "Puzzle {{id}}, {{difficulty}} difficulty",
+  "completed": "solved",
+  "progress": "{{completed}} of {{total}} puzzles solved",
   "difficulty": {
     "Easy": "Easy",
     "Medium": "Medium",

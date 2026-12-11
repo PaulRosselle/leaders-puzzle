@@ -4,9 +4,6 @@
   --card-size: clamp(4.5rem, 9.5vmin, 8rem);
 }
 
-.modal:has(.puzzles-modal) {
-  padding-inline: 2%;
-}
 /* ---------- Header (same as the settings modal) ---------- */
 
 .puzzles-modal__header {
@@ -62,7 +59,7 @@
 .puzzles-modal__body {
   flex: 1 1 auto;
   min-height: 0;
-  padding: 20px 2% 24px;
+  padding: 20px max(2%, 12px) 24px;
   overflow-y: auto;
   scrollbar-width: thin;
   scrollbar-color: color-mix(in srgb, var(--text-1, #ebdfc7) 25%, var(--bg-0, #1c1e20)) var(--bg-0, #1c1e20);
@@ -108,6 +105,7 @@
   align-items: center;
   justify-content: center;
   gap: 0.75em;
+  position: relative;
   min-width: 0;
   padding: calc(1em - (var(--card-border-width) - 2px)) calc(0.75em - (var(--card-border-width) - 2px));
   background: var(--bg-0, #1c1e20);
@@ -115,7 +113,9 @@
   border-radius: 1.1em;
   color: var(--text-1, #ebdfc7);
   cursor: pointer;
-  transition: border-color 120ms ease;
+  transition:
+    border-color 120ms ease,
+    transform 160ms ease;
 }
 
 @media (hover: hover) {
@@ -168,17 +168,68 @@
   --marker-image: var(--marker-empty-url);
 }
 
-/* ---------- Sort ---------- */
+/* ---------- Toolbar: progress on the left, sort on the right ---------- */
+
+.puzzles-modal__toolbar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  padding: 10px max(2%, 12px);
+  border-bottom: 1px solid color-mix(in srgb, var(--text-1, #ebdfc7) 12%, transparent);
+}
+
+.puzzles-modal__progress {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  max-width: 260px;
+}
+
+.puzzles-modal__progress-count {
+  flex: none;
+  font-family: var(--font-title, 'Bebas neue', sans-serif);
+  font-size: 1.35rem;
+  letter-spacing: var(--tracking-title, 0.04em);
+  line-height: 1;
+  color: var(--app-golden, #f9b235);
+}
+
+.puzzles-modal__progress-bar {
+  flex: 1 1 auto;
+  min-width: 40px;
+  height: 6px;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--app-golden, #f9b235) 15%, transparent);
+  border-radius: 999px;
+}
+
+.puzzles-modal__progress-fill {
+  display: block;
+  height: 100%;
+  background: var(--app-golden, #f9b235);
+  border-radius: inherit;
+}
 
 .puzzles-modal__sort {
   display: flex;
   flex: none;
-  flex-wrap: wrap; /* Le libellé passe au-dessus des boutons sur écran étroit. */
   align-items: center;
-  justify-content: center;
-  gap: 8px 12px;
-  padding: 10px 12px;
-  border-bottom: 1px solid color-mix(in srgb, var(--text-1, #ebdfc7) 12%, transparent);
+  gap: 12px;
+}
+
+/* Narrow screen: the buttons speak for themselves, the label gives way to the progress. */
+@media (max-width: 600px) {
+  .puzzles-modal__sort-label {
+    display: none;
+  }
+
+  .puzzles-modal__sort-option {
+    padding: 0 12px;
+  }
 }
 
 .puzzles-modal__sort-label {
@@ -223,19 +274,62 @@
   outline-offset: 2px;
 }
 
-/* Completed: same background as the active sort option. */
+/* ---------- States ---------- */
+
+/*
+ * Completed (lasting): golden background + check badge. The badge carries the
+ * state without relying on the color alone.
+ */
 .puzzle-card--completed {
-  background: color-mix(in srgb, var(--app-golden, #f9b235) 18%, transparent);
+  background: color-mix(in srgb, var(--app-golden, #f9b235) 18%, var(--bg-0, #1c1e20));
 }
 
+/* The empty markers would melt into the golden background: darker. */
+.puzzle-card--completed .difficulty-markers__marker--empty {
+  filter: brightness(0.55);
+}
+
+.puzzle-card__badge {
+  --icon-size: 1.3em;
+
+  position: absolute;
+  top: -0.7em;
+  right: -0.7em;
+  display: grid;
+  place-items: center;
+  width: 2.2em;
+  height: 2.2em;
+  background: var(--app-golden, #f9b235);
+  border: 0.2em solid var(--bg-0, #1c1e20);
+  border-radius: 50%;
+  color: var(--on-golden, #1b1209);
+}
+
+/*
+ * Current (temporary): a light ring set apart from the card, slightly bigger.
+ * A ring (box-shadow) rather than an outline, which stays free for the focus.
+ */
 .puzzle-card--current {
-  -webkit-text-stroke: 0.06em currentColor;
-  --card-border: var(--app-golden, #f9b235);
-  --card-border-width: 3px;
+  z-index: 1; /* Its ring goes over the badges of the cards next to it. */
+  transform: scale(1.04);
+  box-shadow:
+    0 0 0 3px var(--bg-0, #1c1e20),
+    0 0 0 5px var(--text-1, #ebdfc7);
 }
 
 .puzzle-card--current .puzzle-card__number {
   text-shadow:
     0 0 0.15em color-mix(in srgb, var(--app-golden, #f9b235) 90%, transparent),
     0 0 0.4em color-mix(in srgb, var(--app-golden, #f9b235) 60%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .puzzle-card {
+    transition: none;
+  }
+}
+
+/* The focus outline goes around the ring of the current card. */
+.puzzle-card--current:focus-visible {
+  outline-offset: 7px;
 }

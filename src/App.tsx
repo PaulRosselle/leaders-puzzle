@@ -24,7 +24,7 @@ import { SettingsModal } from './components/SettingsModal/SettingsModal'
 import { CharacterNotification } from './components/CharacterNotification/CharacterNotification'
 import { useCharacterNotification } from './hooks/useCharacterNotification'
 import { createNotificationData } from './data/CharacterNotificationData'
-import { OfficialPuzzlesModal } from './components/OfficialPuzzlesModal/OfficialPuzzlesModal'
+import { PuzzlesModal } from './components/PuzzlesModal/PuzzlesModal'
 import { IdentityPanel } from './components/IdentityPanel/IdentityPanel'
 import { HistoryPanel } from './components/HistoryPanel/HistoryPanel'
 import { ShareModal } from './components/ShareModal/ShareModal'
@@ -251,7 +251,7 @@ function PuzzleScreen({ rawState, onSelectPuzzle }: PuzzleScreenProps) {
         <ImportModal onSubmit={onSelectPuzzle} onClose={() => setImportOpen(false)} />
       )}
       {puzzlesOpen && (
-        <OfficialPuzzlesModal
+        <PuzzlesModal
           currentPuzzleId={officialPuzzle?.id ?? null}
           onSelect={onSelectPuzzle}
           onClose={() => setPuzzlesOpen(false)}
