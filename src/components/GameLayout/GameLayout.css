@@ -1,5 +1,5 @@
 /*
- * The board is as big as possible, and centered on the screen when it can be.
+ * The board is as big as possible, and centered between the two bars.
  * The bars are anchored to the edges of the screen, in the space left on each
  * side of the board: they adapt to that space without trying to fill it.
  *
@@ -8,6 +8,14 @@
  * equal (board centered); otherwise the side with the biggest minimum keeps
  * it and the other one takes the rest (board off-center). The board only
  * shrinks when the screen is narrower than the two minimums added up.
+ *
+ * These tracks only decide the size of the board and the space given to each
+ * bar. The bars do not fill their track (the info panel has a maximum width,
+ * the toolbar shows its labels or not), so the board area spans the whole
+ * screen, under the bars, with a padding equal to the real size of each bar
+ * (measured in GameLayout.tsx): the board is centered in the space really
+ * left between them. Its size does not change: that space is never smaller
+ * than its track.
  */
 .game-layout {
   /* ---------- Minimum / maximum sizes of the bars ---------- */
@@ -35,7 +43,8 @@
 }
 
 .game-layout__board {
-  grid-area: board;
+  /* Whole screen, under the bars (they come after it in the DOM). */
+  grid-area: 1 / 1 / -1 / -1;
 }
 
 .game-layout__board > * {
@@ -71,6 +80,8 @@
 
 .game-layout__board {
   padding-block: var(--safe-top) var(--safe-bottom);
+  /* Real width of the bars; their minimum before the first measure. */
+  padding-inline: var(--toolbar-width, var(--start-min)) var(--info-width, var(--end-min));
 }
 
 .game-layout__info {
@@ -101,7 +112,8 @@
   }
 
   .game-layout__board {
-    padding-block: 0;
+    /* Real height of the bars; their minimum before the first measure. */
+    padding-block: var(--info-height, var(--start-min)) var(--toolbar-height, var(--end-min));
     padding-inline: var(--safe-left) var(--safe-right);
   }
 

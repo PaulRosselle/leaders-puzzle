@@ -10,25 +10,38 @@ type GameLayoutProps = {
 
 /**
  * Screen layout. Landscape: toolbar | board | info panel. Portrait: info bar /
- * board / toolbar. The board is centered and as big as possible, the bars are
- * anchored to the edges of the screen. The switch is done in CSS only (see
- * GameLayout.css).
+ * board / toolbar. The board is as big as possible and centered in the space
+ * left between the two bars, which are anchored to the edges of the screen.
+ * The switch is done in CSS only (see GameLayout.css).
  */
 export function GameLayout({ board, info, toolbar }: GameLayoutProps) {
   const layoutRef = useRef<HTMLDivElement>(null)
   const infoRef = useRef<HTMLDivElement>(null)
+  const toolbarRef = useRef<HTMLDivElement>(null)
 
-  // In portrait, the height of the top bar depends on its content (texts,
-  // line breaks, language): it is measured so that the board leaves it room.
+  // The real size of the bars depends on their content (texts, labels shown
+  // or not, language): it is measured so that the board is centered in the
+  // space really left between them. In portrait, the height of the top bar
+  // is also used by the grid so that the board leaves it room.
   useLayoutEffect(() => {
     const layout = layoutRef.current
-    const bar = infoRef.current?.firstElementChild
-    if (!layout || !bar) return
+    const infoBar = infoRef.current?.firstElementChild
+    const toolbarBar = toolbarRef.current?.firstElementChild
+    if (!layout || !infoBar || !toolbarBar) return
 
-    const observer = new ResizeObserver(() => {
-      layout.style.setProperty('--info-bar-height', `${bar.getBoundingClientRect().height}px`)
-    })
-    observer.observe(bar)
+    const measure = () => {
+      const infoRect = infoBar.getBoundingClientRect()
+      const toolbarRect = toolbarBar.getBoundingClientRect()
+      layout.style.setProperty('--info-bar-height', `${infoRect.height}px`)
+      layout.style.setProperty('--info-width', `${infoRect.width}px`)
+      layout.style.setProperty('--info-height', `${infoRect.height}px`)
+      layout.style.setProperty('--toolbar-width', `${toolbarRect.width}px`)
+      layout.style.setProperty('--toolbar-height', `${toolbarRect.height}px`)
+    }
+
+    const observer = new ResizeObserver(measure)
+    observer.observe(infoBar)
+    observer.observe(toolbarBar)
     return () => observer.disconnect()
   }, [])
 
@@ -36,7 +49,7 @@ export function GameLayout({ board, info, toolbar }: GameLayoutProps) {
     <div ref={layoutRef} className="game-layout">
       <main className="game-layout__board">{board}</main>
       <div ref={infoRef} className="game-layout__info">{info}</div>
-      <div className="game-layout__toolbar">{toolbar}</div>
+      <div ref={toolbarRef} className="game-layout__toolbar">{toolbar}</div>
     </div>
   )
 }
