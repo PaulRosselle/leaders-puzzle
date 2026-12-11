@@ -19,7 +19,7 @@
   --toolbar-gap: 2px; /* Between two items of a group. */
   --toolbar-group-gap: 8px; /* Between the groups. */
 
-  /* Space taken by the safe areas (used by the "more" menu too). */
+  /* Space taken by the safe areas. */
   --toolbar-inset-top: var(--safe-top);
   --toolbar-inset-bottom: var(--safe-bottom);
   --toolbar-inset-left: var(--safe-left);
@@ -32,7 +32,6 @@
   --toolbar-icon-size: calc(var(--toolbar-button-size) * 0.5455);
   --toolbar-button-radius: calc(var(--toolbar-button-size) * 0.23);
 
-  position: relative; /* Anchor of the "more" menu. */
   z-index: 10; /* Above the board, below the end game modal (z-index: 100). */
   display: flex;
   gap: var(--toolbar-group-gap);
