@@ -7,14 +7,11 @@ import {
   type ToolbarItem,
   type ToolbarItemId,
 } from '../../data/ToolbarItems'
-import type { ToolbarPosition } from '../../settings/Settings'
 import { ToolbarButton } from './ToolbarButton'
 import { ToolbarMenu } from './ToolbarMenu'
 import './Toolbar.css'
 
 type ToolbarProps = {
-  /** Side of the screen of the vertical bar (landscape only). */
-  position?: ToolbarPosition
   showLabels?: boolean
   /**
    * Action of each button (also used by the "more" menu, which has the same
@@ -30,9 +27,10 @@ const MORE_MENU_ID = 'toolbar-more-menu'
 
 /**
  * Landscape: vertical bar on the left. Portrait: horizontal bar at the bottom.
- * The switch is done in CSS only (see Toolbar.css).
+ * The switch is done in CSS only (see Toolbar.css). The bar fills the cell
+ * given by the layout (see GameLayout).
  */
-export function Toolbar({ position = 'left', showLabels = false, actions = {}, disabled = {} }: ToolbarProps) {
+export function Toolbar({ showLabels = false, actions = {}, disabled = {} }: ToolbarProps) {
   const { t } = useTranslation('toolbar')
   const [menuOpen, setMenuOpen] = useState(false)
   const moreButtonRef = useRef<HTMLButtonElement>(null)
@@ -61,7 +59,7 @@ export function Toolbar({ position = 'left', showLabels = false, actions = {}, d
   }
 
   return (
-    <div className={`toolbar toolbar--${position}${showLabels ? ' toolbar--labels' : ''}`}
+    <div className={`toolbar${showLabels ? ' toolbar--labels' : ''}`}
       role="toolbar"
       aria-label={t('label')}>
       {GROUPS.map((group) => (

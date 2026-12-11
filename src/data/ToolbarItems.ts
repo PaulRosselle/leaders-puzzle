@@ -40,13 +40,14 @@ export type ToolbarItem = {
 
 // Order = display order (top to bottom, or left to right).
 // The accessible name / tooltip of each item is in the translations: `toolbar.items.<id>`.
+// In landscape, "restart" and "undo" are in the info panel (see InfoPanel), not here.
 export const TOOLBAR_ITEMS: readonly ToolbarItem[] = [
-  { id: 'restart', icon: restartIcon, group: 'start', visibleOn: 'both' },
-  { id: 'undo', icon: undoIcon, group: 'start', visibleOn: 'both', separatorBefore: true },
-  { id: 'grid', icon: gridIcon, group: 'end', visibleOn: 'landscape', separatorBefore: true },
-  { id: 'import', icon: importIcon, group: 'end', visibleOn: 'landscape' },
-  { id: 'edit', icon: editIcon, group: 'end', visibleOn: 'landscape' },
-  { id: 'settings', icon: settingsIcon, group: 'end', visibleOn: 'landscape', separatorBefore: true },
+  { id: 'restart', icon: restartIcon, group: 'start', visibleOn: 'portrait' },
+  { id: 'undo', icon: undoIcon, group: 'start', visibleOn: 'portrait' },
+  { id: 'grid', icon: gridIcon, group: 'start', visibleOn: 'landscape' },
+  { id: 'import', icon: importIcon, group: 'start', visibleOn: 'landscape' },
+  { id: 'edit', icon: editIcon, group: 'start', visibleOn: 'landscape' },
+  { id: 'settings', icon: settingsIcon, group: 'end', visibleOn: 'landscape' },
   { id: 'more', icon: moreIcon, group: 'end', visibleOn: 'portrait' },
 ]
 

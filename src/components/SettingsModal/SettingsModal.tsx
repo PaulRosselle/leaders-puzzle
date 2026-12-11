@@ -1,10 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import {
-  ANIMATION_SPEED_LEVELS,
-  TOOLBAR_POSITIONS,
-  type Language,
-  type ToolbarPosition,
-} from '../../settings/Settings'
+import { ANIMATION_SPEED_LEVELS, type Language } from '../../settings/Settings'
 import { useSettings } from '../../settings/useSettings'
 import { Modal } from '../Modal/Modal'
 import { SegmentedControl, type SegmentedOption } from '../controls/SegmentedControl'
@@ -38,9 +33,6 @@ function formatSpeed(speed: number, language: Language): string {
 export function SettingsModal({ onClose }: { onClose: () => void }) {
   const { t } = useTranslation('settings')
   const { settings, updateSettings } = useSettings()
-  const toolbarPositionOptions: readonly SegmentedOption<ToolbarPosition>[] = TOOLBAR_POSITIONS.map(
-    (position) => ({ value: position, label: t(`toolbarPosition.${position}`) }),
-  )
   // SegmentedControl works with strings, whereas BoardBackground is a numeric enum.
   const boardBackgroundOptions: readonly SegmentedOption<string>[] = [
     { value: String(BoardBackground.Default), label: t('boardBackground.default') },
@@ -134,23 +126,6 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
               options={boardBackgroundOptions}
               value={String(settings.boardBackground)}
               onChange={(boardBackground) => updateSettings({ boardBackground: Number(boardBackground) as BoardBackground })}
-              {...a11y}
-            />
-          )}
-        </SettingRow>
-
-        {/* Only in landscape: in portrait the toolbar is at the bottom, whatever the setting. */}
-        <SettingRow
-          id="setting-toolbar-position"
-          title={t('toolbarPosition.title')}
-          description={t('toolbarPosition.description')}
-          className="setting-row--landscape-only"
-        >
-          {(a11y) => (
-            <SegmentedControl
-              options={toolbarPositionOptions}
-              value={settings.toolbarPosition}
-              onChange={(toolbarPosition) => updateSettings({ toolbarPosition })}
               {...a11y}
             />
           )}

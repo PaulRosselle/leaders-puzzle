@@ -22,12 +22,6 @@
     "default": "Clair",
     "dark": "Sombre"
   },
-  "toolbarPosition": {
-    "title": "Position de la barre d’actions",
-    "description": "Place la barre d’actions à gauche ou à droite de l’écran",
-    "left": "Gauche",
-    "right": "Droite"
-  },
   "toolbarLabels": {
     "title": "Libellé des boutons",
     "description": "Affiche un libellé à côté de chaque bouton de la barre d’actions lorsque la place le permet"

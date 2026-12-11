@@ -13,6 +13,8 @@ import { usePlayableShine } from './hooks/usePlayableShine'
 import { HighlightStatus } from './data/highlight/HighlightStatus'
 import { EndGameModal } from './components/EndGameModal/EndGameModal'
 import { Toolbar } from './components/Toolbar/Toolbar'
+import { GameLayout } from './components/GameLayout/GameLayout'
+import { InfoPanel } from './components/InfoPanel/InfoPanel'
 import { openInEditor } from './utils/openInEditor'
 import { ImportModal } from './components/ImportModal/ImportModal'
 import { useSettings } from './settings/useSettings'
@@ -133,27 +135,33 @@ function PuzzleScreen({ rawState, onSelectPuzzle }: PuzzleScreenProps) {
 
   return (
     <>
-      <Board
-        background={settings.boardBackground}
-        pieces={pieces}
-        markers={markers}
-        targetsByPosition={targetsByPosition}
-        onSelectTarget={selectTarget}
-        onCancel={cancel}
-        onCharacterLongPress={handleCharacterLongPress}
-        showCoordinates={settings.showBoardCoordinates}
-        highlightColor={settings.highlightColor}>
-          {officialPuzzle && <PuzzleBadge puzzle={officialPuzzle} />}
-      </Board>
-      <Toolbar
-        position={settings.toolbarPosition}
-        showLabels={settings.showToolbarLabels}
-        actions={{ undo, restart, edit: () => { if (context) openInEditor(context) },
-          grid: () => setPuzzlesOpen(true),
-          import: () => setImportOpen(true),
-          settings: () => setSettingsOpen(true)
-        }}
-        disabled={{ undo: !canUndo, restart: !canRestart, edit: context === null }}
+      <GameLayout
+        board={
+          <Board
+            background={settings.boardBackground}
+            pieces={pieces}
+            markers={markers}
+            targetsByPosition={targetsByPosition}
+            onSelectTarget={selectTarget}
+            onCancel={cancel}
+            onCharacterLongPress={handleCharacterLongPress}
+            showCoordinates={settings.showBoardCoordinates}
+            highlightColor={settings.highlightColor}>
+              {officialPuzzle && <PuzzleBadge puzzle={officialPuzzle} />}
+          </Board>
+        }
+        info={<InfoPanel onRestart={restart} onUndo={undo} canRestart={canRestart} canUndo={canUndo} />}
+        toolbar={
+          <Toolbar
+            showLabels={settings.showToolbarLabels}
+            actions={{ undo, restart, edit: () => { if (context) openInEditor(context) },
+              grid: () => setPuzzlesOpen(true),
+              import: () => setImportOpen(true),
+              settings: () => setSettingsOpen(true)
+            }}
+            disabled={{ undo: !canUndo, restart: !canRestart, edit: context === null }}
+          />
+        }
       />
       <CharacterNotification data={notification} onClose={hideNotification} />
       {importOpen && (

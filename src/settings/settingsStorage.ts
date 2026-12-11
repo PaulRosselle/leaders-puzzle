@@ -5,7 +5,6 @@ import {
   DEFAULT_SETTINGS,
   LANGUAGES,
   PUZZLE_SORTS,
-  TOOLBAR_POSITIONS,
   type Settings,
 } from './Settings'
 
@@ -47,7 +46,6 @@ export function loadSettings(): Settings {
         Object.values(BoardBackground).filter((value): value is BoardBackground => typeof value === 'number'),
         DEFAULT_SETTINGS.boardBackground,
       ),
-      toolbarPosition: pickOption(record.toolbarPosition, TOOLBAR_POSITIONS, DEFAULT_SETTINGS.toolbarPosition),
       showToolbarLabels: pickBoolean(record.showToolbarLabels, DEFAULT_SETTINGS.showToolbarLabels),
       language: pickOption(record.language, LANGUAGES, DEFAULT_SETTINGS.language),
       puzzleSort: pickOption(record.puzzleSort, PUZZLE_SORTS, DEFAULT_SETTINGS.puzzleSort),

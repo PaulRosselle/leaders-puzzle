@@ -1,9 +1,6 @@
 import { BoardBackground } from "../data/board/BoardBackground"
 import { HighlightColor } from "../data/highlight/HighlightColor"
 
-export const TOOLBAR_POSITIONS = ['left', 'right'] as const
-export type ToolbarPosition = (typeof TOOLBAR_POSITIONS)[number]
-
 export const LANGUAGES = ['fr', 'en'] as const
 export type Language = (typeof LANGUAGES)[number]
 
@@ -25,7 +22,6 @@ export type Settings = {
   playableAnimation: boolean
   highlightColor: HighlightColor
   boardBackground: BoardBackground
-  toolbarPosition: ToolbarPosition
   showToolbarLabels: boolean
   language: Language
   puzzleSort: PuzzleSort
@@ -37,7 +33,6 @@ export const DEFAULT_SETTINGS: Settings = {
   playableAnimation: true,
   highlightColor: HighlightColor.Default,
   boardBackground: BoardBackground.Default,
-  toolbarPosition: 'left',
   showToolbarLabels: false,
   // Only used until the player picks a language (the saved choice always wins).
   language: detectLanguage(),
