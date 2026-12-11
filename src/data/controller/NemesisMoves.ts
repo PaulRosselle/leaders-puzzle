@@ -8,16 +8,25 @@ import { GameQuery } from "../../gamelogic/queries/GameQuery";
 import { getClosestTarget } from "../../utils/botUtils";
 import { createHash } from "../../utils/hashGameState";
 import { PositionLabelMapper } from "../parser/PositionLabelMapper";
+import type { Puzzle } from "../puzzle/Puzzle";
 
 type RawNemesisMoves = Readonly<Record<string, string>>;
 
 // One file per official puzzle (see scripts/split-nemesis-moves.mjs), loaded only on demand.
-const MOVES_LOADERS = import.meta.glob<RawNemesisMoves>("../../resources/nemesis_moves/*.json", {
+// Not recursive: the community files of the subfolder are not mixed with them.
+const OFFICIAL_MOVES_LOADERS = import.meta.glob<RawNemesisMoves>("../../resources/nemesis_moves/*.json", {
+    import: "default",
+});
+
+// One file per community puzzle, named after its `nemesisMoves` field (see CommunityPuzzle).
+const COMMUNITY_MOVES_DIRECTORY = "../../resources/nemesis_moves/community/";
+const COMMUNITY_MOVES_LOADERS = import.meta.glob<RawNemesisMoves>("../../resources/nemesis_moves/community/*.json", {
     import: "default",
 });
 
 /**
- * Pre-computed Nemesis destinations of an official puzzle, indexed by game state hash.
+ * Pre-computed Nemesis destinations of a puzzle (official or community), indexed by game state hash.
+ * May be empty: every state then uses the fallback (target closest to the player's leader).
  */
 export class NemesisMoves {
     private readonly rawMoves: RawNemesisMoves;
@@ -74,14 +83,33 @@ function getNemesisTargetFromDestination(targets: readonly InteractionTarget[], 
 }
 
 /**
- * Loads the Nemesis moves of an official puzzle.
+ * Loads the Nemesis moves of a puzzle of the lists (official or community).
  *
- * @returns null if the puzzle has no Nemesis moves file
+ * @returns empty moves (fallback only) if the puzzle has no Nemesis moves file
  */
-export async function loadNemesisMoves(puzzleId: number): Promise<NemesisMoves | null> {
-    const loader = MOVES_LOADERS[`../../resources/nemesis_moves/${puzzleId}.json`];
-    if (loader === undefined) {
-        return null;
+export async function loadNemesisMoves(puzzle: Puzzle): Promise<NemesisMoves> {
+    const loader = getMovesLoader(puzzle);
+    return loader !== undefined ? new NemesisMoves(await loader()) : createFallbackNemesisMoves();
+}
+
+/** Moves with no pre-computed destination: the Nemesis always uses the fallback. */
+export function createFallbackNemesisMoves(): NemesisMoves {
+    return new NemesisMoves({});
+}
+
+/** Names of the community Nemesis moves files (without folder nor extension). Used by development checks. */
+export function getCommunityNemesisMovesNames(): string[] {
+    return Object.keys(COMMUNITY_MOVES_LOADERS).map(path =>
+        path.slice(COMMUNITY_MOVES_DIRECTORY.length, -".json".length)
+    );
+}
+
+function getMovesLoader(puzzle: Puzzle): (() => Promise<RawNemesisMoves>) | undefined {
+    if (puzzle.kind === "official") {
+        return OFFICIAL_MOVES_LOADERS[`../../resources/nemesis_moves/${puzzle.id}.json`];
     }
-    return new NemesisMoves(await loader());
+    if (puzzle.nemesisMoves === undefined) {
+        return undefined;
+    }
+    return COMMUNITY_MOVES_LOADERS[`${COMMUNITY_MOVES_DIRECTORY}${puzzle.nemesisMoves}.json`];
 }

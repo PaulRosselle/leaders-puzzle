@@ -16,7 +16,7 @@ import { createHash } from '../utils/hashGameState'
 import { HistoryQuery } from '../gamelogic/queries/HistoryQuery'
 import { AutoPlayQuery } from '../gamelogic/queries/AutoPlayQuery'
 import { AutoPlayer } from '../data/controller/AutoPlayer'
-import { loadNemesisMoves } from '../data/controller/NemesisMoves'
+import { createFallbackNemesisMoves, loadNemesisMoves } from '../data/controller/NemesisMoves'
 import { markPuzzleCompleted } from '../data/puzzle/CompletedPuzzles'
 import { getSpecialVictory } from '../data/controller/SpecialVictories'
 
@@ -42,8 +42,9 @@ export function useGameController(createGameHistory: () => GameHistory | null, a
         const gameHistory = createGameHistory()
         return gameHistory !== null ? findPuzzleByHash(createHash(gameHistory)) : null
     }, [createGameHistory])
-    // Nemesis moves and special victories only exist for the official puzzles:
-    // a community puzzle is played like an imported one.
+    // Special victories only exist for the official puzzles. The opposing Nemesis
+    // is played automatically for every puzzle of the lists (official or
+    // community); in an imported puzzle (unknown hash), the player plays it.
     const officialPuzzle = puzzle?.kind === 'official' ? puzzle : null
 
     // Actions played since the start of the game (shown in the history panel).
@@ -72,7 +73,7 @@ export function useGameController(createGameHistory: () => GameHistory | null, a
 
         let active = true
         let lastHistoryLength = 0
-        // Replaced once the Nemesis moves of an official puzzle are loaded (before the game starts).
+        // Replaced once the Nemesis moves of a puzzle of the lists are loaded (before the game starts).
         let autoPlayer = new AutoPlayer(null)
 
         /** Plays each motion of a feedback, one after the other. */
@@ -182,12 +183,13 @@ export function useGameController(createGameHistory: () => GameHistory | null, a
         })
 
         const start = async (): Promise<void> => {
-            if (officialPuzzle !== null) {
+            if (puzzle !== null) {
                 try {
-                    autoPlayer = new AutoPlayer(await loadNemesisMoves(officialPuzzle.id))
+                    autoPlayer = new AutoPlayer(await loadNemesisMoves(puzzle))
                 } catch (error) {
-                    // The game remains playable, the Nemesis just has to be played manually.
+                    // The Nemesis is still played automatically, with the fallback only.
                     console.error('Unable to load Nemesis moves', error)
+                    autoPlayer = new AutoPlayer(createFallbackNemesisMoves())
                 }
             }
 

@@ -7,8 +7,9 @@ import type { NemesisMoves } from "./NemesisMoves";
 /**
  * Answers the requests that must not be shown to the player (puzzle mode):
  * - the only selectable character is a mandatory Nemesis -> it is selected;
- * - an action of the opponent's Nemesis asks for a position -> the pre-computed move is played
- *   (only possible when Nemesis moves are available, i.e. official puzzles).
+ * - an action of the opponent's Nemesis asks for a position -> the pre-computed move is played,
+ *   or the fallback when the state is unknown (only when Nemesis moves are given, i.e. puzzles
+ *   of the lists, official or community; never for an imported puzzle).
  *
  * Contains no state besides the Nemesis moves and never touches the game.
  */

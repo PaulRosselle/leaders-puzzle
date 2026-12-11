@@ -1,6 +1,7 @@
 import communityPuzzles from '../../resources/community_puzzles.json'
 import type { CommunityPuzzleSort } from '../../settings/Settings'
 import { createHash } from '../../utils/hashGameState'
+import { getCommunityNemesisMovesNames } from '../controller/NemesisMoves'
 import { GameLoader } from '../parser/import/GameLoader'
 import { compareDifficulty, DIFFICULTIES, OFFICIAL_PUZZLES, type Difficulty } from './OfficialPuzzle'
 
@@ -19,8 +20,15 @@ export type CommunityPuzzle = {
   data: string
   /** Hash of the initial state (see `createHash`). */
   hash: string
+  /**
+   * Optional: name of the file of pre-computed Nemesis moves, in
+   * `resources/nemesis_moves/community/` (without `.json`). Without it, the
+   * opposing Nemesis uses the fallback (target closest to the player's leader).
+   */
+  nemesisMoves?: string
 }
 
+/** Required fields (`nemesisMoves` is optional). */
 const FIELDS = ['name', 'author', 'difficulty', 'data', 'hash'] as const
 
 /**
@@ -46,6 +54,16 @@ function loadCommunityPuzzles(entries: readonly unknown[]): CommunityPuzzle[] {
       return
     }
 
+    // A wrong `nemesisMoves` only loses the pre-computed moves: the puzzle stays in the list.
+    let nemesisMoves: string | undefined
+    if (record.nemesisMoves !== undefined) {
+      if (typeof record.nemesisMoves === 'string' && record.nemesisMoves !== '') {
+        nemesisMoves = record.nemesisMoves
+      } else {
+        problems.push(`${label}: "nemesisMoves" must be a non-empty string (ignored)`)
+      }
+    }
+
     puzzles.push({
       kind: 'community',
       name: record.name as string,
@@ -53,11 +71,13 @@ function loadCommunityPuzzles(entries: readonly unknown[]): CommunityPuzzle[] {
       difficulty: record.difficulty as Difficulty,
       data: record.data as string,
       hash: record.hash as string,
+      ...(nemesisMoves !== undefined ? { nemesisMoves } : {}),
     })
   })
 
   if (import.meta.env.DEV) {
     problems.push(...checkHashes(puzzles))
+    problems.push(...checkNemesisMoves(puzzles))
     if (problems.length > 0) {
       console.warn(`community_puzzles.json:\n- ${problems.join('\n- ')}`)
     }
@@ -91,6 +111,34 @@ function checkHashes(puzzles: readonly CommunityPuzzle[]): string[] {
       }
     } catch (error) {
       problems.push(`${label}: the data cannot be loaded (${String(error)})`)
+    }
+  }
+
+  return problems
+}
+
+/**
+ * Development only: each declared Nemesis moves file must exist, and each file
+ * of `nemesis_moves/community/` must be used by a puzzle.
+ */
+function checkNemesisMoves(puzzles: readonly CommunityPuzzle[]): string[] {
+  const problems: string[] = []
+  const files = new Set(getCommunityNemesisMovesNames())
+  const used = new Set<string>()
+
+  for (const puzzle of puzzles) {
+    if (puzzle.nemesisMoves === undefined) continue
+    used.add(puzzle.nemesisMoves)
+    if (!files.has(puzzle.nemesisMoves)) {
+      problems.push(
+        `"${puzzle.name}": no file nemesis_moves/community/${puzzle.nemesisMoves}.json (the fallback is used)`,
+      )
+    }
+  }
+
+  for (const file of files) {
+    if (!used.has(file)) {
+      problems.push(`nemesis_moves/community/${file}.json is not used by any community puzzle`)
     }
   }
 
