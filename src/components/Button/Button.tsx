@@ -28,6 +28,8 @@ type ButtonProps = Omit<ComponentPropsWithoutRef<'button'>, 'children' | 'title'
   /** Shown on hover and keyboard focus (see `useTooltip`). Replaces `title`. */
   tooltip?: TooltipContent
   tooltipPlacement?: TooltipPlacement
+  /** Extra distance between the button and its tooltip, in px. */
+  tooltipOffset?: number
 }
 
 export function Button({
@@ -40,11 +42,13 @@ export function Button({
   buttonRef,
   tooltip,
   tooltipPlacement,
+  tooltipOffset,
   type = 'button',
   ...rest
 }: ButtonProps) {
   const { triggerProps, tooltip: tooltipElement } = useTooltip<HTMLButtonElement>(tooltip, {
     placement: tooltipPlacement,
+    offset: tooltipOffset,
     accessibleName: rest['aria-label'] ?? (typeof children === 'string' ? children : undefined),
   })
   const ref = useMemo(() => mergeRefs(buttonRef, triggerProps.ref), [buttonRef, triggerProps.ref])

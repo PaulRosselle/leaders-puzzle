@@ -4,6 +4,12 @@ import type { ToolbarItem } from '../../data/ToolbarItems'
 import { useMediaQuery } from '../../hooks/useMediaQuery'
 import { Button } from '../Button/Button'
 
+/**
+ * The tooltip goes past the edge of the bar (padding + hairline, ~5px): moved
+ * away from the button so that its arrow does not cross the hairline.
+ */
+const TOOLTIP_OFFSET = 4
+
 /** Counter displayed on a button (e.g. "2/63" on the puzzles). */
 export type ToolbarBadge = {
   /** Displayed text, short. */
@@ -50,6 +56,7 @@ export function ToolbarButton({ item, disabled = false, onClick, buttonRef, popu
       aria-current={item.current ? 'page' : undefined}
       tooltip={t(`tooltips.${item.id}`)}
       tooltipPlacement={isPortrait ? 'top' : 'right'}
+      tooltipOffset={TOOLTIP_OFFSET}
       aria-haspopup={popup ? 'dialog' : undefined}
       aria-expanded={popup ? popup.expanded : undefined}
       aria-controls={popup?.expanded ? popup.controls : undefined}

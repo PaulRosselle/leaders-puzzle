@@ -19,7 +19,7 @@
   background: var(--popup-bg);
   border: var(--popup-border);
   border-radius: var(--popup-radius);
-  box-shadow: var(--popup-shadow);
+  box-shadow: var(--tooltip-shadow);
   pointer-events: none; /* Never in the way of the pointer. */
   text-align: left;
   overflow-wrap: anywhere; /* A long community name without spaces. */

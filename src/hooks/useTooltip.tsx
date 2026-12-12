@@ -33,6 +33,11 @@ type UseTooltipOptions = {
   /** Preferred side; the opposite one when there is no room. Default: top. */
   placement?: TooltipPlacement
   /**
+   * Extra distance from the trigger, in px (default 0), e.g. to clear the
+   * edge of the bar the trigger is in.
+   */
+  offset?: number
+  /**
    * Accessible name of the trigger. When the tooltip only repeats it, it is
    * not given again as a description (only its secondary line, if any).
    */
@@ -57,7 +62,7 @@ type UseTooltipResult<T extends HTMLElement> = {
  */
 export function useTooltip<T extends HTMLElement>(
   content: TooltipContent | undefined,
-  { placement = 'top', accessibleName }: UseTooltipOptions = {},
+  { placement = 'top', offset = 0, accessibleName }: UseTooltipOptions = {},
 ): UseTooltipResult<T> {
   const title = typeof content === 'string' ? content : content?.title
   const hint = typeof content === 'string' ? undefined : content?.hint
@@ -160,8 +165,8 @@ export function useTooltip<T extends HTMLElement>(
   // Placed after its first (hidden) render, before it is painted.
   useLayoutEffect(() => {
     if (!open || !trigger || !bubbleRef.current) return
-    setPosition(computePosition(trigger.getBoundingClientRect(), bubbleRef.current, placement))
-  }, [open, trigger, placement, title, hintsKey])
+    setPosition(computePosition(trigger.getBoundingClientRect(), bubbleRef.current, placement, GAP + offset))
+  }, [open, trigger, placement, offset, title, hintsKey])
 
   // Described only by what the name does not already say.
   const describedBy = !enabled ? undefined : title === accessibleName ? (hints.length > 0 ? hintId : undefined) : id
@@ -182,30 +187,30 @@ export function useTooltip<T extends HTMLElement>(
   }
 }
 
-function computePosition(anchor: DOMRect, bubble: HTMLElement, placement: TooltipPlacement): TooltipPosition {
+function computePosition(anchor: DOMRect, bubble: HTMLElement, placement: TooltipPlacement, gap: number): TooltipPosition {
   const width = bubble.offsetWidth
   const height = bubble.offsetHeight
   const viewportWidth = document.documentElement.clientWidth
   const viewportHeight = document.documentElement.clientHeight
 
   const fits: Record<TooltipPlacement, boolean> = {
-    top: anchor.top - GAP - height >= VIEWPORT_MARGIN,
-    bottom: anchor.bottom + GAP + height <= viewportHeight - VIEWPORT_MARGIN,
-    left: anchor.left - GAP - width >= VIEWPORT_MARGIN,
-    right: anchor.right + GAP + width <= viewportWidth - VIEWPORT_MARGIN,
+    top: anchor.top - gap - height >= VIEWPORT_MARGIN,
+    bottom: anchor.bottom + gap + height <= viewportHeight - VIEWPORT_MARGIN,
+    left: anchor.left - gap - width >= VIEWPORT_MARGIN,
+    right: anchor.right + gap + width <= viewportWidth - VIEWPORT_MARGIN,
   }
   const side = fits[placement] || !fits[OPPOSITE[placement]] ? placement : OPPOSITE[placement]
 
   if (side === 'top' || side === 'bottom') {
     const center = anchor.left + anchor.width / 2
     const x = clamp(center - width / 2, VIEWPORT_MARGIN, viewportWidth - VIEWPORT_MARGIN - width)
-    const y = side === 'top' ? anchor.top - GAP - height : anchor.bottom + GAP
+    const y = side === 'top' ? anchor.top - gap - height : anchor.bottom + gap
     return { side, x, y, arrow: clampArrow(center - x, width) }
   }
 
   const center = anchor.top + anchor.height / 2
   const y = clamp(center - height / 2, VIEWPORT_MARGIN, viewportHeight - VIEWPORT_MARGIN - height)
-  const x = side === 'left' ? anchor.left - GAP - width : anchor.right + GAP
+  const x = side === 'left' ? anchor.left - gap - width : anchor.right + gap
   return { side, x, y, arrow: clampArrow(center - y, height) }
 }
 
