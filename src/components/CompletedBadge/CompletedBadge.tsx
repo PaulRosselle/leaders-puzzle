@@ -4,8 +4,9 @@ type CompletedBadgeProps = {
   /** Places and sizes the disc (the disc and its check are drawn here). */
   className?: string
   /**
-   * Said by screen readers and shown as a tooltip. Without it the badge is
-   * decorative (the state is then said elsewhere, e.g. in a label).
+   * Said by screen readers. Without it the badge is decorative (the state is
+   * then said elsewhere, e.g. in a label). Never a tooltip of its own: it sits
+   * in buttons, whose tooltip says it (see IdentityPanel).
    */
   label?: string
 }
@@ -18,7 +19,6 @@ export function CompletedBadge({ className = '', label }: CompletedBadgeProps) {
   return (
     <span
       className={`completed-badge ${className}`.trim()}
-      title={label}
       role={label ? 'img' : undefined}
       aria-label={label}
       aria-hidden={label ? undefined : true}

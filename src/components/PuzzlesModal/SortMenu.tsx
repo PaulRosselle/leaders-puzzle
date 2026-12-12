@@ -1,6 +1,8 @@
-import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react'
+import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { CommunityPuzzleSort, OfficialPuzzleSort } from '../../settings/Settings'
+import { useTooltip } from '../../hooks/useTooltip'
+import { mergeRefs } from '../../utils/mergeRefs'
 import { CompletedBadge } from '../CompletedBadge/CompletedBadge'
 
 type Sort = OfficialPuzzleSort | CommunityPuzzleSort
@@ -31,6 +33,10 @@ export function SortMenu<T extends Sort>({ value, options, onChange }: SortMenuP
   const buttonRef = useRef<HTMLButtonElement>(null)
   const itemRefs = useRef<(HTMLButtonElement | null)[]>([])
   const menuId = useId()
+
+  const buttonLabel = t('sort.button', { sort: sortLabel(value) })
+  const { triggerProps, tooltip } = useTooltip<HTMLButtonElement>(buttonLabel, { accessibleName: buttonLabel })
+  const buttonRefs = useMemo(() => mergeRefs(buttonRef, triggerProps.ref), [triggerProps.ref])
 
   // On opening: the current order gets the focus.
   useEffect(() => {
@@ -97,14 +103,14 @@ export function SortMenu<T extends Sort>({ value, options, onChange }: SortMenuP
   return (
     <div ref={rootRef} className={`sort-menu${open ? ' sort-menu--open' : ''}`}>
       <button
-        ref={buttonRef}
+        ref={buttonRefs}
         type="button"
         className="sort-menu__button"
         aria-haspopup="menu"
         aria-expanded={open}
         aria-controls={open ? menuId : undefined}
-        aria-label={t('sort.button', { sort: sortLabel(value) })}
-        title={t('sort.button', { sort: sortLabel(value) })}
+        aria-label={buttonLabel}
+        aria-describedby={triggerProps['aria-describedby']}
         onClick={() => setOpen((wasOpen) => !wasOpen)}
         onKeyDown={handleButtonKeyDown}
       >
@@ -118,6 +124,7 @@ export function SortMenu<T extends Sort>({ value, options, onChange }: SortMenuP
           <path d="M6 9l6 6 6-6" />
         </svg>
       </button>
+      {tooltip}
 
       {open && (
         <div id={menuId} className="sort-menu__popup" role="menu" aria-label={t('sort.label')} onKeyDown={handleMenuKeyDown}>

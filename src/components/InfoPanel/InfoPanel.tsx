@@ -36,7 +36,7 @@ export function InfoPanel({ identity, history, onRestart, onUndo, canRestart, ca
         <Button
           icon={restartIcon}
           variant="secondary"
-          title={tToolbar('tooltips.restart')}
+          tooltip={tToolbar('tooltips.restart')}
           disabled={!canRestart}
           onClick={onRestart}
         >
@@ -45,7 +45,7 @@ export function InfoPanel({ identity, history, onRestart, onUndo, canRestart, ca
         <Button
           icon={undoIcon}
           variant="primary"
-          title={tToolbar('tooltips.undo')}
+          tooltip={tToolbar('tooltips.undo')}
           disabled={!canUndo}
           onClick={onUndo}
         >

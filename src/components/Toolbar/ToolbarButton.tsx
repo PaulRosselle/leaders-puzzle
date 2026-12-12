@@ -1,6 +1,7 @@
 import type { Ref } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { ToolbarItem } from '../../data/ToolbarItems'
+import { useMediaQuery } from '../../hooks/useMediaQuery'
 import { Button } from '../Button/Button'
 
 /** Counter displayed on a button (e.g. "2/63" on the puzzles). */
@@ -25,6 +26,9 @@ type ToolbarButtonProps = {
 export function ToolbarButton({ item, disabled = false, onClick, buttonRef, popup, badge }: ToolbarButtonProps) {
   const { t } = useTranslation('toolbar')
   const label = t(`items.${item.id}`)
+  // Vertical bar on the left in landscape, bar at the bottom in portrait
+  // (see GameLayout.css): the tooltip goes towards the board.
+  const isPortrait = useMediaQuery('(orientation: portrait)')
 
   const classes = [
     'toolbar__button',
@@ -44,7 +48,8 @@ export function ToolbarButton({ item, disabled = false, onClick, buttonRef, popu
       className={classes}
       aria-label={badge ? `${label}, ${badge.label}` : label}
       aria-current={item.current ? 'page' : undefined}
-      title={t(`tooltips.${item.id}`)}
+      tooltip={t(`tooltips.${item.id}`)}
+      tooltipPlacement={isPortrait ? 'top' : 'right'}
       aria-haspopup={popup ? 'dialog' : undefined}
       aria-expanded={popup ? popup.expanded : undefined}
       aria-controls={popup?.expanded ? popup.controls : undefined}

@@ -5,6 +5,7 @@ import type { Action } from '../../gamelogic/entities/actions/Action'
 import { BottomSheet } from '../BottomSheet/BottomSheet'
 import { HistoryPanel } from '../HistoryPanel/HistoryPanel'
 import { Icon } from '../Icon/Icon'
+import { Tooltip } from '../Tooltip/Tooltip'
 import './MoreSheet.css'
 
 export const MORE_SHEET_ID = 'more-sheet'
@@ -46,18 +47,21 @@ export function MoreSheet({ actions, disabled, onClose, onSelectItem, onRestore,
 
       <div className="more-sheet__grid">
         {MORE_MENU_ITEMS.map((item) => (
-          <button
-            key={item.id}
-            type="button"
-            className={`more-sheet__item${item.current ? ' more-sheet__item--current' : ''}`}
-            title={t(`tooltips.${item.id}`)}
-            aria-current={item.current ? 'page' : undefined}
-            disabled={disabled[item.id] ?? false}
-            onClick={() => onSelectItem(item)}
-          >
-            <Icon icon={item.icon} />
-            <span className="more-sheet__label">{t(`items.${item.id}`)}</span>
-          </button>
+          <Tooltip key={item.id} content={t(`tooltips.${item.id}`)} accessibleName={t(`items.${item.id}`)}>
+            {(tooltipProps) => (
+              <button
+                {...tooltipProps}
+                type="button"
+                className={`more-sheet__item${item.current ? ' more-sheet__item--current' : ''}`}
+                aria-current={item.current ? 'page' : undefined}
+                disabled={disabled[item.id] ?? false}
+                onClick={() => onSelectItem(item)}
+              >
+                <Icon icon={item.icon} />
+                <span className="more-sheet__label">{t(`items.${item.id}`)}</span>
+              </button>
+            )}
+          </Tooltip>
         ))}
       </div>
     </BottomSheet>

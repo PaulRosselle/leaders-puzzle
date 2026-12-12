@@ -80,6 +80,17 @@ html {
 
   --duration-fast: 120ms;
 
+  /* ---------- Popups (sort menu, tooltips) ---------- */
+  /* A card of the bars lifted above the page: same background and golden
+     border as the zones of the bars, with a deep shadow. */
+  --popup-bg: var(--bar-card-bg);
+  --popup-border: 1px solid var(--bar-area-border);
+  --popup-radius: var(--radius-md);
+  --popup-shadow: 0 12px 32px rgb(0 0 0 / 0.55);
+
+  /* ---------- Layers ---------- */
+  --z-tooltip: 130; /* Above everything: modals (110), toasts (120). */
+
   /* Safe areas of the screen (notch, rounded corners, gesture bar). 0 on most
      screens. Requires `viewport-fit=cover` in index.html. */
   --safe-top: env(safe-area-inset-top, 0px);
