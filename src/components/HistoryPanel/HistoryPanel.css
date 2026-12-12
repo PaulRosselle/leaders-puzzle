@@ -2,6 +2,8 @@
   /* Size of each element of an entry (pieces, ability, coordinates). */
   --history-element-size: 40px;
   --history-entry-padding: 4px;
+  /* How far the focus ring goes out of an entry: its width + its offset. */
+  --history-focus-ring: 3px;
 
   display: flex;
   flex-direction: column;
@@ -38,8 +40,10 @@
   gap: 6px;
   min-width: 0;
   min-height: 0;
-  margin: 0;
-  padding: 0;
+  /* The list scrolls, so it cuts what goes out of it: room for the focus
+     ring of the entries, taken back by the margin (the layout does not move). */
+  margin: calc(-1 * var(--history-focus-ring));
+  padding: var(--history-focus-ring);
   list-style: none;
   overscroll-behavior: contain;
   scrollbar-width: thin;
@@ -105,7 +109,7 @@
 
 .history__entry:focus-visible {
   outline: 2px solid var(--bar-focus);
-  outline-offset: 1px;
+  outline-offset: 1px; /* 3px out of the entry: see --history-focus-ring. */
 }
 
 /* State shown on the board: nothing to go back to. */

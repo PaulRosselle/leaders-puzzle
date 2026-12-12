@@ -105,6 +105,10 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  /* The italic leans out of the box of the text, on the right: without room,
+     `overflow: hidden` (for the ellipsis) cuts the last letter. On both
+     sides, so that the text stays centered. */
+  padding-inline: 0.2em;
   font-family: var(--font-body);
   font-size: var(--body-sm);
   font-style: italic;
