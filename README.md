@@ -1,6 +1,6 @@
-# Leaders Puzzles Playground (LPP)
+# Leaders Puzzle Playground (LPP)
 
-Leaders Puzzles Playground is an unofficial, independent website allowing to solve online puzzles from the Leaders board game, developed as a personal project for non-commercial purposes.
+Leaders Puzzle Playground is an unofficial, independent website allowing to solve online puzzles from the Leaders board game, developed as a personal project for non-commercial purposes.
 
 ## About
 
