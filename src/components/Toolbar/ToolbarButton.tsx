@@ -16,6 +16,8 @@ export type ToolbarBadge = {
   text: string
   /** Read by screen readers after the name of the button. */
   label: string
+  /** Says what the counter counts, under the tooltip of the button. */
+  hint?: string
 }
 
 type ToolbarButtonProps = {
@@ -54,7 +56,7 @@ export function ToolbarButton({ item, disabled = false, onClick, buttonRef, popu
       className={classes}
       aria-label={badge ? `${label}, ${badge.label}` : label}
       aria-current={item.current ? 'page' : undefined}
-      tooltip={t(`tooltips.${item.id}`)}
+      tooltip={badge?.hint ? { title: t(`tooltips.${item.id}`), hint: badge.hint } : t(`tooltips.${item.id}`)}
       tooltipPlacement={isPortrait ? 'top' : 'right'}
       tooltipOffset={TOOLTIP_OFFSET}
       aria-haspopup={popup ? 'dialog' : undefined}

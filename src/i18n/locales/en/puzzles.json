@@ -11,6 +11,7 @@
   "by": "by {{author}}",
   "completed": "solved",
   "progress": "{{completed}} of {{total}} puzzles solved",
+  "listProgress": "{{list}}: {{completed}}/{{total}} solved",
   "difficulty": {
     "Easy": "Easy",
     "Medium": "Medium",

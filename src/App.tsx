@@ -123,18 +123,25 @@ function PuzzleScreen({ rawState, onSelectPuzzle }: PuzzleScreenProps) {
   // Won now, or in a previous game (saved in the storage). With the progress
   // of the list of the current puzzle (the official one for a custom puzzle),
   // for the badge of the "puzzles" button: both are read again after a win.
+  const progressList = puzzle?.kind ?? 'official'
   const { solved, progress } = useMemo(() => {
     const completed = loadCompletedPuzzles()
     return {
       solved: puzzle !== null && (gameResult?.playerWon === true || completed.has(puzzle)),
-      progress: countCompletedPuzzles(puzzle?.kind ?? 'official', completed),
+      progress: countCompletedPuzzles(progressList, completed),
     }
-  }, [puzzle, gameResult])
+  }, [puzzle, progressList, gameResult])
 
   const toolbarBadges: Partial<Record<ToolbarItemId, ToolbarBadge>> = {
     grid: {
       text: `${progress.completed}/${progress.total}`,
       label: tPuzzles('progress', { completed: progress.completed, total: progress.total }),
+      // The badge alone does not say which list it counts, nor that it counts the puzzles solved.
+      hint: tPuzzles('listProgress', {
+        list: tPuzzles(`tabs.${progressList}`),
+        completed: progress.completed,
+        total: progress.total,
+      }),
     },
   }
 
