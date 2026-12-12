@@ -117,4 +117,4 @@ function getMovesLoader(puzzle: Puzzle): (() => Promise<RawNemesisMoves>) | unde
         return undefined;
     }
     return COMMUNITY_MOVES_LOADERS[`${COMMUNITY_MOVES_DIRECTORY}${puzzle.nemesisMoves}.json`];
-}
+}
