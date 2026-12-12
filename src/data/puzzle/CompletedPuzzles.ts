@@ -1,26 +1,48 @@
-const STORAGE_KEY = 'leaders.completedPuzzles'
+import type { Puzzle } from './Puzzle'
 
-/** Ids of the official puzzles the player has won. */
-export function loadCompletedPuzzleIds(): ReadonlySet<number> {
+/** Numbers of the official puzzles won (key kept from before the community puzzles). */
+const OFFICIAL_STORAGE_KEY = 'leaders.completedPuzzles'
+/** Hashes of the community puzzles won (they have no number). */
+const COMMUNITY_STORAGE_KEY = 'leaders.completedCommunityPuzzles'
+
+function loadList<T>(key: string, isValid: (value: unknown) => value is T): T[] {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY)
+    const raw = localStorage.getItem(key)
     const saved: unknown = raw === null ? null : JSON.parse(raw)
-
-    if (!Array.isArray(saved)) return new Set()
-
-    return new Set(saved.filter((value): value is number => Number.isInteger(value)))
+    return Array.isArray(saved) ? saved.filter(isValid) : []
   } catch {
     // Storage unavailable (private mode...) or corrupted JSON.
-    return new Set()
+    return []
   }
 }
 
-export function markPuzzleCompleted(id: number): void {
-  const ids = loadCompletedPuzzleIds()
-  if (ids.has(id)) return
+const isId = (value: unknown): value is number => Number.isInteger(value)
+const isHash = (value: unknown): value is string => typeof value === 'string'
+
+/** Puzzles the player has won, read once (see `loadCompletedPuzzles`). */
+export type CompletedPuzzles = {
+  has(puzzle: Puzzle): boolean
+}
+
+export function loadCompletedPuzzles(): CompletedPuzzles {
+  const officialIds = new Set(loadList(OFFICIAL_STORAGE_KEY, isId))
+  const communityHashes = new Set(loadList(COMMUNITY_STORAGE_KEY, isHash))
+
+  return {
+    has: (puzzle) => (puzzle.kind === 'official' ? officialIds.has(puzzle.id) : communityHashes.has(puzzle.hash)),
+  }
+}
+
+export function markPuzzleCompleted(puzzle: Puzzle): void {
+  const [key, value, saved] =
+    puzzle.kind === 'official'
+      ? [OFFICIAL_STORAGE_KEY, puzzle.id, loadList<number | string>(OFFICIAL_STORAGE_KEY, isId)]
+      : [COMMUNITY_STORAGE_KEY, puzzle.hash, loadList<number | string>(COMMUNITY_STORAGE_KEY, isHash)]
+
+  if (saved.includes(value)) return
 
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify([...ids, id]))
+    localStorage.setItem(key, JSON.stringify([...saved, value]))
   } catch {
     // Nothing to do: the progress simply will not survive a reload.
   }

@@ -1,0 +1,275 @@
+[
+    {
+        "name": "Cannonball",
+        "author": "Meygavox",
+        "difficulty": "Easy",
+        "data": "#white=C4:12,A2:2,D5:18,D3:4,B1:9,E5:17&black=E3:16,C3:1,A1:11,F3:10,G4:5",
+        "hash": "b=2X33PB5338UBAC3;w=1J06H07N0980B20CB0"
+    },
+    {
+        "name": "Catch me if you can",
+        "author": "Meygavox",
+        "difficulty": "Easy",
+        "data": "#white=C5:13,A4:17,C2:4,A1:2,D6:18,D5:5&black=C4:16,E1:11,C1:19,B5:14,E6:1",
+        "hash": "b=3BB5RBAM3E43HE3;w=1D02H06G0700B30DA0",
+        "nemesisMoves": "catch-me-if-you-can"
+    },
+    {
+        "name": "Beuyeuyeut",
+        "author": "Paul",
+        "difficulty": "Easy",
+        "data": "#white=C5:12,F4:11,D6:1,B4:8,E5:16&black=E2:16,C2:12,F2:11,B2:8,D2:1",
+        "hash": "b=3QB5VBAK3CDBG7B;w=3N05T0AG0CA0G50"
+    },
+    {
+        "name": "The Tomb",
+        "author": "Meygavox",
+        "difficulty": "Easy",
+        "data": "#white=C4:5,A3:8,F5:14,F3:18,B3:1,G3:17&black=E1:16,B5:12,F1:7,G4:10,C6:2",
+        "hash": "b=3RB4WB8XBB93C4B;w=2B06U07Y0A60ES0G10"
+    },
+    {
+        "name": "The Volcano",
+        "author": "Meygavox",
+        "difficulty": "Easy",
+        "data": "#white=E2:7,C2:14,F1:5,B1:15,D1:1&black=F5:2,B5:16,G4:3,C6:10",
+        "hash": "b=0XB34B89BBS3;w=2W04Q0AL0ED0I80"
+    },
+    {
+        "name": "Wanderer's Curse",
+        "author": "Meygavox",
+        "difficulty": "Easy",
+        "data": "#white=E2:1,C1:14,F5:7,B3:9,C6:4&black=A3:11,A2:2,A1:15,D6:10,E6:12",
+        "hash": "b=5138GBB23CMBI3B;w=1904S0960AQ0EE0"
+    },
+    {
+        "name": "Rolling stone",
+        "author": "Meygavox",
+        "difficulty": "Medium",
+        "data": "#white=E3:4,E2:3,D4:9,B1:8,E5:2&black=D5:10,B4:14,B2:12,D2:1,D1:16",
+        "hash": "b=3LB8H3AK3C7BE53;w=0Q01P09I0BN0G80"
+    },
+    {
+        "name": "Backstage",
+        "author": "Meygavox",
+        "difficulty": "Medium",
+        "data": "#white=C5:19,E3:18,E1:2,D5:8,D3:15,G4:17&black=C4:11,F4:7,B3:4,E5:10,E4:1",
+        "hash": "b=1634TB5BB8NBAO3;w=6P07X0BR0GH0HA0IJ0"
+    },
+    {
+        "name": "El Pogo",
+        "author": "Dobby",
+        "difficulty": "Medium",
+        "data": "#white=A3:4,A2:19,F2:1,B4:6,D4:5&black=C5:18,E3:7,D7:12,D6:2,B3:10,B1:17",
+        "hash": "b=4PB6A378386BBG3CFB;w=1102I0AV0F50H20"
+    },
+    {
+        "name": "Getting over it",
+        "author": "Paul",
+        "difficulty": "Medium",
+        "data": "#white=C5:14,A4:13,A3:18,A2:17,F5:5,B5:2&black=E3:4,F3:15,D5:10,B2:3,E4:1",
+        "hash": "b=07B1P38HBAO3IUB;w=2S0610720B40D00EA0",
+        "nemesisMoves": "el-pogo"
+    },
+    {
+        "name": "I'm blue",
+        "author": "Paul",
+        "difficulty": "Medium",
+        "data": "#white=E3:9,F4:16,D6:2,F1:18,G1:17,C6:14&black=C2:3,F2:19,D2:10,G3:8,G2:1",
+        "hash": "b=0DB8KBAZ3GYBHV3;w=3T06W07a09P0BG0E90"
+    },
+    {
+        "name": "Le grand saut",
+        "author": "Woohooma",
+        "difficulty": "Medium",
+        "data": "#white=C1:16,D6:17,D1:2,G3:18,E5:14,E4:4&black=A1:12,D7:1,D5:11,G4:3,E6:13",
+        "hash": "b=0XB5HBAF3C3BDM0;w=1O03E06Y07G0BL0EN0"
+    },
+    {
+        "name": "Les grenouilles ninjas",
+        "author": "DemarSylvain",
+        "difficulty": "Medium",
+        "data": "#white=E2:15,F5:2,B3:4,G4:9,E4:7&black=A4:3,C3:1,F3:3,D2:3,G3:3",
+        "hash": "b=00B0KB0UB0Y3AC3;w=1604O09X0BS0IQ0"
+    },
+    {
+        "name": "La valse royale",
+        "author": "Mathieu",
+        "difficulty": "Medium",
+        "data": "#white=c5:6,a3:15,d6:17,d4:18,b1:4,e6:1&black=a4:12,c4:2,f5:7,d5:13,d3:3",
+        "hash": "b=0JB4SBBB3C0BDH0;w=1806I07G0AM0FA0I10"
+    },
+    {
+        "name": "Spiky Shield",
+        "author": "Meygavox",
+        "difficulty": "Medium",
+        "data": "#white=c5:3,e3:8,c2:1,b3:5,g2:19&black=f5:2,f3:7,d5:9,c6:12,e4:11",
+        "hash": "b=4UB5OB9H3BS3C9B;w=0A0260AD0GP0HZ0"
+    },
+    {
+        "name": "Le passe-muraille",
+        "author": "Mathieu",
+        "difficulty": "Medium",
+        "data": "#white=C4:4,E2:9,F4:18,D4:19,B1:17,G3:1&black=A3:10,C3:2,F1:11,D2:16,E6:5,E4:12",
+        "hash": "b=2M33K35W381BBC3COB;w=1B06T07809Q0AY0HI0"
+    },
+    {
+        "name": "One step ahead",
+        "author": "Paclemul",
+        "difficulty": "Medium",
+        "data": "#white=A2:16,F5:18,D6:15,D4:17,B1:2,E4:4&black=A3:1,D5:7,D1:12,E5:13,C6:10",
+        "hash": "b=4HB89BA13CLBDN0;w=1O03206S07I0B80IG0"
+    },
+    {
+        "name": "Spider-M4n",
+        "author": "DemarSylvain",
+        "difficulty": "Medium",
+        "data": "#white=A4:2,F1:9,D4:5,B3:4,C6:12&black=B5:11,B2:11,D2:1,G4:11,G1:11",
+        "hash": "b=54B57B5XB5a3AK3;w=1602I09W0B00C90"
+    },
+    {
+        "name": "L'apprenti shaman",
+        "author": "Woohooma",
+        "difficulty": "Medium",
+        "data": "#white=c2:5,f3:18,f2:14,c6:13,g2:2,g1:17&black=b4:21,c5:12,c4:1,f5:11,e2:7",
+        "hash": "b=4QB5SBAB3CABK5B;w=2D06U07a0BZ0D90EV0",
+        "nemesisMoves": "apprenti-shaman"
+    },
+    {
+        "name": "Simpler times",
+        "author": "Paul",
+        "difficulty": "Medium",
+        "data": "#white=F4:23,D5:8,G3:19,E6:2,C6:14&black=E2:12,D4:25,B3:15,D3:24,B2:10",
+        "hash": "b=87BCQBI6BJI3NJB;w=BM0E90GH0HY0MT0"
+    },
+    {
+        "name": "Le barrage",
+        "author": "Paul",
+        "difficulty": "Medium",
+        "data": "#white=d1:20,e2:9,f2:14,f1:2,g2:15&black=c4:10,d5:1,f5:3,f4:21,g3:8",
+        "hash": "b=0SB8BBAH3GYBKTB;w=9Q0BW0EV0IZ0OL0"
+    },
+    {
+        "name": "Mind the gap",
+        "author": "Meygavox",
+        "difficulty": "Medium",
+        "data": "#white=a4:2,b3:14,a2:10,c2:3,d4:23&black=b1:1,b5:19,b2:7,d3:21,e3:8",
+        "hash": "b=47BA83GPBH43KJB;w=0D0820B00E60MI0"
+    },
+    {
+        "name": "Pléonasme",
+        "author": "Poncho Vila",
+        "difficulty": "Medium",
+        "data": "#white=a1:2,e2:17,b3:18,a3:12,d3:4,b2:19&black=d1:1,c5:8,b4:3,c2:21,e4:24",
+        "hash": "b=05BAL3GABKDBNOB;w=1J06607Q0B30C10H70"
+    },
+    {
+        "name": "Side step",
+        "author": "Shusaku",
+        "difficulty": "Medium",
+        "data": "#white=c6:1,c5:20,g3:15,d5:17,d4:18,e3:3&black=f4:2,b4:11,b3:16,d3:12,f3:19",
+        "hash": "b=36B55BBT3CJBHU3;w=0P06I07H0A90IY0OA0"
+    },
+    {
+        "name": "Owned",
+        "author": "Zhayrgh",
+        "difficulty": "Medium",
+        "data": "#white=b5:2,b4:14,c5:6,d4:23,c3:13&black=a1:1,b1:12,c2:10,d3:24,c4:3",
+        "hash": "b=0BB8DBA33C8BNJB;w=B40DC0E50FA0MI0",
+        "nemesisMoves": "owned"
+    },
+    {
+        "name": "The wizards",
+        "author": "RalzMaw",
+        "difficulty": "Hard",
+        "data": "#white=c5:17,e3:9,c3:3,d7:1,d6:18,e4:16&black=e2:12,c2:21,b5:2,e6:10,g2:11",
+        "hash": "b=5ZB8MBB43CQ3KDB;w=0C03O06G07A09P0AF0"
+    },
+    {
+        "name": "Cloué sur place",
+        "author": "Oxomium",
+        "difficulty": "Medium",
+        "data": "#white=e6:2,e5:14,d5:9,d4:19,g3:8&black=g4:1,f2:21,g2:11,c5:12,e4:16",
+        "hash": "b=3O35ZBAX3CA3KVB;w=9H0BM0EN0GY0HI0"
+    },
+    {
+        "name": "Plot Twist",
+        "author": "Paul",
+        "difficulty": "Medium",
+        "data": "#white=C4:13,C2:8,A1:2,B4:9,B3:4&black=A4:11,A2:1,D7:16,D4:10,C6:12",
+        "hash": "b=3FB5038IBA23C9B;w=160950B30DB0GD0",
+        "nemesisMoves": "plot-twist"
+    },
+    {
+        "name": "Frogive me",
+        "author": "Paul",
+        "difficulty": "Hard",
+        "data": "#white=C5:11,E3:10,D7:25,F3:6,B5:21&black=C3:12,D5:2,B3:21,D3:16,B1:13f",
+        "hash": "b=3JBBH3CCBK6BL8J;w=5A08P0FU0JF0K40"
+    },
+    {
+        "name": "Clockwork",
+        "author": "Thibs",
+        "difficulty": "Hard",
+        "data": "#white=E2:13,C2:18,A1:1,F3:9,F2:4,B3:17&black=A4:10,C1:2,D5:16,D1:11,E4:12",
+        "hash": "b=3HB5LB80BBE3CO3;w=1V06D07609U0A30DQ0",
+        "nemesisMoves": "clockwork"
+    },
+    {
+        "name": "One man army",
+        "author": "RalzMaw",
+        "difficulty": "Hard",
+        "data": "#white=E3:9,D4:2,G4:14,E6:5,E4:4&black=F5:11,F4:19,G3:8,G2:1,G1:16",
+        "hash": "b=3aB5SBAZ3GYBHT3;w=1O02M09P0BI0EX0"
+    },
+    {
+        "name": "The long run",
+        "author": "Thibs",
+        "difficulty": "Hard",
+        "data": "#white=C5:4,C4:17,D7:2,D4:5,C6:18&black=A3:6,E1:11,D2:16,E5:1,E4:10",
+        "hash": "b=3KB5RB8OBAN3F1B;w=1A02I06907B0BF0"
+    },
+    {
+        "name": "Master of puppets",
+        "author": "Paul",
+        "difficulty": "Hard",
+        "data": "#white=C5:6,A2:19,D7:2,D6:4,D4:13&black=E3:1,A4:10,F2:8,B3:3,D2:12",
+        "hash": "b=06B80BAP3CKBGVB;w=1G0BF0DI0FA0H20",
+        "nemesisMoves": "master-of-puppets"
+    },
+    {
+        "name": "Claustrophobia",
+        "author": "Paul",
+        "difficulty": "Extreme",
+        "data": "#white=F5:18,D7:2,B5:13,B3:17,E5:4,E4:14&black=A4:5,C4:11,A3:10,A2:16,E6:1",
+        "hash": "b=20332B5BB81BAM3;w=1N06S0760BF0D40EO0",
+        "nemesisMoves": "claustrophobia"
+    },
+    {
+        "name": "Around the world",
+        "author": "DemarSylvain",
+        "difficulty": "Extreme",
+        "data": "#white=C3:11,C2:14,F4:6,D7:9,F2:5,B4:17,B3:4,B2:2,D2:18,E4:13&black=C5:16,E3:3,C4:15,E2:10,F3:19,D6:1,D5:8,D4:12,E5:7",
+        "hash": "b=0PB3AB4NB8QBAG3CIBGHBHU3IBB;w=1602V05C06K07509F0B70DO0ED0FT0",
+        "nemesisAvoid": [
+            [
+                "D3"
+            ],
+            [
+                "F2"
+            ]
+        ]
+    },
+    {
+        "name": "The trial",
+        "author": "Meygavox",
+        "difficulty": "Extreme",
+        "data": "#white=A3:8,A1:13,F5:4,F4:17,D7:2,F2:9,B5:5,F1:18&black=A4:11,A2:16,F3:12,B4:19,B3:3,B1:14,D1:1,G4:10,G3:15,G2:6,G1:7",
+        "hash": "b=06B32B4a350B8XBAL3CU3E83FZ3H53IYB;w=1S02406W07T09V0BF0D30G10",
+        "nemesisAvoid": [
+            [
+                "C3"
+            ]
+        ]
+    }
+]

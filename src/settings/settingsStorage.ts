@@ -4,7 +4,8 @@ import {
   ANIMATION_SPEED_LEVELS,
   DEFAULT_SETTINGS,
   LANGUAGES,
-  PUZZLE_SORTS,
+  COMMUNITY_PUZZLE_SORTS,
+  OFFICIAL_PUZZLE_SORTS,
   SHARE_ORIENTATIONS,
   type Settings,
 } from './Settings'
@@ -48,7 +49,11 @@ export function loadSettings(): Settings {
         DEFAULT_SETTINGS.boardBackground,
       ),
       language: pickOption(record.language, LANGUAGES, DEFAULT_SETTINGS.language),
-      puzzleSort: pickOption(record.puzzleSort, PUZZLE_SORTS, DEFAULT_SETTINGS.puzzleSort),
+      // `puzzleSort`: name of this setting before the community puzzles (old saves).
+      officialPuzzleSort: pickOption(record.officialPuzzleSort ?? record.puzzleSort, OFFICIAL_PUZZLE_SORTS,
+        DEFAULT_SETTINGS.officialPuzzleSort),
+      communityPuzzleSort: pickOption(record.communityPuzzleSort, COMMUNITY_PUZZLE_SORTS,
+        DEFAULT_SETTINGS.communityPuzzleSort),
       shareOrientation: pickOption(record.shareOrientation, SHARE_ORIENTATIONS, DEFAULT_SETTINGS.shareOrientation),
       shareShowPuzzleName: pickBoolean(record.shareShowPuzzleName, DEFAULT_SETTINGS.shareShowPuzzleName),
       shareIncludeLink: pickBoolean(record.shareIncludeLink, DEFAULT_SETTINGS.shareIncludeLink),

@@ -1,0 +1,17 @@
+/*
+ * Golden disc with a check. The check takes `--completed-badge-cutout`, the
+ * color of what is around the disc: it looks cut out of the disc.
+ */
+.completed-badge {
+  display: grid;
+  flex: none;
+  place-items: center;
+  background: var(--app-golden, #f9b235);
+  border-radius: 50%;
+  color: var(--completed-badge-cutout, var(--bg-0, #1c1e20));
+}
+
+.completed-badge svg {
+  width: 62%;
+  height: 62%;
+}

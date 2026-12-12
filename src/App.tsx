@@ -24,7 +24,7 @@ import { SettingsModal } from './components/SettingsModal/SettingsModal'
 import { CharacterNotification } from './components/CharacterNotification/CharacterNotification'
 import { useCharacterNotification } from './hooks/useCharacterNotification'
 import { createNotificationData } from './data/CharacterNotificationData'
-import { OfficialPuzzlesModal } from './components/OfficialPuzzlesModal/OfficialPuzzlesModal'
+import { PuzzlesModal } from './components/PuzzlesModal/PuzzlesModal'
 import { IdentityPanel } from './components/IdentityPanel/IdentityPanel'
 import { HistoryPanel } from './components/HistoryPanel/HistoryPanel'
 import { ShareModal } from './components/ShareModal/ShareModal'
@@ -36,9 +36,9 @@ import { useTranslation } from 'react-i18next'
 import { findPlayerLeader } from './utils/findPlayerLeader'
 import { PuzzleLoader } from './data/puzzle/PuzzleLoader'
 import { PuzzleErrorModal } from './components/PuzzleErrorModal/PuzzleErrorModal'
-import { getAdjacentPuzzle, getNextPuzzle, type OfficialPuzzle } from './data/puzzle/OfficialPuzzle'
+import { getAdjacentPuzzle, getNextPuzzle, type Puzzle } from './data/puzzle/Puzzle'
 import { getPuzzleObjective } from './data/puzzle/PuzzleObjective'
-import { loadCompletedPuzzleIds } from './data/puzzle/CompletedPuzzles'
+import { loadCompletedPuzzles } from './data/puzzle/CompletedPuzzles'
 import { useRestartShortcut } from './hooks/useRestartShortcut'
 import { useCurrentPuzzle } from './hooks/useCurrentPuzzle'
 
@@ -93,32 +93,35 @@ function PuzzleScreen({ rawState, onSelectPuzzle }: PuzzleScreenProps) {
     [toggleNotification],
   )
 
-  const { context, request, motions, gameResult, officialPuzzle, actions, selectTarget, cancel, undo, canUndo, restart, canRestart, restoreToAction } =
+  const { context, request, motions, gameResult, puzzle, officialPuzzle, actions, selectTarget, cancel, undo, canUndo, restart, canRestart, restoreToAction } =
     useGameController(createGameHistory, animator)
 
+  // Navigation inside the list of the current puzzle (official or community),
+  // in the order chosen for that list (see getPuzzleSequence).
+  const { officialPuzzleSort, communityPuzzleSort } = settings
   const nextPuzzle = useMemo(
-    () => (officialPuzzle ? getNextPuzzle(officialPuzzle, settings.puzzleSort) : null),
-    [officialPuzzle, settings.puzzleSort],
+    () => (puzzle ? getNextPuzzle(puzzle, { officialPuzzleSort, communityPuzzleSort }) : null),
+    [puzzle, officialPuzzleSort, communityPuzzleSort],
   )
 
-  // Arrows of the identity panel: same order as the list of official puzzles, no loop.
+  // Arrows of the identity panel: same order as the list, no loop.
   const previousPuzzle = useMemo(
-    () => (officialPuzzle ? getAdjacentPuzzle(officialPuzzle, settings.puzzleSort, -1) : null),
-    [officialPuzzle, settings.puzzleSort],
+    () => (puzzle ? getAdjacentPuzzle(puzzle, { officialPuzzleSort, communityPuzzleSort }, -1) : null),
+    [puzzle, officialPuzzleSort, communityPuzzleSort],
   )
   const followingPuzzle = useMemo(
-    () => (officialPuzzle ? getAdjacentPuzzle(officialPuzzle, settings.puzzleSort, 1) : null),
-    [officialPuzzle, settings.puzzleSort],
+    () => (puzzle ? getAdjacentPuzzle(puzzle, { officialPuzzleSort, communityPuzzleSort }, 1) : null),
+    [puzzle, officialPuzzleSort, communityPuzzleSort],
   )
-  const selectOfficialPuzzle = useCallback(
-    (puzzle: OfficialPuzzle) => onSelectPuzzle(puzzle.data),
+  const selectListedPuzzle = useCallback(
+    (selected: Puzzle) => onSelectPuzzle(selected.data),
     [onSelectPuzzle],
   )
 
   // Won now, or in a previous game (saved in the storage).
   const solved = useMemo(
-    () => officialPuzzle !== null && (gameResult?.playerWon === true || loadCompletedPuzzleIds().has(officialPuzzle.id)),
-    [officialPuzzle, gameResult],
+    () => puzzle !== null && (gameResult?.playerWon === true || loadCompletedPuzzles().has(puzzle)),
+    [puzzle, gameResult],
   )
 
   const toolbarActions: Partial<Record<ToolbarItemId, () => void>> = {
@@ -216,12 +219,12 @@ function PuzzleScreen({ rawState, onSelectPuzzle }: PuzzleScreenProps) {
           <InfoPanel
             identity={
               <IdentityPanel
-                puzzle={officialPuzzle}
+                puzzle={puzzle}
                 objective={getPuzzleObjective(officialPuzzle)}
                 solved={solved}
                 previous={previousPuzzle}
                 next={followingPuzzle}
-                onSelectPuzzle={selectOfficialPuzzle}
+                onSelectPuzzle={selectListedPuzzle}
               />
             }
             history={
@@ -251,8 +254,8 @@ function PuzzleScreen({ rawState, onSelectPuzzle }: PuzzleScreenProps) {
         <ImportModal onSubmit={onSelectPuzzle} onClose={() => setImportOpen(false)} />
       )}
       {puzzlesOpen && (
-        <OfficialPuzzlesModal
-          currentPuzzleId={officialPuzzle?.id ?? null}
+        <PuzzlesModal
+          currentPuzzle={puzzle}
           onSelect={onSelectPuzzle}
           onClose={() => setPuzzlesOpen(false)}
         />
@@ -261,7 +264,7 @@ function PuzzleScreen({ rawState, onSelectPuzzle }: PuzzleScreenProps) {
       {shareOpen && (
         <ShareModal
           actions={actions}
-          puzzle={officialPuzzle}
+          puzzle={puzzle}
           customName={customName}
           onCustomNameChange={setCustomName}
           onClose={() => setShareOpen(false)}

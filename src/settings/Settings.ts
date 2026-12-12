@@ -4,8 +4,13 @@ import { HighlightColor } from "../data/highlight/HighlightColor"
 export const LANGUAGES = ['fr', 'en'] as const
 export type Language = (typeof LANGUAGES)[number]
 
-export const PUZZLE_SORTS = ['id', 'difficulty'] as const
-export type PuzzleSort = (typeof PUZZLE_SORTS)[number]
+/** Orders of the official puzzles (by number, or by difficulty then number). */
+export const OFFICIAL_PUZZLE_SORTS = ['id', 'difficulty'] as const
+export type OfficialPuzzleSort = (typeof OFFICIAL_PUZZLE_SORTS)[number]
+
+/** Orders of the community puzzles (each one then falls back on the others). */
+export const COMMUNITY_PUZZLE_SORTS = ['difficulty', 'name', 'author'] as const
+export type CommunityPuzzleSort = (typeof COMMUNITY_PUZZLE_SORTS)[number]
 
 /** Layout of the history in the shared image (see HistoryImage). */
 export const SHARE_ORIENTATIONS = ['horizontal', 'vertical'] as const
@@ -27,7 +32,9 @@ export type Settings = {
   highlightColor: HighlightColor
   boardBackground: BoardBackground
   language: Language
-  puzzleSort: PuzzleSort
+  /* Saved apart: each list keeps its own order. */
+  officialPuzzleSort: OfficialPuzzleSort
+  communityPuzzleSort: CommunityPuzzleSort
   /* Last choices made in the share modal. */
   shareOrientation: ShareOrientation
   shareShowPuzzleName: boolean
@@ -42,7 +49,8 @@ export const DEFAULT_SETTINGS: Settings = {
   boardBackground: BoardBackground.Default,
   // Only used until the player picks a language (the saved choice always wins).
   language: detectLanguage(),
-  puzzleSort: 'difficulty',
+  officialPuzzleSort: 'difficulty',
+  communityPuzzleSort: 'difficulty',
   shareOrientation: 'horizontal',
   shareShowPuzzleName: false,
   shareIncludeLink: false,

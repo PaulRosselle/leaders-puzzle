@@ -1,11 +1,12 @@
-import type { CSSProperties } from 'react'
+import { forwardRef, type CSSProperties } from 'react'
 import { useTranslation } from 'react-i18next'
 import { DIFFICULTY_STYLES, type OfficialPuzzle } from '../../data/puzzle/OfficialPuzzle'
 import { getPuzzleAssetSource } from '../../data/asset/PuzzleAsset'
 import { cssUrl } from '../../utils/cssUrl'
 import { DifficultyMarkers } from '../DifficultyMarkers/DifficultyMarkers'
+import { CompletedBadge } from '../CompletedBadge/CompletedBadge'
 
-type PuzzleCardProps = {
+type OfficialPuzzleCardProps = {
   puzzle: OfficialPuzzle
   isCurrent?: boolean
   isCompleted?: boolean
@@ -14,7 +15,16 @@ type PuzzleCardProps = {
 
 const CROWN_URL = cssUrl(getPuzzleAssetSource('crown'))
 
-export function PuzzleCard({ puzzle, isCurrent = false, isCompleted = false, onSelect }: PuzzleCardProps) {
+/**
+ * Card of an official puzzle. Two independent states, on two different visual
+ * axes so that they never get mixed up:
+ * - completed: golden background + check badge (lasting);
+ * - current: light ring around the card (temporary); golden with the focus.
+ */
+export const OfficialPuzzleCard = forwardRef<HTMLButtonElement, OfficialPuzzleCardProps>(function OfficialPuzzleCard(
+  { puzzle, isCurrent = false, isCompleted = false, onSelect },
+  ref,
+) {
   const { t } = useTranslation('puzzles')
   const { crownColor } = DIFFICULTY_STYLES[puzzle.difficulty]
 
@@ -23,18 +33,23 @@ export function PuzzleCard({ puzzle, isCurrent = false, isCompleted = false, onS
     '--crown-color': crownColor,
   } as CSSProperties
 
+  const label = t('puzzleLabel', {
+    id: puzzle.id,
+    difficulty: t(`difficulty.${puzzle.difficulty}`),
+  })
+
   return (
     <button
+      ref={ref}
       type="button"
       className={`puzzle-card${isCurrent ? ' puzzle-card--current' : ''}${isCompleted ? ' puzzle-card--completed' : ''}`}
       style={style}
       aria-current={isCurrent || undefined}
-      aria-label={t('puzzleLabel', {
-        id: puzzle.id,
-        difficulty: t(`difficulty.${puzzle.difficulty}`),
-      })}
+      aria-label={isCompleted ? `${label}, ${t('completed')}` : label}
       onClick={() => onSelect(puzzle)}
     >
+      {isCompleted && <CompletedBadge className="puzzle-card__badge" />}
+
       <span className="puzzle-card__emblem" aria-hidden="true">
         <span className="puzzle-card__crown" />
         <span className="puzzle-card__number">{puzzle.id}</span>
@@ -43,4 +58,4 @@ export function PuzzleCard({ puzzle, isCurrent = false, isCompleted = false, onS
       <DifficultyMarkers difficulty={puzzle.difficulty} className="puzzle-card__markers" />
     </button>
   )
-}
+})

@@ -13,6 +13,11 @@ type ModalProps = {
   initialFocusRef?: RefObject<HTMLElement | null>
   /** Added to the panel, to style it (the width comes from `--modal-width`). */
   panelClassName?: string
+  /**
+   * Takes the whole screen on a phone (narrow screen, or a phone held
+   * sideways); stays a centered panel on larger screens. See `.modal--fullscreen`.
+   */
+  fullscreen?: boolean
   children: ReactNode
 }
 
@@ -20,7 +25,7 @@ type ModalProps = {
  * Shell shared by the modals: dark background, dialog panel, Escape / click
  * outside / back button to close, focus kept inside, focus given back to the opener.
  */
-export function Modal({ labelledBy, onClose, initialFocusRef, panelClassName = '', children }: ModalProps) {
+export function Modal({ labelledBy, onClose, initialFocusRef, panelClassName = '', fullscreen = false, children }: ModalProps) {
   const panelRef = useRef<HTMLDivElement>(null)
   useRestoreFocus()
   useBackButton(onClose)
@@ -45,7 +50,7 @@ export function Modal({ labelledBy, onClose, initialFocusRef, panelClassName = '
 
   return (
     <div
-      className="modal"
+      className={fullscreen ? 'modal modal--fullscreen' : 'modal'}
       onMouseDown={(event) => {
         // Click on the dark background only (not on the panel).
         if (event.target === event.currentTarget) onClose()
