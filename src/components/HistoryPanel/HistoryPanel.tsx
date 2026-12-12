@@ -15,6 +15,9 @@ import { IconButton } from '../Button/Button'
 import { Tooltip } from '../Tooltip/Tooltip'
 import './HistoryPanel.css'
 
+/** Extra distance between an entry and its tooltip, in px (see useTooltip). */
+const ENTRY_TOOLTIP_OFFSET = 2        
+
 const ABILITY_ICONS: Record<ActionAbility, string | undefined> = {
   active: getAbilitySource('active'),
   special: getAbilitySource('special'),
@@ -101,6 +104,7 @@ export function HistoryPanel({ actions, orientation, onRestore, onShare }: Histo
                   content={{ title: label, hint: isCurrent ? t('current') : t('restore') }}
                   accessibleName={label}
                   placement={orientation === 'horizontal' ? 'top' : 'left'}
+                  offset={ENTRY_TOOLTIP_OFFSET}
                 >
                   {(tooltipProps) => (
                     <button

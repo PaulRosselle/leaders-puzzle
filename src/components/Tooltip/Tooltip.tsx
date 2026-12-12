@@ -5,6 +5,8 @@ import type { TooltipContent, TooltipPlacement, TooltipTriggerProps } from '../.
 type TooltipProps<T extends HTMLElement> = {
   content: TooltipContent | undefined
   placement?: TooltipPlacement
+  /** Extra distance from the trigger, in px (see `useTooltip`). */
+  offset?: number
   /** See `useTooltip`: avoids saying the name twice to screen readers. */
   accessibleName?: string
   /** Renders the trigger, with the props to spread on it. */
@@ -20,10 +22,11 @@ type TooltipProps<T extends HTMLElement> = {
 export function Tooltip<T extends HTMLElement = HTMLButtonElement>({
   content,
   placement,
+  offset,
   accessibleName,
   children,
 }: TooltipProps<T>) {
-  const { triggerProps, tooltip } = useTooltip<T>(content, { placement, accessibleName })
+  const { triggerProps, tooltip } = useTooltip<T>(content, { placement, offset, accessibleName })
   return (
     <>
       {children(triggerProps)}
