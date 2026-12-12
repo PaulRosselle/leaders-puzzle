@@ -9,47 +9,79 @@
 
 /* ---------- Header: arrows, number, difficulty ---------- */
 
-/*
- * Arrows on each side of the number and the difficulty. In a narrow panel,
- * the difficulty takes the whole width under them (see below).
- */
+/* Arrows on each side of the button (name, author, difficulty). */
 .identity__header {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
-  grid-template-areas:
-    'previous title next'
-    'previous difficulty next';
   align-items: center;
-  gap: var(--space-1) var(--space-2);
+  gap: var(--space-2);
 }
 
-/* Community puzzle: its author under its name. */
-.identity__header--community {
-  grid-template-areas:
-    'previous title next'
-    'previous author next'
-    'previous difficulty next';
+/* Holds the button: no style of its own. */
+.identity__heading {
+  min-width: 0;
+  font: inherit;
 }
 
-.identity__arrow--previous {
-  grid-area: previous;
+/*
+ * Name and difficulty, one per line, as one button. No border nor icon: at
+ * rest it looks like a text. Same feedback as the ghost buttons of the
+ * toolbar (see Button.css): darker background on hover, golden outline
+ * inside on focus.
+ */
+.identity__summary {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+  width: 100%;
+  min-width: 0;
+  padding: var(--space-1) var(--space-2);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  transition:
+    background-color var(--duration-fast) ease,
+    transform 80ms ease;
 }
 
-.identity__arrow--next {
-  grid-area: next;
+@media (hover: hover) {
+  .identity__summary:hover {
+    background: var(--bar-hover-bg);
+  }
+}
+
+.identity__summary:active {
+  background: var(--bar-hover-bg);
+  transform: scale(0.98); /* Less than the buttons (0.96): the block is wider. */
+}
+
+.identity__summary:focus-visible {
+  outline: 2px solid var(--bar-focus);
+  outline-offset: -2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .identity__summary {
+    transition: none;
+  }
 }
 
 /* Number and check stay on one line (the check never goes under the number). */
 .identity__title-row {
-  grid-area: title;
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 6px;
+  max-width: 100%;
   min-width: 0;
 }
 
 .identity__title {
+  display: block;
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -67,7 +99,8 @@
 }
 
 .identity__author {
-  grid-area: author;
+  display: block;
+  max-width: 100%;
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -90,7 +123,6 @@
 
 /* Label on the left, markers on the right, both in the color of the difficulty. */
 .identity__difficulty {
-  grid-area: difficulty;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -189,22 +221,15 @@
   }
 }
 
-/* Very narrow: short number, difficulty on its own row. */
+/* Very narrow: short number, markers without the label (the difficulty
+   stays between the arrows, under the number). */
 @container identity (max-width: 220px) {
-  .identity__header {
-    grid-template-areas:
-      'previous title next'
-      'difficulty difficulty difficulty';
+  .identity__summary {
+    padding-inline: var(--space-1);
   }
 
-  .identity__header--community {
-    grid-template-areas:
-      'previous title next'
-      'author author author'
-      'difficulty difficulty difficulty';
-  }
-
-  .identity__title-long {
+  .identity__title-long,
+  .identity__difficulty-label {
     display: none;
   }
 

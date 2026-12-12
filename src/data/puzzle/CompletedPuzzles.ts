@@ -1,4 +1,6 @@
-import type { Puzzle } from './Puzzle'
+import { COMMUNITY_PUZZLES } from './CommunityPuzzle'
+import { OFFICIAL_PUZZLES } from './OfficialPuzzle'
+import type { Puzzle, PuzzleKind } from './Puzzle'
 
 /** Numbers of the official puzzles won (key kept from before the community puzzles). */
 const OFFICIAL_STORAGE_KEY = 'leaders.completedPuzzles'
@@ -31,6 +33,18 @@ export function loadCompletedPuzzles(): CompletedPuzzles {
   return {
     has: (puzzle) => (puzzle.kind === 'official' ? officialIds.has(puzzle.id) : communityHashes.has(puzzle.hash)),
   }
+}
+
+/** Puzzles won in a list, out of all the puzzles of that list. */
+export type PuzzleProgress = { completed: number; total: number }
+
+/**
+ * Progress in the list `kind`. The modal of the puzzles and the toolbar both
+ * use it, so they always show the same numbers.
+ */
+export function countCompletedPuzzles(kind: PuzzleKind, completed: CompletedPuzzles = loadCompletedPuzzles()): PuzzleProgress {
+  const puzzles: readonly Puzzle[] = kind === 'official' ? OFFICIAL_PUZZLES : COMMUNITY_PUZZLES
+  return { completed: puzzles.filter((puzzle) => completed.has(puzzle)).length, total: puzzles.length }
 }
 
 export function markPuzzleCompleted(puzzle: Puzzle): void {

@@ -3,6 +3,14 @@ import { useTranslation } from 'react-i18next'
 import type { ToolbarItem } from '../../data/ToolbarItems'
 import { Button } from '../Button/Button'
 
+/** Counter displayed on a button (e.g. "2/63" on the puzzles). */
+export type ToolbarBadge = {
+  /** Displayed text, short. */
+  text: string
+  /** Read by screen readers after the name of the button. */
+  label: string
+}
+
 type ToolbarButtonProps = {
   item: ToolbarItem
   disabled?: boolean
@@ -11,11 +19,21 @@ type ToolbarButtonProps = {
   buttonRef?: Ref<HTMLButtonElement>
   /** For a button that opens a dialog (the "more" sheet). */
   popup?: { expanded: boolean; controls: string }
+  badge?: ToolbarBadge
 }
 
-export function ToolbarButton({ item, disabled = false, onClick, buttonRef, popup }: ToolbarButtonProps) {
+export function ToolbarButton({ item, disabled = false, onClick, buttonRef, popup, badge }: ToolbarButtonProps) {
   const { t } = useTranslation('toolbar')
   const label = t(`items.${item.id}`)
+
+  const classes = [
+    'toolbar__button',
+    `toolbar__button--${item.visibleOn}`,
+    item.current ? 'toolbar__button--current' : null,
+    badge ? 'toolbar__button--badged' : null,
+  ]
+    .filter(Boolean)
+    .join(' ')
 
   return (
     <Button
@@ -23,14 +41,22 @@ export function ToolbarButton({ item, disabled = false, onClick, buttonRef, popu
       icon={item.icon}
       variant={item.highlighted ? 'primary' : 'ghost'}
       size="lg"
-      className={`toolbar__button toolbar__button--${item.visibleOn}`}
-      aria-label={label}
+      className={classes}
+      aria-label={badge ? `${label}, ${badge.label}` : label}
+      aria-current={item.current ? 'page' : undefined}
       title={t(`tooltips.${item.id}`)}
       aria-haspopup={popup ? 'dialog' : undefined}
       aria-expanded={popup ? popup.expanded : undefined}
       aria-controls={popup?.expanded ? popup.controls : undefined}
       disabled={disabled}
       onClick={onClick}
+      trailing={
+        badge && (
+          <span className="toolbar__badge" aria-hidden="true">
+            {badge.text}
+          </span>
+        )
+      }
     >
       {/* Displayed only when there is enough room (see Toolbar.css). */}
       {label}
