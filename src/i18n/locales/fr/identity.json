@@ -5,8 +5,8 @@
   "custom": "Puzzle personnalisé",
   "previous": "Puzzle précédent",
   "next": "Puzzle suivant",
-  "previousTooltip": "Puzzle précédent (#{{id}})",
-  "nextTooltip": "Puzzle suivant (#{{id}})",
+  "previousTooltip": "Puzzle précédent ({{name}})",
+  "nextTooltip": "Puzzle suivant ({{name}})",
   "solved": "Résolu",
   "difficulty": "Difficulté : {{difficulty}}",
   "objective": {

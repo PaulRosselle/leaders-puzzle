@@ -12,7 +12,7 @@
   "tooltips": {
     "restart": "Restart (Ctrl+R)",
     "undo": "Undo (Ctrl+Z)",
-    "grid": "Official puzzles",
+    "grid": "Official and community puzzles",
     "import": "Import a puzzle",
     "edit": "Open in the editor",
     "settings": "Settings",

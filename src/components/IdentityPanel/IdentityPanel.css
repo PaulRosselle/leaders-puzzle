@@ -23,6 +23,14 @@
   gap: var(--space-1) var(--space-2);
 }
 
+/* Community puzzle: its author under its name. */
+.identity__header--community {
+  grid-template-areas:
+    'previous title next'
+    'previous author next'
+    'previous difficulty next';
+}
+
 .identity__arrow--previous {
   grid-area: previous;
 }
@@ -58,17 +66,26 @@
   display: none;
 }
 
-.identity__solved {
-  --icon-size: 13px;
+.identity__author {
+  grid-area: author;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--font-body);
+  font-size: var(--body-sm);
+  font-style: italic;
+  line-height: 1.2;
+  text-align: center;
+  color: var(--text-2);
+}
 
-  flex: none;
-  display: grid;
-  place-items: center;
+.identity__solved {
+  /* The check takes the color of the panel around the disc. */
+  --completed-badge-cutout: var(--bar-bg);
+
   width: 20px;
   height: 20px;
-  border-radius: 50%;
-  background: var(--app-golden);
-  color: var(--on-golden);
 }
 
 /* Label on the left, markers on the right, both in the color of the difficulty. */
@@ -177,6 +194,13 @@
   .identity__header {
     grid-template-areas:
       'previous title next'
+      'difficulty difficulty difficulty';
+  }
+
+  .identity__header--community {
+    grid-template-areas:
+      'previous title next'
+      'author author author'
       'difficulty difficulty difficulty';
   }
 

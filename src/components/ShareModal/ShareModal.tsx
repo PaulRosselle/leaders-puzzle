@@ -4,7 +4,8 @@ import copyIcon from '../../assets/icons/copy.svg'
 import shareIcon from '../../assets/icons/share.svg'
 import { createHistoryImage, HISTORY_IMAGE_SCALE } from '../../data/history/HistoryImage'
 import { canShareFiles, copyImage, shareImage } from '../../data/history/shareImage'
-import type { OfficialPuzzle } from '../../data/puzzle/OfficialPuzzle'
+import type { Puzzle } from '../../data/puzzle/Puzzle'
+import { usePuzzleNames } from '../../hooks/usePuzzleNames'
 import type { Action } from '../../gamelogic/entities/actions/Action'
 import { SHARE_ORIENTATIONS, type ShareOrientation } from '../../settings/Settings'
 import { useSettings } from '../../settings/useSettings'
@@ -49,9 +50,9 @@ function useDebouncedValue<T>(value: T, delay: number): T {
 type ShareModalProps = {
   actions: readonly Action[]
   /** `null` for a custom puzzle. */
-  puzzle: OfficialPuzzle | null
+  puzzle: Puzzle | null
   /**
-   * Name typed for a custom puzzle (ignored for an official one). Kept by the
+   * Name typed for a custom puzzle (ignored for an official or community one). Kept by the
    * parent: it survives the closing of the modal, but it is not saved.
    */
   customName: string
@@ -59,6 +60,27 @@ type ShareModalProps = {
   onClose: () => void
   /** Result to confirm with a toast (not called when the player cancels the share sheet). */
   onDone: (outcome: 'copied' | 'downloaded' | 'shared' | 'shareFailed') => void
+}
+
+/**
+ * "leaders-puzzle-12.png" for an official puzzle, the name of a community
+ * puzzle in plain letters ("leaders-wanderers-curse.png"), and a generic name
+ * for a custom one.
+ */
+function getFileName(puzzle: Puzzle | null): string {
+  if (puzzle?.kind === 'official') return `leaders-puzzle-${puzzle.id}.png`
+
+  const slug = (puzzle?.name ?? '')
+    .normalize('NFD')
+    .replace(/\p{Diacritic}/gu, '')
+    .toLowerCase()
+    .replace(/['’]/g, '')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 40)
+    .replace(/-+$/, '')
+
+  return slug ? `leaders-${slug}.png` : 'leaders-puzzle.png'
 }
 
 type PreparedImage = { blob: Blob; url: string }
@@ -95,8 +117,9 @@ export function ShareModal({ actions, puzzle, customName, onCustomNameChange, on
 
   // Sanitized again here: during a composition (dead key, IME) the raw text is kept.
   const typedName = sanitizeCustomName(customName).trim().replace(/ {2,}/g, ' ')
-  const puzzleName = puzzle ? tIdentity('number', { id: puzzle.id }) : typedName || defaultCustomName
-  const fileName = puzzle ? `leaders-puzzle-${puzzle.id}.png` : 'leaders-puzzle.png'
+  const { longName } = usePuzzleNames()
+  const puzzleName = puzzle ? longName(puzzle) : typedName || defaultCustomName
+  const fileName = getFileName(puzzle)
 
   // The image follows the name with a delay, not at each key.
   const imageName = useDebouncedValue(puzzleName, NAME_DEBOUNCE_MS)
