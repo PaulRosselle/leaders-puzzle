@@ -7,8 +7,8 @@
   "next": "Next puzzle",
   "previousTooltip": "Previous puzzle ({{name}})",
   "nextTooltip": "Next puzzle ({{name}})",
-  "openPuzzles": "See all the puzzles",
-  "openPuzzlesTooltip": "All the puzzles",
+  "openPuzzles": "Open puzzle list",
+  "openPuzzlesTooltip": "Puzzle list",
   "solved": "Solved",
   "difficulty": "Difficulty: {{difficulty}}",
   "objective": {

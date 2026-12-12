@@ -61,7 +61,7 @@ export function IdentityPanel({ puzzle, objective, solved, previous, next, onSel
               type="button"
               className="identity__summary"
               aria-haspopup="dialog"
-              title={isCommunity ? `${longName(puzzle)} · ${t('openPuzzlesTooltip')}` : t('openPuzzlesTooltip')}
+              title={isCommunity ? `${longName(puzzle)}\n${t('openPuzzlesTooltip')}` : t('openPuzzlesTooltip')}
               onClick={onOpenPuzzles}
             >
               <span className="identity__title-row">
