@@ -128,6 +128,18 @@
   user-select: none;
 }
 
+/* Arrow between a transformed character and what it becomes (lucide
+   arrow-right / arrow-down, see Icon). Narrower than an element to keep the
+   entry compact: the mask is enlarged so that the arrow itself (14 of the
+   24 units of the icon) fills the box, without the icon's inner margin. */
+.history .history__arrow {
+  --icon-size: calc(var(--history-element-size) * 0.35);
+
+  color: var(--text-2);
+  -webkit-mask-size: calc(var(--icon-size) * 24 / 16);
+  mask-size: calc(var(--icon-size) * 24 / 16);
+}
+
 .history__destination {
   display: grid;
   place-items: center;

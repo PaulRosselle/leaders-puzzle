@@ -1,17 +1,23 @@
 import { useEffect, useMemo, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
+import arrowDownIcon from '../../assets/icons/arrow-down.svg'
+import arrowRightIcon from '../../assets/icons/arrow-right.svg'
 import shareIcon from '../../assets/icons/share.svg'
 import { getAbilitySource } from '../../data/asset/AbilityAsset'
 import { CHARACTER_KEYS } from '../../data/asset/CharacterAsset'
-import { describeAction, type ActionDescription } from '../../data/history/ActionDescription'
+import { describeAction, type ActionAbility, type ActionDescription } from '../../data/history/ActionDescription'
 import { PositionLabelMapper } from '../../data/parser/PositionLabelMapper'
 import type { Action } from '../../gamelogic/entities/actions/Action'
 import type { Character } from '../../gamelogic/entities/core/Character'
 import { CharacterToken } from '../CharacterToken/CharacterToken'
+import { Icon } from '../Icon/Icon'
 import { IconButton } from '../Button/Button'
 import './HistoryPanel.css'
 
-const ABILITY_ICON = getAbilitySource('active')
+const ABILITY_ICONS: Record<ActionAbility, string | undefined> = {
+  active: getAbilitySource('active'),
+  special: getAbilitySource('special'),
+}
 
 type HistoryPanelProps = {
   actions: readonly Action[]
@@ -48,9 +54,14 @@ export function HistoryPanel({ actions, orientation, onRestore, onShare }: Histo
       index: index + 1,
       character: nameOf(description.source),
       target: description.target ? nameOf(description.target) : '',
+      transformed: description.transformedInto ? nameOf(description.transformedInto) : '',
       destination: description.destination ? PositionLabelMapper.toLabel(description.destination).toUpperCase() : '',
     }
-    if (!description.isAbility) return t('entry.movement', values)
+    if (description.ability === null) return t('entry.movement', values)
+    if (description.ability === 'special') {
+      return description.destination ? t('entry.specialDestination', values) : t('entry.special', values)
+    }
+    if (description.target && description.transformedInto) return t('entry.abilityTransform', values)
     if (description.target && description.destination) return t('entry.abilityTargetDestination', values)
     if (description.target) return t('entry.abilityTarget', values)
     if (description.destination) return t('entry.abilityDestination', values)
@@ -93,11 +104,25 @@ export function HistoryPanel({ actions, orientation, onRestore, onShare }: Histo
                   onClick={() => onRestore(index)}
                 >
                   <CharacterToken character={description.source} className="history__element" decorative />
-                  {description.isAbility && ABILITY_ICON && (
-                    <img className="history__element history__ability" src={ABILITY_ICON} alt="" draggable={false} />
+                  {description.ability && ABILITY_ICONS[description.ability] && (
+                    <img
+                      className="history__element history__ability"
+                      src={ABILITY_ICONS[description.ability]}
+                      alt=""
+                      draggable={false}
+                    />
                   )}
                   {description.target && (
                     <CharacterToken character={description.target} className="history__element" decorative />
+                  )}
+                  {description.transformedInto && (
+                    <>
+                      <Icon
+                        icon={orientation === 'horizontal' ? arrowDownIcon : arrowRightIcon}
+                        className="history__arrow"
+                      />
+                      <CharacterToken character={description.transformedInto} className="history__element" decorative />
+                    </>
                   )}
                   {description.destination && (
                     <span className="history__element history__destination" aria-hidden="true">
