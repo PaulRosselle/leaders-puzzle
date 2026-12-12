@@ -46,6 +46,23 @@
   background: var(--bar-hover-bg);
 }
 
+/* Section the player is in (the puzzles): golden tint, golden icon and label,
+   as in the toolbar (see Toolbar.css). */
+.more-sheet__item--current {
+  background: color-mix(in srgb, var(--app-golden) 14%, var(--bar-card-bg));
+  color: var(--app-golden);
+}
+
+@media (hover: hover) {
+  .more-sheet__item--current:not(:disabled):hover {
+    background: color-mix(in srgb, var(--app-golden) 22%, var(--bar-card-bg));
+  }
+}
+
+.more-sheet__item--current:not(:disabled):active {
+  background: color-mix(in srgb, var(--app-golden) 22%, var(--bar-card-bg));
+}
+
 .more-sheet__item:focus-visible {
   outline: 2px solid var(--bar-focus);
   outline-offset: -2px;

@@ -10,7 +10,9 @@
   /* ---------- Layout ---------- */
   --toolbar-padding: var(--space-1);
   --toolbar-gap: 2px; /* Between two items of a group (exception: dense list). */
-  --toolbar-group-gap: var(--space-2); /* Between the groups. */
+  --toolbar-group-gap: var(--space-3); /* Between the groups: sets the puzzles apart from the tools. */
+  /* Height added to a button by a counter under its icon: its line and its gap. */
+  --toolbar-badge-length: 20px;
 
   /* Button size: the maximum, reduced when the screen is too small (zoom)
      so that the buttons always fit. Defined per layout, below. */
@@ -42,11 +44,53 @@
   display: none;
 }
 
+/*
+ * Section the player is in (the puzzles): golden tint and a golden line on
+ * the left (a shadow, not a border: the icon does not move).
+ */
+.toolbar .toolbar__button--current {
+  border-radius: 0 var(--radius-md) var(--radius-md) 0;
+  background: color-mix(in srgb, var(--app-golden) 14%, transparent);
+  box-shadow: inset 3px 0 0 var(--app-golden);
+  color: var(--app-golden);
+}
+
+@media (hover: hover) {
+  .toolbar .toolbar__button--current:not(:disabled):hover {
+    background: color-mix(in srgb, var(--app-golden) 22%, transparent);
+    color: var(--app-golden);
+  }
+}
+
+.toolbar .toolbar__button--current:not(:disabled):active {
+  background: color-mix(in srgb, var(--app-golden) 22%, transparent);
+  color: var(--app-golden);
+}
+
+/*
+ * Counter of a button. Under the icon by default: a text only, in the color
+ * of the button (the background of the current section already marks it, a
+ * pill would be one golden shape too many in 40px). After the label when
+ * there is room: a golden pill (see below).
+ */
+.toolbar__badge {
+  flex: none;
+  font-size: 12px; /* Exception: smaller than any title size, to fit under the icon of a 40px button. */
+  line-height: 14px;
+  letter-spacing: var(--tracking-title);
+  font-variant-numeric: tabular-nums;
+}
+
+.toolbar .toolbar__button--badged {
+  flex-direction: column;
+  gap: 6px;
+  height: calc(var(--toolbar-button-size) + var(--toolbar-badge-length));
+}
+
 /* ---------- Landscape (default): vertical bar on the left ---------- */
 
 .toolbar {
   flex-direction: column;
-  justify-content: space-between; /* "start" group on top, "end" group at the bottom. */
   max-width: 100%;
   padding: calc(var(--toolbar-padding) + var(--safe-top)) var(--toolbar-padding)
     calc(var(--toolbar-padding) + var(--safe-bottom)) calc(var(--toolbar-padding) + var(--safe-left));
@@ -55,11 +99,12 @@
   /* Height taken by everything that is not a button: the padding of the bar
      (top and bottom) and the gaps. The numbers of buttons and gaps come from
      the list of items (set inline by Toolbar.tsx): nothing to update here
-     when a button is added or removed. */
+     when a button is added or removed. A badge under an icon adds its height. */
   --toolbar-fixed-length: calc(
     2 * var(--toolbar-padding)
     + var(--toolbar-landscape-group-gaps) * var(--toolbar-group-gap)
     + var(--toolbar-landscape-item-gaps) * var(--toolbar-gap)
+    + var(--toolbar-landscape-badges, 0) * var(--toolbar-badge-length)
   );
 
   /* Same height as the buttons of the info panel (--control-md). */
@@ -71,6 +116,11 @@
 
 .toolbar__group {
   flex-direction: column;
+}
+
+/* "main" and "start" groups on top, "end" group at the bottom. */
+.toolbar__group--end {
+  margin-top: auto;
 }
 
 /* Items only meant for the portrait layout. */
@@ -86,6 +136,28 @@
  */
 @media (orientation: landscape) {
   @container toolbar-area (min-width: 160px) {
+    /* The badges are after the labels: the buttons keep their height. */
+    .toolbar {
+      --toolbar-badge-length: 0px;
+    }
+
+    .toolbar .toolbar__button--badged {
+      flex-direction: row;
+      height: var(--ui-button-height);
+    }
+
+    /* Next to a 20px label: golden pill, as the count of the tab shown in
+       the puzzles modal (14px at 40px, follows the button size). */
+    .toolbar .toolbar__badge {
+      margin-left: auto;
+      padding: 3px 8px;
+      border-radius: var(--radius-pill);
+      background: var(--app-golden);
+      color: var(--on-golden);
+      font-size: calc(var(--toolbar-button-size) * 0.35);
+      line-height: 1.1;
+    }
+
     .toolbar .toolbar__button:not(.toolbar__button--portrait) {
       /* 20px at 40px, as the labels of the info panel (--title-md). */
       --ui-button-font-size: calc(var(--toolbar-button-size) * 0.5);
@@ -118,6 +190,9 @@
     border-top: 1px solid var(--bar-hairline);
     /* Touch bar: keeps the comfortable touch target and its 24px icons. */
     --toolbar-button-size: var(--control-lg);
+    /* The groups are `display: contents` here: this gap is between the buttons,
+       the puzzles are not set apart (they are not in this bar). */
+    --toolbar-group-gap: var(--space-2);
   }
 
   /* Buttons become direct flex items of the bar and share its width:

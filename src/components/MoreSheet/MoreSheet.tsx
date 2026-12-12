@@ -49,8 +49,9 @@ export function MoreSheet({ actions, disabled, onClose, onSelectItem, onRestore,
           <button
             key={item.id}
             type="button"
-            className="more-sheet__item"
+            className={`more-sheet__item${item.current ? ' more-sheet__item--current' : ''}`}
             title={t(`tooltips.${item.id}`)}
+            aria-current={item.current ? 'page' : undefined}
             disabled={disabled[item.id] ?? false}
             onClick={() => onSelectItem(item)}
           >

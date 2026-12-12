@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import { COMMUNITY_PUZZLES, type CommunityPuzzle } from '../../data/puzzle/CommunityPuzzle'
-import { loadCompletedPuzzles } from '../../data/puzzle/CompletedPuzzles'
-import { OFFICIAL_PUZZLES, type OfficialPuzzle } from '../../data/puzzle/OfficialPuzzle'
+import type { CommunityPuzzle } from '../../data/puzzle/CommunityPuzzle'
+import { countCompletedPuzzles, loadCompletedPuzzles } from '../../data/puzzle/CompletedPuzzles'
+import type { OfficialPuzzle } from '../../data/puzzle/OfficialPuzzle'
 import { getPuzzleSequence, isSamePuzzle, type Puzzle, type PuzzleKind } from '../../data/puzzle/Puzzle'
 import { COMMUNITY_PUZZLE_SORTS, OFFICIAL_PUZZLE_SORTS } from '../../settings/Settings'
 import { useSettings } from '../../settings/useSettings'
@@ -53,8 +53,8 @@ export function PuzzlesModal({ currentPuzzle, onSelect, onClose }: PuzzlesModalP
   )
 
   const progress = {
-    official: { completed: OFFICIAL_PUZZLES.filter(completed.has).length, total: OFFICIAL_PUZZLES.length },
-    community: { completed: COMMUNITY_PUZZLES.filter(completed.has).length, total: COMMUNITY_PUZZLES.length },
+    official: countCompletedPuzzles('official', completed),
+    community: countCompletedPuzzles('community', completed),
   }
 
   // On opening and on each change of tab (not on a new sort): the

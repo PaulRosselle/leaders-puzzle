@@ -17,6 +17,8 @@ type ButtonProps = Omit<ComponentPropsWithoutRef<'button'>, 'children'> & {
   icon?: string
   /** Visible label. Without it, the button is a square icon button. */
   children?: ReactNode
+  /** After the label, and displayed even when a component hides the label (e.g. a counter). */
+  trailing?: ReactNode
   variant?: ButtonVariant
   size?: ButtonSize
   buttonRef?: Ref<HTMLButtonElement>
@@ -25,6 +27,7 @@ type ButtonProps = Omit<ComponentPropsWithoutRef<'button'>, 'children'> & {
 export function Button({
   icon,
   children,
+  trailing,
   variant = 'ghost',
   size = 'md',
   className,
@@ -46,11 +49,12 @@ export function Button({
     <button ref={buttonRef} type={type} className={classes} {...rest}>
       {icon && <Icon icon={icon} />}
       {children !== undefined && <span className="ui-button__label">{children}</span>}
+      {trailing}
     </button>
   )
 }
 
-type IconButtonProps = Omit<ButtonProps, 'children' | 'icon' | 'aria-label'> & {
+type IconButtonProps = Omit<ButtonProps, 'children' | 'trailing' | 'icon' | 'aria-label'> & {
   icon: string
   /** Accessible name, and tooltip unless `title` is given. */
   label: string

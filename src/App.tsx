@@ -13,6 +13,7 @@ import { usePlayableShine } from './hooks/usePlayableShine'
 import { HighlightStatus } from './data/highlight/HighlightStatus'
 import { EndGameModal } from './components/EndGameModal/EndGameModal'
 import { Toolbar } from './components/Toolbar/Toolbar'
+import type { ToolbarBadge } from './components/Toolbar/ToolbarButton'
 import { GameLayout } from './components/GameLayout/GameLayout'
 import { InfoPanel } from './components/InfoPanel/InfoPanel'
 import { openInEditor } from './utils/openInEditor'
@@ -38,7 +39,7 @@ import { PuzzleLoader } from './data/puzzle/PuzzleLoader'
 import { PuzzleErrorModal } from './components/PuzzleErrorModal/PuzzleErrorModal'
 import { getAdjacentPuzzle, getNextPuzzle, type Puzzle } from './data/puzzle/Puzzle'
 import { getPuzzleObjective } from './data/puzzle/PuzzleObjective'
-import { loadCompletedPuzzles } from './data/puzzle/CompletedPuzzles'
+import { countCompletedPuzzles, loadCompletedPuzzles } from './data/puzzle/CompletedPuzzles'
 import { useRestartShortcut } from './hooks/useRestartShortcut'
 import { useCurrentPuzzle } from './hooks/useCurrentPuzzle'
 
@@ -84,6 +85,7 @@ function PuzzleScreen({ rawState, onSelectPuzzle }: PuzzleScreenProps) {
   const moreButtonRef = useRef<HTMLButtonElement>(null)
   const { toast, showToast, hideToast } = useToast()
   const { t: tShare } = useTranslation('share')
+  const { t: tPuzzles } = useTranslation('puzzles')
   const [puzzleErrorsOpen, setPuzzleErrorsOpen] = useState(puzzleCheck.status === 'invalid')
   const { data: notification, toggle: toggleNotification, hide: hideNotification } = useCharacterNotification()
 
@@ -118,11 +120,23 @@ function PuzzleScreen({ rawState, onSelectPuzzle }: PuzzleScreenProps) {
     [onSelectPuzzle],
   )
 
-  // Won now, or in a previous game (saved in the storage).
-  const solved = useMemo(
-    () => puzzle !== null && (gameResult?.playerWon === true || loadCompletedPuzzles().has(puzzle)),
-    [puzzle, gameResult],
-  )
+  // Won now, or in a previous game (saved in the storage). With the progress
+  // of the list of the current puzzle (the official one for a custom puzzle),
+  // for the badge of the "puzzles" button: both are read again after a win.
+  const { solved, progress } = useMemo(() => {
+    const completed = loadCompletedPuzzles()
+    return {
+      solved: puzzle !== null && (gameResult?.playerWon === true || completed.has(puzzle)),
+      progress: countCompletedPuzzles(puzzle?.kind ?? 'official', completed),
+    }
+  }, [puzzle, gameResult])
+
+  const toolbarBadges: Partial<Record<ToolbarItemId, ToolbarBadge>> = {
+    grid: {
+      text: `${progress.completed}/${progress.total}`,
+      label: tPuzzles('progress', { completed: progress.completed, total: progress.total }),
+    },
+  }
 
   const toolbarActions: Partial<Record<ToolbarItemId, () => void>> = {
     undo,
@@ -225,6 +239,7 @@ function PuzzleScreen({ rawState, onSelectPuzzle }: PuzzleScreenProps) {
                 previous={previousPuzzle}
                 next={followingPuzzle}
                 onSelectPuzzle={selectListedPuzzle}
+                onOpenPuzzles={() => setPuzzlesOpen(true)}
               />
             }
             history={
@@ -245,6 +260,7 @@ function PuzzleScreen({ rawState, onSelectPuzzle }: PuzzleScreenProps) {
           <Toolbar
             actions={toolbarActions}
             disabled={toolbarDisabled}
+            badges={toolbarBadges}
             more={{ sheetId: MORE_SHEET_ID, open: moreOpen, buttonRef: moreButtonRef }}
           />
         }

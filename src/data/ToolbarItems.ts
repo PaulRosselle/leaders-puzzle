@@ -17,9 +17,10 @@ export type ToolbarItemId =
 
 /**
  * Where the item sits in the toolbar (landscape layout):
- * `start` = top of the vertical bar, `end` = bottom of the vertical bar.
+ * `main` = top of the vertical bar, set apart from the tools (the puzzles);
+ * `start` = under it (the tools); `end` = bottom of the vertical bar.
  */
-export type ToolbarGroup = 'start' | 'end'
+export type ToolbarGroup = 'main' | 'start' | 'end'
 
 /**
  * In which layout the item is displayed:
@@ -36,6 +37,8 @@ export type ToolbarItem = {
   visibleOn: ToolbarVisibility
   /** Main action of the bar: filled in gold. */
   highlighted?: boolean
+  /** Section the player is in (the list of the puzzles): golden tint, `aria-current="page"`. */
+  current?: boolean
 }
 
 // Order = display order (top to bottom, or left to right).
@@ -44,7 +47,7 @@ export type ToolbarItem = {
 export const TOOLBAR_ITEMS: readonly ToolbarItem[] = [
   { id: 'restart', icon: restartIcon, group: 'start', visibleOn: 'portrait' },
   { id: 'undo', icon: undoIcon, group: 'start', visibleOn: 'portrait', highlighted: true },
-  { id: 'grid', icon: gridIcon, group: 'start', visibleOn: 'landscape' },
+  { id: 'grid', icon: gridIcon, group: 'main', visibleOn: 'landscape', current: true },
   { id: 'import', icon: importIcon, group: 'start', visibleOn: 'landscape' },
   { id: 'edit', icon: editIcon, group: 'start', visibleOn: 'landscape' },
   { id: 'settings', icon: settingsIcon, group: 'end', visibleOn: 'landscape' },
