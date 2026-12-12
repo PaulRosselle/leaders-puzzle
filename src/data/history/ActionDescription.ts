@@ -3,72 +3,91 @@ import type { ActionMotion } from '../../gamelogic/entities/actions/ActionMotion
 import type { ActionTarget } from '../../gamelogic/entities/actions/ActionTarget'
 import type { Character } from '../../gamelogic/entities/core/Character'
 import type { Position } from '../../gamelogic/entities/core/Position'
+import { AbilityType } from '../../gamelogic/enums/AbilityType'
 import { ActionMotionType } from '../../gamelogic/enums/ActionMotionType'
+import { CharacterType } from '../../gamelogic/enums/CharacterType'
+
+/** Ability used by an action (`null`: normal movement). */
+export type ActionAbility = 'active' | 'special'
 
 /** What an entry of the history shows (port of CharacterActionView, Android app). */
 export type ActionDescription = {
   /** Active character (always shown). */
   readonly source: Character
-  /** Active ability (icon shown) or normal movement. */
-  readonly isAbility: boolean
-  /** Other character targeted by the ability (abilities only). */
+  /** Ability used (icon shown), `null` for a normal movement. */
+  readonly ability: ActionAbility | null
+  /** Other character targeted by an active ability. */
   readonly target: Character | null
+  /** What the target becomes when the ability transforms it (Shaman: the Frog). */
+  readonly transformedInto: Character | null
   /** Cell where the action ends, if it has one. */
   readonly destination: Position | null
 }
 
-/** Motions whose relevant target is the last one (the first one otherwise). */
-const LAST_TARGET_MOTIONS: readonly ActionMotionType[] = [
-  ActionMotionType.Move,
-  ActionMotionType.Add,
-  ActionMotionType.Remove,
-  ActionMotionType.Push,
-  ActionMotionType.Swap,
-  ActionMotionType.Fly,
-  ActionMotionType.Jump,
-  ActionMotionType.Teleport,
-]
-
-/** Motions made in a single interaction: they describe the ability on their own. */
-const SINGLE_INTERACTION_MOTIONS: readonly ActionMotionType[] = [
-  ActionMotionType.Move,
-  ActionMotionType.Transform,
-  ActionMotionType.Untransform,
-  ActionMotionType.Add,
-  ActionMotionType.Remove,
-  ActionMotionType.Push,
-  ActionMotionType.Swap,
-  ActionMotionType.Fly,
+/**
+ * Characters whose every action is their special ability: the movement of the
+ * Nemesis (forced reaction), of the Frog and of the Wisp replaces the normal one.
+ * The Hermit and the Cub also have a special ability, but their movements are
+ * normal ones: their ability only lets them act one after the other.
+ */
+const SPECIAL_ACTION_CHARACTERS: readonly CharacterType[] = [
+  CharacterType.Nemesis,
+  CharacterType.Frog,
+  CharacterType.Wisp,
 ]
 
 /** Motions without a destination worth showing. */
 const NO_DESTINATION_MOTIONS: readonly ActionMotionType[] = [
-  ActionMotionType.Remove,
   ActionMotionType.Transform,
+  ActionMotionType.Untransform,
   ActionMotionType.Swap,
 ]
 
 /**
- * Same character: a transformed character keeps its id but changes of type,
- * it then counts as another character (as with the references in Java).
+ * Same character, compared by id: a transformed character keeps its id.
+ * No ability targets its own user, so the id is enough to tell them apart.
  */
-function isSameCharacter(a: Character, b: Character): boolean {
-  return a.id === b.id && a.characterType === b.characterType && a.team === b.team
+function isSource(target: ActionTarget, source: Character): boolean {
+  return target.character.id === source.id
 }
 
-function getMotionTarget(motion: ActionMotion): ActionTarget {
-  const { targets } = motion
-  return LAST_TARGET_MOTIONS.includes(motion.motionType) ? targets[targets.length - 1] : targets[0]
+function hasActiveAbility(character: Character): boolean {
+  return CharacterType.getCharacterTypes(character.characterType).includes(AbilityType.Active)
 }
 
-/** Only simple moves of the active character itself. */
-function isNormalMovement(action: Action): boolean {
-  return action.motions.every(
-    (motion) =>
-      motion.motionType === ActionMotionType.Move &&
-      motion.targets.length === 1 &&
-      isSameCharacter(motion.targets[0].character, action.srcCharacter),
+/**
+ * A normal movement is made of `Move` motions of the character itself, one cell
+ * per motion (a path is cut into one motion per step). Anything else comes from
+ * an ability: another motion type, another character moved, or several cells
+ * covered by a single motion (Rider, Claw Launcher pulling itself).
+ *
+ * Known limit: a Claw Launcher pulling itself by one cell gives exactly the same
+ * action as a normal movement, and is shown as such.
+ */
+function isAbilityMotion(motion: ActionMotion, source: Character): boolean {
+  if (motion.motionType !== ActionMotionType.Move) {
+    return true
+  }
+
+  return motion.targets.some(
+    (target) =>
+      !isSource(target, source) ||
+      (target.originPos !== null && target.destPos !== null && target.originPos.distanceTo(target.destPos) > 1),
   )
+}
+
+function getAbility(action: Action): ActionAbility | null {
+  const { srcCharacter, motions } = action
+
+  if (SPECIAL_ACTION_CHARACTERS.includes(srcCharacter.characterType)) {
+    return 'special'
+  }
+
+  if (hasActiveAbility(srcCharacter) && motions.some((motion) => isAbilityMotion(motion, srcCharacter))) {
+    return 'active'
+  }
+
+  return null
 }
 
 export function describeAction(action: Action): ActionDescription {
@@ -78,26 +97,30 @@ export function describeAction(action: Action): ActionDescription {
     throw new Error('No description can be made for an empty action')
   }
 
-  if (isNormalMovement(action)) {
-    return {
-      source: srcCharacter,
-      isAbility: false,
-      target: null,
-      destination: getMotionTarget(motions[0]).destPos,
-    }
-  }
+  const ability = getAbility(action)
 
-  let motion = motions[0]
-  if (!SINGLE_INTERACTION_MOTIONS.includes(motion.motionType)) {
-    motion = motions[motions.length - 1]
-  }
+  // The last motion always holds the outcome of the action: the last step of
+  // a movement or a jump, the Transform after a possible Untransform (Shaman),
+  // the Move after the Teleport (Royal Guard)...
+  const motion = motions[motions.length - 1]
 
-  const abilityTarget = getMotionTarget(motion)
+  // Only an active ability can target another character. Otherwise, or when the
+  // ability only moves its user (Rider, Claw Launcher pulling itself...), the
+  // relevant target is the source itself.
+  const otherTarget = ability === 'active' ? motion.targets.find((target) => !isSource(target, srcCharacter)) : undefined
+  const relevantTarget = otherTarget ?? motion.targets[motion.targets.length - 1]
+
+  // Transform motion: [character before (origin -> null), character after (null -> origin)].
+  const transformedInto =
+    otherTarget !== undefined && motion.motionType === ActionMotionType.Transform
+      ? (motion.targets[1]?.character ?? null)
+      : null
 
   return {
     source: srcCharacter,
-    isAbility: true,
-    target: isSameCharacter(abilityTarget.character, srcCharacter) ? null : abilityTarget.character,
-    destination: NO_DESTINATION_MOTIONS.includes(motion.motionType) ? null : abilityTarget.destPos,
+    ability,
+    target: otherTarget?.character ?? null,
+    transformedInto,
+    destination: NO_DESTINATION_MOTIONS.includes(motion.motionType) ? null : relevantTarget.destPos,
   }
 }

@@ -1,10 +1,12 @@
+import arrowDownIcon from '../../assets/icons/arrow-down.svg'
+import arrowRightIcon from '../../assets/icons/arrow-right.svg'
 import { getAbilitySource } from '../asset/AbilityAsset'
 import { PIECES_ASSETS } from '../asset/CharacterAsset'
 import { PositionLabelMapper } from '../parser/PositionLabelMapper'
 import type { Action } from '../../gamelogic/entities/actions/Action'
 import type { Character } from '../../gamelogic/entities/core/Character'
 import type { ShareOrientation } from '../../settings/Settings'
-import { describeAction } from './ActionDescription'
+import { describeAction, type ActionAbility } from './ActionDescription'
 
 export type HistoryImageOptions = {
   /**
@@ -22,6 +24,10 @@ export type HistoryImageOptions = {
  */
 const ELEMENT_SIZE = 32 // Pieces, ability icon, coordinates.
 const ELEMENT_GAP = 4 // Between two elements of an entry.
+const ARROW_LENGTH = 11 // Arrow before a transformed character (narrower than an element).
+const ARROW_GAP = 4 // Between the arrow and its neighbours.
+/** Part of the lucide icons (24 units) covered by the arrow itself. */
+const ARROW_ICON_COVERAGE = 16 / 24
 const ENTRY_PADDING = 3
 const ENTRY_GAP = 6 // Between two entries.
 const ENTRY_RADIUS = 8
@@ -34,8 +40,31 @@ const FONT_FAMILY = '"Bebas Neue Adjusted", sans-serif'
 
 type Element =
   | { kind: 'piece'; character: Character }
-  | { kind: 'ability' }
+  | { kind: 'ability'; ability: ActionAbility }
+  | { kind: 'arrow' }
   | { kind: 'text'; text: string }
+
+/** Length of an element along its entry. */
+function elementLength(element: Element): number {
+  return element.kind === 'arrow' ? ARROW_LENGTH : ELEMENT_SIZE
+}
+
+/** Space between two consecutive elements of an entry. */
+function elementGap(before: Element, after: Element): number {
+  return before.kind === 'arrow' || after.kind === 'arrow' ? ARROW_GAP : ELEMENT_GAP
+}
+
+/** Offset of each element from the start of its entry content, then the total length. */
+function layoutElements(elements: readonly Element[]): { offsets: number[]; length: number } {
+  const offsets: number[] = []
+  let length = 0
+  elements.forEach((element, index) => {
+    if (index > 0) length += elementGap(elements[index - 1], element)
+    offsets.push(length)
+    length += elementLength(element)
+  })
+  return { offsets, length }
+}
 
 /** Colors of the app (index.css), so that the image follows the theme. */
 function readColors() {
@@ -46,6 +75,7 @@ function readColors() {
     background: read('--bar-bg', '#151719'),
     entry: read('--bar-card-bg', '#1e2022'),
     text: read('--text-1', '#EBDFC7'),
+    arrow: read('--text-2', '#857F73'),
     title: read('--app-golden', '#EDAE32'),
   }
 }
@@ -68,12 +98,23 @@ function loadImage(source: string): Promise<HTMLImageElement> {
   return promise
 }
 
+/**
+ * Loads a monochrome icon painted with `color`: its `currentColor` would be
+ * black once drawn on a canvas (in the app, icons are masks, see Icon).
+ */
+async function loadTintedIcon(source: string, color: string): Promise<HTMLImageElement> {
+  const response = await fetch(source)
+  const svg = (await response.text()).replaceAll('currentColor', color)
+  return loadImage(`data:image/svg+xml,${encodeURIComponent(svg)}`)
+}
+
 function getElements(action: Action): Element[] {
-  const { source, isAbility, target, destination } = describeAction(action)
+  const { source, ability, target, transformedInto, destination } = describeAction(action)
   const elements: Element[] = [{ kind: 'piece', character: source }]
 
-  if (isAbility) elements.push({ kind: 'ability' })
+  if (ability) elements.push({ kind: 'ability', ability })
   if (target) elements.push({ kind: 'piece', character: target })
+  if (transformedInto) elements.push({ kind: 'arrow' }, { kind: 'piece', character: transformedInto })
   if (destination) elements.push({ kind: 'text', text: PositionLabelMapper.toLabel(destination).toUpperCase() })
 
   return elements
@@ -86,30 +127,42 @@ function pieceSource(character: Character): string {
 /** Draws the history in a PNG image. */
 export async function createHistoryImage(actions: readonly Action[], options: HistoryImageOptions): Promise<Blob> {
   const entries = actions.map(getElements)
-  const abilitySource = getAbilitySource('active')
+  const abilitySources: Record<ActionAbility, string | undefined> = {
+    active: getAbilitySource('active'),
+    special: getAbilitySource('special'),
+  }
 
   // Everything the drawing needs, loaded before measuring and drawing.
   const sources = new Set<string>()
   for (const elements of entries) {
     for (const element of elements) {
       if (element.kind === 'piece') sources.add(pieceSource(element.character))
-      if (element.kind === 'ability' && abilitySource) sources.add(abilitySource)
+      if (element.kind === 'ability') {
+        const source = abilitySources[element.ability]
+        if (source) sources.add(source)
+      }
     }
   }
-  const [images] = await Promise.all([
+  const horizontal = options.orientation === 'horizontal'
+  const colors = readColors()
+  const hasArrow = entries.some((elements) => elements.some((element) => element.kind === 'arrow'))
+
+  const [images, , arrowImage] = await Promise.all([
     Promise.all([...sources].map(async (source) => [source, await loadImage(source)] as const)).then(
       (loaded) => new Map(loaded),
     ),
     // A font that cannot be loaded is replaced by the fallback one: never blocking.
     document.fonts.load(`${ELEMENT_SIZE}px ${FONT_FAMILY}`).catch(() => []),
+    // Arrow pointing to the next element: right on a row, down in a column.
+    hasArrow ? loadTintedIcon(horizontal ? arrowDownIcon : arrowRightIcon, colors.arrow) : null,
   ])
 
   // ---------- Measures ----------
 
-  const horizontal = options.orientation === 'horizontal'
   // Every entry has the size of the longest one (as in the panel).
-  const maxElements = Math.max(1, ...entries.map((elements) => elements.length))
-  const entryLength = 2 * ENTRY_PADDING + maxElements * ELEMENT_SIZE + (maxElements - 1) * ELEMENT_GAP
+  const layouts = entries.map(layoutElements)
+  const maxLength = Math.max(ELEMENT_SIZE, ...layouts.map((layout) => layout.length))
+  const entryLength = 2 * ENTRY_PADDING + maxLength
   const entryThickness = 2 * ENTRY_PADDING + ELEMENT_SIZE
   const entryWidth = horizontal ? entryThickness : entryLength
   const entryHeight = horizontal ? entryLength : entryThickness
@@ -137,7 +190,6 @@ export async function createHistoryImage(actions: readonly Action[], options: Hi
 
   // ---------- Drawing ----------
 
-  const colors = readColors()
   context.fillStyle = colors.background
   context.fillRect(0, 0, width, height)
 
@@ -164,7 +216,7 @@ export async function createHistoryImage(actions: readonly Action[], options: Hi
     context.fill()
 
     elements.forEach((element, position) => {
-      const offset = ENTRY_PADDING + position * (ELEMENT_SIZE + ELEMENT_GAP)
+      const offset = ENTRY_PADDING + layouts[index].offsets[position]
       const x = entryX + (horizontal ? ENTRY_PADDING : offset)
       const y = entryY + (horizontal ? offset : ENTRY_PADDING)
 
@@ -181,15 +233,32 @@ export async function createHistoryImage(actions: readonly Action[], options: Hi
           break
         }
         case 'ability': {
-          const image = abilitySource ? images.get(abilitySource) : undefined
+          const source = abilitySources[element.ability]
+          const image = source ? images.get(source) : undefined
           const inset = Math.round(ELEMENT_SIZE * 0.08)
           if (image) context.drawImage(image, x + inset, y + inset, ELEMENT_SIZE - 2 * inset, ELEMENT_SIZE - 2 * inset)
           break
         }
-        case 'text':
-          context.fillStyle = colors.text
-          context.fillText(element.text, x + ELEMENT_SIZE / 2, y + ELEMENT_SIZE / 2 + 2)
+        case 'arrow': {
+          if (!arrowImage) break
+          // The icon is enlarged so that the arrow itself (without the inner margin
+          // of the icon) covers ARROW_LENGTH, centered in the thickness of the entry.
+          const iconSize = ARROW_LENGTH / ARROW_ICON_COVERAGE
+          const centerX = x + (horizontal ? ELEMENT_SIZE : ARROW_LENGTH) / 2
+          const centerY = y + (horizontal ? ARROW_LENGTH : ELEMENT_SIZE) / 2
+          context.drawImage(arrowImage, centerX - iconSize / 2, centerY - iconSize / 2, iconSize, iconSize)
           break
+        }
+        case 'text': {
+          // Centered on the glyphs themselves: the metrics of the font (Bebas sits
+          // high, digits have side bearings) would offset the text in its box.
+          const metrics = context.measureText(element.text)
+          const textX = x + ELEMENT_SIZE / 2 + (metrics.actualBoundingBoxLeft - metrics.actualBoundingBoxRight) / 2
+          const textY = y + ELEMENT_SIZE / 2 + (metrics.actualBoundingBoxAscent - metrics.actualBoundingBoxDescent) / 2
+          context.fillStyle = colors.text
+          context.fillText(element.text, textX, textY)
+          break
+        }
       }
     })
   })

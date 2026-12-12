@@ -9,6 +9,9 @@
     "ability": "{{index}}. {{character}}: ability",
     "abilityTarget": "{{index}}. {{character}}: ability on {{target}}",
     "abilityDestination": "{{index}}. {{character}}: ability, to {{destination}}",
-    "abilityTargetDestination": "{{index}}. {{character}}: ability on {{target}}, to {{destination}}"
+    "abilityTargetDestination": "{{index}}. {{character}}: ability on {{target}}, to {{destination}}",
+    "abilityTransform": "{{index}}. {{character}}: ability on {{target}}, who becomes {{transformed}}",
+    "special": "{{index}}. {{character}}: special ability",
+    "specialDestination": "{{index}}. {{character}}: special ability, to {{destination}}"
   }
 }
