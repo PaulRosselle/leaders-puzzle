@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState, type ChangeEvent, type CompositionEvent }
 import { useTranslation } from 'react-i18next'
 import copyIcon from '../../assets/icons/copy.svg'
 import shareIcon from '../../assets/icons/share.svg'
-import { createHistoryImage } from '../../data/history/HistoryImage'
+import { createHistoryImage, HISTORY_IMAGE_SCALE } from '../../data/history/HistoryImage'
 import { canShareFiles, copyImage, shareImage } from '../../data/history/shareImage'
 import type { Puzzle } from '../../data/puzzle/Puzzle'
 import { usePuzzleNames } from '../../hooks/usePuzzleNames'
@@ -245,7 +245,15 @@ export function ShareModal({ actions, puzzle, customName, onCustomNameChange, on
           {failed ? (
             <p className="share-modal__status">{t('error')}</p>
           ) : image ? (
-            <img className="share-modal__image" src={image.url} alt={t('preview')} />
+            <img
+              className="share-modal__image"
+              src={image.url}
+              alt={t('preview')}
+              onLoad={(event) => {
+                const img = event.currentTarget
+                img.style.width = `${img.naturalWidth / HISTORY_IMAGE_SCALE}px`
+              }}
+            />
           ) : (
             <p className="share-modal__status">{t('generating')}</p>
           )}
