@@ -10,6 +10,7 @@ import { END_GAME_LEADERS, END_GAME_STYLES, EndGameType } from './data/asset/End
 import { PORTRAIT_SOURCE_URLS } from './data/asset/PortraitAsset'
 import { MARKER_IMAGES } from './data/asset/MarkerAsset.ts'
 import { Team } from './gamelogic/enums/Team.ts'
+import { ABILITY_ASSETS } from './data/asset/AbilityAsset.ts'
 
 createRoot(document.getElementById('root')!).render(
   <SettingsProvider>
@@ -26,6 +27,7 @@ preloadImages([
   Object.values(PIECES_ASSETS[Team.Black]),
   [
     ...Object.values(MARKER_IMAGES),
+    ...Object.values(ABILITY_ASSETS),
   ],
   [
     ...Object.values(END_GAME_STYLES).flatMap((style) => [style.leaderBackground, style.side]),

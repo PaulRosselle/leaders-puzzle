@@ -1,22 +1,33 @@
 import type { PortraitAbility } from '../portrait/PortraitAbilities'
 
-/** Automatic import of the ability icons (`assets/abilities/*.webp`). */
-const files = import.meta.glob<string>('../../assets/abilities/*.webp', {
+const ABILITY_FILE_KEYS = {
+  active: 'ability_active',
+  passive: 'ability_passive',
+  special: 'ability_special',
+  leader: 'leader',
+} as const satisfies Record<PortraitAbility, string>
+
+const ABILITY_FILES = import.meta.glob<string>('../../assets/abilities/*.webp', {
   eager: true,
+  query: '?url',
   import: 'default',
 })
 
-const ABILITY_SOURCES = new Map<string, string>()
-
-for (const [path, source] of Object.entries(files)) {
-  const name = /([^/]+)\.webp$/.exec(path)?.[1]
-  if (name !== undefined) {
-    ABILITY_SOURCES.set(name, source)
-  }
+function buildAbilityAssets(): Record<PortraitAbility, string> {
+  const entries = Object.entries(ABILITY_FILE_KEYS).map(([ability, fileName]) => {
+    const path = `../../assets/abilities/${fileName}.webp`
+    const url = ABILITY_FILES[path]
+    if (url === undefined) {
+      throw new Error(`Missing ability asset: ${path}`)
+    }
+    return [ability, url]
+  })
+  return Object.fromEntries(entries) as Record<PortraitAbility, string>
 }
+
+export const ABILITY_ASSETS: Record<PortraitAbility, string> = buildAbilityAssets()
 
 /** URL of the icon (undefined if the file does not exist). */
 export function getAbilitySource(ability: PortraitAbility): string | undefined {
-  // ability_active.webp, ability_passive.webp, ability_special.webp, leader.webp
-  return ABILITY_SOURCES.get(ability === 'leader' ? 'leader' : `ability_${ability}`)
+  return ABILITY_ASSETS[ability]
 }
