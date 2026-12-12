@@ -12,6 +12,7 @@ import type { Character } from '../../gamelogic/entities/core/Character'
 import { CharacterToken } from '../CharacterToken/CharacterToken'
 import { Icon } from '../Icon/Icon'
 import { IconButton } from '../Button/Button'
+import { Tooltip } from '../Tooltip/Tooltip'
 import './HistoryPanel.css'
 
 const ABILITY_ICONS: Record<ActionAbility, string | undefined> = {
@@ -94,42 +95,52 @@ export function HistoryPanel({ actions, orientation, onRestore, onShare }: Histo
 
             return (
               <li key={index} className="history__item">
-                <button
-                  type="button"
-                  className={`history__entry${isCurrent ? ' history__entry--current' : ''}`}
-                  aria-label={label}
-                  aria-current={isCurrent ? 'step' : undefined}
-                  title={isCurrent ? `${label}\n${t('current')}` : `${label}\n${t('restore')}`}
-                  disabled={isCurrent}
-                  onClick={() => onRestore(index)}
+                {/* The vertical list is in the side panel: the tooltip goes
+                    towards the board rather than over the other entries. */}
+                <Tooltip
+                  content={{ title: label, hint: isCurrent ? t('current') : t('restore') }}
+                  accessibleName={label}
+                  placement={orientation === 'horizontal' ? 'top' : 'left'}
                 >
-                  <CharacterToken character={description.source} className="history__element" decorative />
-                  {description.ability && ABILITY_ICONS[description.ability] && (
-                    <img
-                      className="history__element history__ability"
-                      src={ABILITY_ICONS[description.ability]}
-                      alt=""
-                      draggable={false}
-                    />
+                  {(tooltipProps) => (
+                    <button
+                      {...tooltipProps}
+                      type="button"
+                      className={`history__entry${isCurrent ? ' history__entry--current' : ''}`}
+                      aria-label={label}
+                      aria-current={isCurrent ? 'step' : undefined}
+                      disabled={isCurrent}
+                      onClick={() => onRestore(index)}
+                    >
+                      <CharacterToken character={description.source} className="history__element" decorative />
+                      {description.ability && ABILITY_ICONS[description.ability] && (
+                        <img
+                          className="history__element history__ability"
+                          src={ABILITY_ICONS[description.ability]}
+                          alt=""
+                          draggable={false}
+                        />
+                      )}
+                      {description.target && (
+                        <CharacterToken character={description.target} className="history__element" decorative />
+                      )}
+                      {description.transformedInto && (
+                        <>
+                          <Icon
+                            icon={orientation === 'horizontal' ? arrowDownIcon : arrowRightIcon}
+                            className="history__arrow"
+                          />
+                          <CharacterToken character={description.transformedInto} className="history__element" decorative />
+                        </>
+                      )}
+                      {description.destination && (
+                        <span className="history__element history__destination" aria-hidden="true">
+                          {PositionLabelMapper.toLabel(description.destination)}
+                        </span>
+                      )}
+                    </button>
                   )}
-                  {description.target && (
-                    <CharacterToken character={description.target} className="history__element" decorative />
-                  )}
-                  {description.transformedInto && (
-                    <>
-                      <Icon
-                        icon={orientation === 'horizontal' ? arrowDownIcon : arrowRightIcon}
-                        className="history__arrow"
-                      />
-                      <CharacterToken character={description.transformedInto} className="history__element" decorative />
-                    </>
-                  )}
-                  {description.destination && (
-                    <span className="history__element history__destination" aria-hidden="true">
-                      {PositionLabelMapper.toLabel(description.destination)}
-                    </span>
-                  )}
-                </button>
+                </Tooltip>
               </li>
             )
           })}

@@ -7,6 +7,8 @@ import { usePuzzleNames } from '../../hooks/usePuzzleNames'
 import { IconButton } from '../Button/Button'
 import { CompletedBadge } from '../CompletedBadge/CompletedBadge'
 import { DifficultyMarkers } from '../DifficultyMarkers/DifficultyMarkers'
+import { Tooltip } from '../Tooltip/Tooltip'
+import type { TooltipContent } from '../../data/TooltipTypes'
 import './IdentityPanel.css'
 
 type IdentityPanelProps = {
@@ -37,7 +39,18 @@ export function IdentityPanel({ puzzle, objective, solved, previous, next, onSel
   const { t: tPuzzles } = useTranslation('puzzles')
   const { longName, shortName } = usePuzzleNames()
 
-  const isCommunity = puzzle?.kind === 'community'
+  // The full name (it may be cut, or shortened to "#12"), the difficulty
+  // (its label may be hidden) with the solved state of the badge, then what
+  // the button does.
+  const summaryTooltip: TooltipContent | undefined = puzzle
+    ? {
+        title: longName(puzzle),
+        hint: [
+          [tPuzzles(`difficulty.${puzzle.difficulty}`), solved ? t('solved') : null].filter(Boolean).join(' - '),
+          t('openPuzzles'),
+        ],
+      }
+    : undefined
 
   return (
     <section className="identity" aria-labelledby="identity-title">
@@ -46,7 +59,7 @@ export function IdentityPanel({ puzzle, objective, solved, previous, next, onSel
           <IconButton
             icon={chevronLeftIcon}
             label={t('previous')}
-            title={previous ? t('previousTooltip', { name: shortName(previous) }) : t('previous')}
+            tooltip={previous ? t('previousTooltip', { name: shortName(previous) }) : t('previous')}
             variant="outlined"
             className="identity__arrow identity__arrow--previous"
             disabled={previous === null}
@@ -55,52 +68,56 @@ export function IdentityPanel({ puzzle, objective, solved, previous, next, onSel
 
           <h2 className="identity__heading">
             {/* Only phrasing content in a button: spans, no paragraphs. A long
-                community name is cut: the whole name stays in the tooltip
-                (the only one: a tooltip inside the button would hide it). */}
-            <button
-              type="button"
-              className="identity__summary"
-              aria-haspopup="dialog"
-              title={isCommunity ? `${longName(puzzle)}\n${t('openPuzzlesTooltip')}` : t('openPuzzlesTooltip')}
-              onClick={onOpenPuzzles}
-            >
-              <span className="identity__title-row">
-                <span id="identity-title" className="identity__title">
-                  {/* The short form ("#12") replaces the long one in a narrow panel (see CSS). */}
-                  <span className="identity__title-long">{longName(puzzle)}</span>
-                  <span className="identity__title-short">{shortName(puzzle)}</span>
-                </span>
+                community name is cut: the whole name stays in the tooltip,
+                with the solved state of the badge (which has none of its own). */}
+            <Tooltip content={summaryTooltip} placement="bottom">
+              {(tooltipProps) => (
+                <button
+                  {...tooltipProps}
+                  type="button"
+                  className="identity__summary"
+                  aria-haspopup="dialog"
+                  onClick={onOpenPuzzles}
+                >
+                  <span className="identity__title-row">
+                    <span id="identity-title" className="identity__title">
+                      {/* The short form ("#12") replaces the long one in a narrow panel (see CSS). */}
+                      <span className="identity__title-long">{longName(puzzle)}</span>
+                      <span className="identity__title-short">{shortName(puzzle)}</span>
+                    </span>
 
-                {/* A check in a golden disc, next to the name (compact): its
-                    label is only in the tooltip and for screen readers. */}
-                {solved && <CompletedBadge className="identity__solved" label={t('solved')} />}
-              </span>
+                    {/* A check in a golden disc, next to the name (compact): its
+                        label is only in the tooltip and for screen readers. */}
+                    {solved && <CompletedBadge className="identity__solved" label={t('solved')} />}
+                  </span>
 
-              {puzzle.kind === 'community' && (
-                <span className="identity__author">{tPuzzles('by', { author: puzzle.author })}</span>
+                  {puzzle.kind === 'community' && (
+                    <span className="identity__author">{tPuzzles('by', { author: puzzle.author })}</span>
+                  )}
+
+                  <span className={`identity__difficulty identity__difficulty--${puzzle.difficulty.toLowerCase()}`}>
+                    {/* Read by screen readers instead of the short label and the markers. */}
+                    <span className="sr-only">
+                      {t('difficulty', { difficulty: tPuzzles(`difficulty.${puzzle.difficulty}`) })}
+                    </span>
+                    {/* Hidden in a very narrow panel: the markers stay (see CSS). */}
+                    <span className="identity__difficulty-label" aria-hidden="true">
+                      {tPuzzles(`difficulty.${puzzle.difficulty}`)}
+                    </span>
+                    <DifficultyMarkers difficulty={puzzle.difficulty} className="identity__markers" />
+                  </span>
+
+                  {/* What the button does, for screen readers (sighted users have the tooltip). */}
+                  <span className="sr-only">{t('openPuzzles')}</span>
+                </button>
               )}
-
-              <span className={`identity__difficulty identity__difficulty--${puzzle.difficulty.toLowerCase()}`}>
-                {/* Read by screen readers instead of the short label and the markers. */}
-                <span className="sr-only">
-                  {t('difficulty', { difficulty: tPuzzles(`difficulty.${puzzle.difficulty}`) })}
-                </span>
-                {/* Hidden in a very narrow panel: the markers stay (see CSS). */}
-                <span className="identity__difficulty-label" aria-hidden="true">
-                  {tPuzzles(`difficulty.${puzzle.difficulty}`)}
-                </span>
-                <DifficultyMarkers difficulty={puzzle.difficulty} className="identity__markers" />
-              </span>
-
-              {/* What the button does, for screen readers (sighted users have the tooltip). */}
-              <span className="sr-only">{t('openPuzzles')}</span>
-            </button>
+            </Tooltip>
           </h2>
 
           <IconButton
             icon={chevronRightIcon}
             label={t('next')}
-            title={next ? t('nextTooltip', { name: shortName(next) }) : t('next')}
+            tooltip={next ? t('nextTooltip', { name: shortName(next) }) : t('next')}
             variant="outlined"
             className="identity__arrow identity__arrow--next"
             disabled={next === null}

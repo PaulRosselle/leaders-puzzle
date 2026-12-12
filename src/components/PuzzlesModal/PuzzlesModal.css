@@ -459,11 +459,12 @@
   flex-direction: column;
   min-width: 220px;
   padding: 6px;
-  background: var(--bar-card-bg, #1e2022);
-  border: 1px solid var(--bar-area-border, #4a3d28);
-  border-radius: var(--radius-md, 12px);
-  box-shadow: 0 12px 32px rgb(0 0 0 / 0.55);
-  animation: sort-menu-in 120ms ease-out;
+  /* Same surface as the tooltips (see index.css). */
+  background: var(--popup-bg);
+  border: var(--popup-border);
+  border-radius: var(--popup-radius);
+  box-shadow: var(--popup-shadow);
+  animation: sort-menu-in var(--duration-fast) ease-out;
 }
 
 @keyframes sort-menu-in {

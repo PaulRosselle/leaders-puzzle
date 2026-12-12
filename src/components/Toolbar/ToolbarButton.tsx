@@ -1,7 +1,14 @@
 import type { Ref } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { ToolbarItem } from '../../data/ToolbarItems'
+import { useMediaQuery } from '../../hooks/useMediaQuery'
 import { Button } from '../Button/Button'
+
+/**
+ * The tooltip goes past the edge of the bar (padding + hairline, ~5px): moved
+ * away from the button so that its arrow does not cross the hairline.
+ */
+const TOOLTIP_OFFSET = 4
 
 /** Counter displayed on a button (e.g. "2/63" on the puzzles). */
 export type ToolbarBadge = {
@@ -9,6 +16,8 @@ export type ToolbarBadge = {
   text: string
   /** Read by screen readers after the name of the button. */
   label: string
+  /** Says what the counter counts, under the tooltip of the button. */
+  hint?: string
 }
 
 type ToolbarButtonProps = {
@@ -25,6 +34,9 @@ type ToolbarButtonProps = {
 export function ToolbarButton({ item, disabled = false, onClick, buttonRef, popup, badge }: ToolbarButtonProps) {
   const { t } = useTranslation('toolbar')
   const label = t(`items.${item.id}`)
+  // Vertical bar on the left in landscape, bar at the bottom in portrait
+  // (see GameLayout.css): the tooltip goes towards the board.
+  const isPortrait = useMediaQuery('(orientation: portrait)')
 
   const classes = [
     'toolbar__button',
@@ -44,7 +56,9 @@ export function ToolbarButton({ item, disabled = false, onClick, buttonRef, popu
       className={classes}
       aria-label={badge ? `${label}, ${badge.label}` : label}
       aria-current={item.current ? 'page' : undefined}
-      title={t(`tooltips.${item.id}`)}
+      tooltip={badge?.hint ? { title: t(`tooltips.${item.id}`), hint: badge.hint } : t(`tooltips.${item.id}`)}
+      tooltipPlacement={isPortrait ? 'top' : 'right'}
+      tooltipOffset={TOOLTIP_OFFSET}
       aria-haspopup={popup ? 'dialog' : undefined}
       aria-expanded={popup ? popup.expanded : undefined}
       aria-controls={popup?.expanded ? popup.controls : undefined}
