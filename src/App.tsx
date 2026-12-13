@@ -184,6 +184,7 @@ function PuzzleScreen({ rawState, onSelectPuzzle }: PuzzleScreenProps) {
   const selectedCharacterId = request?.getContext().getTargetCharacter()?.id ?? null
 
   // Pieces as displayed: the state of the context, plus the motions already played.
+  const isGameOver = gameResult !== null;
   const pieces = useMemo(() => {
     const basePieces = context
       ? context
@@ -191,7 +192,15 @@ function PuzzleScreen({ rawState, onSelectPuzzle }: PuzzleScreenProps) {
           .map((state) => createPieceData(state, state.getCharacter().id === selectedCharacterId))
       : []
 
-    return applyMotions(basePieces, motions)
+    const displayedPieces = applyMotions(basePieces, motions)
+
+    // Game over: no character can be played anymore, whatever the final context says.
+    if (!isGameOver) return displayedPieces
+    return displayedPieces.map((piece) =>
+      piece.highlightStatus === HighlightStatus.Disabled
+        ? piece
+        : { ...piece, highlightStatus: HighlightStatus.Disabled },
+    )
   }, [context, motions, selectedCharacterId])
 
   const shineIds = useMemo(
