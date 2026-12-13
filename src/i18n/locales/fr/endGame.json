@@ -7,8 +7,11 @@
     "title": "Défaite",
     "subtitle": "Votre leader a été vaincu"
   },
+  "progress": "{{completed}}/{{total}} puzzles résolus",
   "actions": {
-    "close": "Fermer",
-    "nextPuzzle": "Puzzle suivant"
+    "nextPuzzle": "Puzzle suivant",
+    "allPuzzles": "Tous les puzzles",
+    "viewBoard": "Voir le plateau",
+    "retry": "Réessayer"
   }
 }

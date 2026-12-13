@@ -7,8 +7,6 @@ import defeatQueen from '../../assets/endgame/end_game_defeat_queen.webp'
 import defeatVermilion from '../../assets/endgame/end_game_defeat_vermilion.webp'
 import victoryBg from '../../assets/endgame/end_game_victory_bg.webp'
 import defeatBg from '../../assets/endgame/end_game_defeat_bg.webp'
-import victorySide from '../../assets/endgame/end_game_victory_side.webp'
-import defeatSide from '../../assets/endgame/end_game_defeat_side.webp'
 
 export enum EndGameType {
   Victory,
@@ -18,19 +16,16 @@ export enum EndGameType {
 export type EndGameStyle = {
   color: string
   leaderBackground: string
-  side: string
 }
 
 export const END_GAME_STYLES: Record<EndGameType, EndGameStyle> = {
   [EndGameType.Victory]: {
     color: 'var(--app-golden)',
     leaderBackground: victoryBg,
-    side: victorySide,
   },
   [EndGameType.Defeat]: {
     color: 'var(--app-red)',
     leaderBackground: defeatBg,
-    side: defeatSide,
   },
 }
 

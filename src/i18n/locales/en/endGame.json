@@ -7,8 +7,11 @@
     "title": "Defeat",
     "subtitle": "Your leader has been defeated"
   },
+  "progress": "{{completed}}/{{total}} puzzles solved",
   "actions": {
-    "close": "Close",
-    "nextPuzzle": "Next puzzle"
+    "nextPuzzle": "Next puzzle",
+    "allPuzzles": "All puzzles",
+    "viewBoard": "View board",
+    "retry": "Try again"
   }
 }

@@ -132,3 +132,195 @@
     rgba(255, 255, 255, 0) 100%
   );
 }
+
+/* ---------- Defeated leader (end of the game) ---------- */
+
+/*
+ * Plays as soon as the winning move lands, over --defeat-duration (given by
+ * CharacterPiece.tsx: END_GAME_MARK_MS times the animation speed setting).
+ * Same ingredients for both results (shake, colors drained, skull, squash),
+ * opposite rhythms:
+ *  - win (opponent's leader), the blow: an immediate shock, colors out at
+ *    once, a short tight shake, an early springy skull; still from ~70%, so
+ *    that the position can be enjoyed until the modal;
+ *  - defeat (player's leader), the agony: a long, wide, sinking shake while
+ *    the colors drain, then a late heavy skull without bounce.
+ *
+ * The piece is placed by `transform` (see .cell): it only gets an offset
+ * (`translate`, which composes with it). Rotation and scales go on its inner
+ * layers, which turn around their own center.
+ */
+.character-piece--defeated {
+  animation: var(--defeat-shake) var(--defeat-shake-time) ease-in-out;
+}
+
+.character-piece--defeated-victory {
+  --defeat-color: var(--app-golden);
+  --defeat-filter: grayscale(0.8) brightness(0.5);
+  --defeat-amplitude: calc(var(--cell_size) * 0.05);
+  --defeat-shake: character-piece-defeat-shake;
+  --defeat-shake-time: calc(var(--defeat-duration, 800ms) * 0.375); /* 300ms */
+  --defeat-drain-time: calc(var(--defeat-duration, 800ms) * 0.19); /* 150ms */
+  --defeat-stamp-delay: calc(var(--defeat-duration, 800ms) * 0.375);
+  --defeat-stamp-time: calc(var(--defeat-duration, 800ms) * 0.3125); /* 250ms */
+  /* The skull lands at 40% of its fall (see its keyframes). */
+  --defeat-squash-delay: calc(var(--defeat-duration, 800ms) * 0.5);
+  --defeat-squash-time: calc(var(--defeat-duration, 800ms) * 0.15);
+}
+
+.character-piece--defeated-defeat {
+  --defeat-color: var(--app-red);
+  --defeat-filter: grayscale(0.9) brightness(0.38);
+  --defeat-amplitude: calc(var(--cell_size) * 0.11);
+  --defeat-shake: character-piece-defeat-shake-heavy;
+  --defeat-shake-time: calc(var(--defeat-duration, 800ms) * 0.6); /* 480ms */
+  --defeat-drain-time: var(--defeat-shake-time);
+  --defeat-stamp-delay: calc(var(--defeat-duration, 800ms) * 0.6);
+  --defeat-stamp-time: calc(var(--defeat-duration, 800ms) * 0.3);
+  /* The skull lands at 60% of its fall (see its keyframes). */
+  --defeat-squash-delay: calc(var(--defeat-duration, 800ms) * 0.78);
+  --defeat-squash-time: calc(var(--defeat-duration, 800ms) * 0.22);
+}
+
+.character-piece--defeated .character-piece__content,
+.character-piece--defeated .character-piece__transformed {
+  filter: var(--defeat-filter);
+}
+
+/* Win: shock (scale), then wobble, colors out at once, squash under the skull. */
+.character-piece--defeated-victory .character-piece__content,
+.character-piece--defeated-victory .character-piece__transformed {
+  animation:
+    character-piece-defeat-shock calc(var(--defeat-duration, 800ms) * 0.15) ease-out,
+    character-piece-defeat-wobble var(--defeat-shake-time) ease-in-out,
+    character-piece-defeat-drain var(--defeat-drain-time) ease-out backwards,
+    character-piece-defeat-squash var(--defeat-squash-time) ease-out var(--defeat-squash-delay);
+}
+
+/* Defeat: wide wobble while the colors drain, deep squash under the skull. */
+.character-piece--defeated-defeat .character-piece__content,
+.character-piece--defeated-defeat .character-piece__transformed {
+  animation:
+    character-piece-defeat-wobble-heavy var(--defeat-shake-time) ease-in-out,
+    character-piece-defeat-drain var(--defeat-drain-time) ease-in backwards,
+    character-piece-defeat-squash-heavy var(--defeat-squash-time) ease-out var(--defeat-squash-delay);
+}
+
+/* Win: the blow lands. */
+@keyframes character-piece-defeat-shock {
+  50% { scale: 1.12; }
+}
+
+/* Win: three quick, tight swings. */
+@keyframes character-piece-defeat-shake {
+  15% { translate: calc(var(--defeat-amplitude) * -1) 0; }
+  35% { translate: var(--defeat-amplitude) 0; }
+  55% { translate: calc(var(--defeat-amplitude) * -0.6) 0; }
+  75% { translate: calc(var(--defeat-amplitude) * 0.3) 0; }
+}
+
+@keyframes character-piece-defeat-wobble {
+  15% { rotate: -6deg; }
+  35% { rotate: 5deg; }
+  55% { rotate: -3deg; }
+  75% { rotate: 1.5deg; }
+}
+
+/* Defeat: fewer, wider swings, while the piece sinks a little. */
+@keyframes character-piece-defeat-shake-heavy {
+  15% { translate: calc(var(--defeat-amplitude) * -1) calc(var(--defeat-amplitude) * 0.2); }
+  38% { translate: calc(var(--defeat-amplitude) * 0.8) calc(var(--defeat-amplitude) * 0.4); }
+  60% { translate: calc(var(--defeat-amplitude) * -0.5) calc(var(--defeat-amplitude) * 0.5); }
+  80% { translate: calc(var(--defeat-amplitude) * 0.2) calc(var(--defeat-amplitude) * 0.3); }
+}
+
+@keyframes character-piece-defeat-wobble-heavy {
+  15% { rotate: -11deg; }
+  38% { rotate: 8deg; }
+  60% { rotate: -5deg; }
+  80% { rotate: 2deg; }
+}
+
+/* Colors drained (towards --defeat-filter). */
+@keyframes character-piece-defeat-drain {
+  from { filter: none; }
+}
+
+/* The piece takes the blow of the skull. */
+@keyframes character-piece-defeat-squash {
+  35% { scale: 0.94; }
+}
+
+@keyframes character-piece-defeat-squash-heavy {
+  40% { scale: 0.86; }
+}
+
+.character-piece__defeat {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  color: var(--defeat-color);
+  filter: drop-shadow(0 0 calc(var(--cell_size) * 0.04) rgb(0 0 0 / 0.7));
+}
+
+.character-piece--defeated-victory .character-piece__defeat {
+  animation: character-piece-defeat-stamp var(--defeat-stamp-time) var(--defeat-stamp-delay) backwards;
+}
+
+.character-piece--defeated-defeat .character-piece__defeat {
+  animation: character-piece-defeat-stamp-heavy var(--defeat-stamp-time) cubic-bezier(0.5, 0, 0.75, 0)
+    var(--defeat-stamp-delay) backwards;
+}
+
+.character-piece__defeat-icon {
+  --icon-size: calc(var(--cell_size) * 0.5);
+}
+
+/* Win: springs in (too small, too big, settled). */
+@keyframes character-piece-defeat-stamp {
+  0% {
+    opacity: 0;
+    transform: scale(1.6);
+    animation-timing-function: cubic-bezier(0.5, 0, 0.75, 0);
+  }
+  40% {
+    opacity: 1;
+    transform: scale(0.85);
+    animation-timing-function: ease-out;
+  }
+  70% {
+    transform: scale(1.08);
+    animation-timing-function: ease-in-out;
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* Defeat: bigger and heavier, no bounce. */
+@keyframes character-piece-defeat-stamp-heavy {
+  0% {
+    opacity: 0;
+    transform: scale(2.2);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .character-piece--defeated,
+  .character-piece--defeated .character-piece__content,
+  .character-piece--defeated .character-piece__transformed,
+  .character-piece__defeat {
+    animation: none;
+  }
+}

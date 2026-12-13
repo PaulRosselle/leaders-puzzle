@@ -4,7 +4,7 @@ import type { PieceData } from '../../data/PieceData'
 import { positionKey } from '../../utils/positionKey'
 import type { InteractionTarget } from '../../gamelogic/entities/interactions/InteractionTarget'
 import { Cell } from '../Cell/Cell'
-import { CharacterPiece } from '../CharacterPiece/CharacterPiece'
+import { CharacterPiece, type PieceDefeat } from '../CharacterPiece/CharacterPiece'
 import { Marker } from '../Marker/Marker'
 import './Board.css'
 import { PositionLabelMapper } from '../../data/parser/PositionLabelMapper'
@@ -26,6 +26,8 @@ type BoardProps = {
   onCharacterLongPress: (piece: PieceData) => void
   showCoordinates: boolean
   highlightColor: HighlightColor
+  /** Leader defeated at the end of the game (marked with a skull), if any. */
+  defeatedPiece?: (PieceDefeat & { id: string }) | null
   children?: ReactNode
 }
 
@@ -39,6 +41,7 @@ export function Board({
   onCharacterLongPress,
   showCoordinates,
   highlightColor,
+  defeatedPiece = null,
   children,
 }: BoardProps) {
   const markedPositions = useMemo(
@@ -78,6 +81,7 @@ export function Board({
               target={targetsByPosition.get(positionKey(piece.position))}
               onSelectTarget={onSelectTarget}
               onLongPress={onCharacterLongPress}
+              defeat={defeatedPiece?.id === piece.id ? defeatedPiece : undefined}
             />
           )
         })}
