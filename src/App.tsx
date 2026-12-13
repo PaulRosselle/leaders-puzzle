@@ -43,7 +43,7 @@ import { useTranslation } from 'react-i18next'
 import { findPlayerLeader } from './utils/findPlayerLeader'
 import { PuzzleLoader } from './data/puzzle/PuzzleLoader'
 import { PuzzleErrorModal } from './components/PuzzleErrorModal/PuzzleErrorModal'
-import { getAdjacentPuzzle, getNextPuzzle, type Puzzle } from './data/puzzle/Puzzle'
+import { getAdjacentPuzzle, type Puzzle } from './data/puzzle/Puzzle'
 import { getPuzzleObjective } from './data/puzzle/PuzzleObjective'
 import { countCompletedPuzzles, loadCompletedPuzzles } from './data/puzzle/CompletedPuzzles'
 import { useRestartShortcut } from './hooks/useRestartShortcut'
@@ -107,12 +107,9 @@ function PuzzleScreen({ rawState, onSelectPuzzle }: PuzzleScreenProps) {
   // Navigation inside the list of the current puzzle (official or community),
   // in the order chosen for that list (see getPuzzleSequence).
   const { officialPuzzleSort, communityPuzzleSort } = settings
-  const nextPuzzle = useMemo(
-    () => (puzzle ? getNextPuzzle(puzzle, { officialPuzzleSort, communityPuzzleSort }) : null),
-    [puzzle, officialPuzzleSort, communityPuzzleSort],
-  )
 
-  // Arrows of the identity panel: same order as the list, no loop.
+  // Arrows of the identity panel and "next puzzle" of the end of game modal:
+  // same order as the list, no loop (nothing after the last one).
   const previousPuzzle = useMemo(
     () => (puzzle ? getAdjacentPuzzle(puzzle, { officialPuzzleSort, communityPuzzleSort }, -1) : null),
     [puzzle, officialPuzzleSort, communityPuzzleSort],
@@ -346,7 +343,7 @@ function PuzzleScreen({ rawState, onSelectPuzzle }: PuzzleScreenProps) {
           leaderImage={endGameAssets.ready ? endGameAssets.leaderImage : undefined}
           progress={gameResult.playerWon && puzzle !== null ? progress : null}
           timeScale={timeScale}
-          onNextPuzzle={gameResult.playerWon && nextPuzzle ? () => onSelectPuzzle(nextPuzzle.data) : undefined}
+          onNextPuzzle={gameResult.playerWon && followingPuzzle ? () => onSelectPuzzle(followingPuzzle.data) : undefined}
           // Opened once the modal is gone, so that the list gives the focus back to the board.
           onAllPuzzles={() => window.setTimeout(() => setPuzzlesOpen(true))}
           onRetry={gameResult.playerWon ? undefined : restart}
