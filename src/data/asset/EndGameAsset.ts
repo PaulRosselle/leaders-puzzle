@@ -1,12 +1,7 @@
 import { CharacterType } from '../../gamelogic/enums/CharacterType'
-import victoryKing from '../../assets/endgame/end_game_victory_king.webp'
-import victoryQueen from '../../assets/endgame/end_game_victory_queen.webp'
-import victoryVermilion from '../../assets/endgame/end_game_victory_vermilion.webp'
-import defeatKing from '../../assets/endgame/end_game_defeat_king.webp'
-import defeatQueen from '../../assets/endgame/end_game_defeat_queen.webp'
-import defeatVermilion from '../../assets/endgame/end_game_defeat_vermilion.webp'
-import victoryBg from '../../assets/endgame/end_game_victory_bg.webp'
-import defeatBg from '../../assets/endgame/end_game_defeat_bg.webp'
+import king from '../../assets/endgame/end_game_king.webp'
+import queen from '../../assets/endgame/end_game_queen.webp'
+import vermilion from '../../assets/endgame/end_game_vermilion.webp'
 
 export enum EndGameType {
   Victory,
@@ -15,30 +10,24 @@ export enum EndGameType {
 
 export type EndGameStyle = {
   color: string
-  leaderBackground: string
 }
 
 export const END_GAME_STYLES: Record<EndGameType, EndGameStyle> = {
   [EndGameType.Victory]: {
     color: 'var(--app-golden)',
-    leaderBackground: victoryBg,
   },
   [EndGameType.Defeat]: {
     color: 'var(--app-red)',
-    leaderBackground: defeatBg,
   },
 }
 
-/** Leader illustration, by end type and leader character type. */
-export const END_GAME_LEADERS: Record<EndGameType, Partial<Record<CharacterType, string>>> = {
-  [EndGameType.Victory]: {
-    [CharacterType.LeaderKing]: victoryKing,
-    [CharacterType.LeaderQueen]: victoryQueen,
-    [CharacterType.LeaderVermilion]: victoryVermilion,
-  },
-  [EndGameType.Defeat]: {
-    [CharacterType.LeaderKing]: defeatKing,
-    [CharacterType.LeaderQueen]: defeatQueen,
-    [CharacterType.LeaderVermilion]: defeatVermilion,
-  },
+/**
+ * Leader illustration, in shades of gray: the end of game modal colors it for
+ * the result (see EndGameFilters), so one image serves both, and it can be
+ * loaded before the result is known.
+ */
+export const END_GAME_LEADERS: Partial<Record<CharacterType, string>> = {
+  [CharacterType.LeaderKing]: king,
+  [CharacterType.LeaderQueen]: queen,
+  [CharacterType.LeaderVermilion]: vermilion,
 }

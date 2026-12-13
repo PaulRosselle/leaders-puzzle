@@ -2,11 +2,13 @@
  * End of game modal. Same veil as `Modal` (--modal-scrim) and same panel as
  * `.modal__panel`, in the color of the result (--end-color: gold for a win,
  * red for a defeat). The illustration of the leader rises from the card: the
- * card hides the bottom edge of the image.
+ * card hides the bottom edge of the image. It is in shades of gray, colored for
+ * the result by an SVG filter (EndGameFilters), in front of the emblem (SVG,
+ * EndGameEmblem) painted with --end-color.
  *
  * Entrance: the whole modal bounces after a win, falls heavily after a defeat.
- * On a phone held upright, the card slides up and only the leader bounces (win)
- * or sinks into the card (defeat).
+ * On a phone held upright, the card slides up and only the illustration bounces
+ * (win) or sinks into the card (defeat).
  *
  * Every duration is multiplied by --end-game-time (animation speed setting,
  * given by EndGameModal.tsx).
@@ -123,25 +125,51 @@
 }
 
 .end-game__hero {
+  position: relative; /* Holds the emblem, behind the leader. */
   flex: none;
   height: var(--hero-height);
   /* The card covers the bottom of the image, cut straight. */
   margin-bottom: calc(var(--hero-height) * -0.06);
   pointer-events: none;
+  /* Softens the leader and the emblem together. */
+  filter: brightness(0.95) saturate(0.9);
+}
+
+/* Only holds the filters (see EndGameFilters): takes no room. */
+.end-game__filters {
+  position: absolute;
+}
+
+/* The box of the leader image (same proportions as the emblem drawing). */
+.end-game__emblem {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  color: var(--end-color);
+  /* Soft shadow around the lines, proportional to the illustration (as in the
+     drawing of the artist). The relief of the lines is in the SVG. */
+  filter: drop-shadow(0 0 calc(var(--hero-height) * 0.02) rgb(0 0 0 / 0.9));
 }
 
 .end-game__leader {
+  position: relative; /* In front of the emblem. */
   display: block;
   height: 100%;
   width: auto;
   object-fit: contain;
   object-position: bottom;
-  background-size: contain;
-  background-repeat: no-repeat;
-  background-position: center bottom;
-  filter: brightness(0.95) saturate(0.9);
   user-select: none;
   -webkit-user-drag: none;
+}
+
+/* Colors of the result (gradient map, see EndGameFilters). */
+.end-game--victory .end-game__leader {
+  filter: url(#end-game-tint-victory);
+}
+
+.end-game--defeat .end-game__leader {
+  filter: url(#end-game-tint-defeat);
 }
 
 .end-game__card {
@@ -289,14 +317,14 @@
     animation: end-game-slide-in calc(300ms * var(--end-game-time)) cubic-bezier(0.2, 0.8, 0.2, 1) both;
   }
 
-  /* ...only the leader bounces (win), from its base... */
-  .end-game--victory.end-game--showing .end-game__leader {
+  /* ...only the illustration bounces (win), from its base... */
+  .end-game--victory.end-game--showing .end-game__hero {
     transform-origin: center bottom;
     animation: end-game-leader-bounce var(--end-game-enter) both;
   }
 
   /* ...or sinks slowly into the card (defeat). */
-  .end-game--defeat.end-game--showing .end-game__leader {
+  .end-game--defeat.end-game--showing .end-game__hero {
     animation: end-game-leader-sink var(--end-game-enter) cubic-bezier(0.5, 0, 0.3, 1) both;
   }
 

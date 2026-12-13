@@ -14,6 +14,8 @@ import { HighlightStatus } from './data/highlight/HighlightStatus'
 import { EndGameModal } from './components/EndGameModal/EndGameModal'
 import { EndGameSkipLayer } from './components/EndGameModal/EndGameSkipLayer'
 import { useEndGameSequence } from './hooks/useEndGameSequence'
+import { useEndGameAssets } from './hooks/useEndGameAssets'
+import { useGameAssets } from './hooks/useGameAssets'
 import { findDefeatedLeaderId } from './utils/findDefeatedLeader'
 import { useMediaQuery } from './hooks/useMediaQuery'
 import { Toolbar } from './components/Toolbar/Toolbar'
@@ -233,8 +235,12 @@ function PuzzleScreen({ rawState, onSelectPuzzle }: PuzzleScreenProps) {
   // (beat), then the modal. A new result (undo, restart) starts it again.
   const timeScale = getAnimationDurationMultiplier(settings.animationSpeed)
   const reducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)')
-  const endGame = useEndGameSequence(gameResult, { timeScale, reducedMotion })
+  // Images of the characters of this game, the end of game illustration
+  // included: loaded from the start of the game, so the modal never waits.
+  useGameAssets(context)
   const playerLeader = useMemo(() => findPlayerLeader(context), [context])
+  const endGameAssets = useEndGameAssets(playerLeader)
+  const endGame = useEndGameSequence(gameResult, { timeScale, reducedMotion, ready: endGameAssets.ready })
 
   // Leader of the losing team, marked with a skull (special victories included).
   const defeatedPiece = useMemo(() => {
@@ -332,11 +338,12 @@ function PuzzleScreen({ rawState, onSelectPuzzle }: PuzzleScreenProps) {
       {puzzleCheck.status === 'invalid' && puzzleErrorsOpen && (
         <PuzzleErrorModal errors={puzzleCheck.errors} onClose={() => setPuzzleErrorsOpen(false)} />
       )}
-      {endGame.phase === 'beat' && <EndGameSkipLayer onSkip={endGame.skip} />}
+      {(endGame.phase === 'beat' || endGame.phase === 'waiting') && <EndGameSkipLayer onSkip={endGame.skip} />}
       {gameResult !== null && endGame.phase === 'panel' && (
         <EndGameModal
           playerWon={gameResult.playerWon}
-          leader={playerLeader}
+          // Opened without waiting any longer: no illustration rather than a late one.
+          leaderImage={endGameAssets.ready ? endGameAssets.leaderImage : undefined}
           progress={gameResult.playerWon && puzzle !== null ? progress : null}
           timeScale={timeScale}
           onNextPuzzle={gameResult.playerWon && nextPuzzle ? () => onSelectPuzzle(nextPuzzle.data) : undefined}

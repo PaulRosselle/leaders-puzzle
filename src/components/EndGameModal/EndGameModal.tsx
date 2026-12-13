@@ -1,13 +1,14 @@
 import { useEffect, useRef, useState } from 'react'
 import type { AnimationEvent, CSSProperties, KeyboardEvent, MouseEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import { END_GAME_LEADERS, END_GAME_STYLES, EndGameType } from '../../data/asset/EndGameAsset'
-import type { CharacterType } from '../../gamelogic/enums/CharacterType'
+import { END_GAME_STYLES, EndGameType } from '../../data/asset/EndGameAsset'
 import { useBackButton } from '../../hooks/useBackButton'
 import { useRestoreFocus } from '../../hooks/useRestoreFocus'
 import { trapTab } from '../../utils/focusTrap'
 import { Button } from '../Button/Button'
 import { CompletedBadge } from '../CompletedBadge/CompletedBadge'
+import { EndGameEmblem } from './EndGameEmblem'
+import { EndGameFilters } from './EndGameFilters'
 import gridIcon from '../../assets/icons/grid.svg'
 import restartIcon from '../../assets/icons/restart.svg'
 import './EndGameModal.css'
@@ -26,8 +27,12 @@ export type EndGameProgress = { readonly completed: number; readonly total: numb
 
 type EndGameModalProps = {
   playerWon: boolean
-  /** Leader of the player (null if not found). */
-  leader: CharacterType | null
+  /**
+   * Illustration of the leader of the player, in shades of gray (see
+   * useEndGameAssets). Read once: given only if already decoded, so that it
+   * never appears after the modal (undefined: no illustration).
+   */
+  leaderImage: string | undefined
   /** Progress of the list of the puzzle, after a win only (null otherwise). */
   progress: EndGameProgress | null
   /** Multiplier of the durations (animation speed setting). */
@@ -55,7 +60,7 @@ const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: r
  */
 export function EndGameModal({
   playerWon,
-  leader,
+  leaderImage: initialLeaderImage,
   progress,
   timeScale,
   onNextPuzzle,
@@ -65,6 +70,8 @@ export function EndGameModal({
 }: EndGameModalProps) {
   const { t } = useTranslation('endGame')
   const [reducedMotion] = useState(prefersReducedMotion)
+  // Kept as given at the opening: an illustration ready later would appear late.
+  const [leaderImage] = useState(initialLeaderImage)
   // No opening animation with reduced motion: animationend would never fire.
   const [phase, setPhase] = useState<Phase>(reducedMotion ? 'shown' : 'showing')
   const dialogRef = useRef<HTMLDivElement>(null)
@@ -93,7 +100,6 @@ export function EndGameModal({
   const resultKey = playerWon ? 'victory' : 'defeat'
   const type = playerWon ? EndGameType.Victory : EndGameType.Defeat
   const style = END_GAME_STYLES[type]
-  const leaderImage = leader !== null ? END_GAME_LEADERS[type][leader] : undefined
 
   // Main action first. Without a next puzzle, the list of the puzzles takes its place.
   const allPuzzles: EndGameAction = { key: 'allPuzzles', icon: gridIcon, run: () => close(onAllPuzzles) }
@@ -161,12 +167,9 @@ export function EndGameModal({
       <div className="end-game__dialog" onClick={handleVeilClick}>
         {leaderImage !== undefined && (
           <div className="end-game__hero">
-            <img
-              className="end-game__leader"
-              src={leaderImage}
-              alt=""
-              style={{ backgroundImage: `url(${style.leaderBackground})` }}
-            />
+            <EndGameFilters />
+            <EndGameEmblem className="end-game__emblem" />
+            <img className="end-game__leader" src={leaderImage} alt="" />
           </div>
         )}
 
