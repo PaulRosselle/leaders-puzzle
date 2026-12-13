@@ -111,6 +111,14 @@ export function SortMenu<T extends Sort>({ value, options, onChange }: SortMenuP
         aria-controls={open ? menuId : undefined}
         aria-label={buttonLabel}
         aria-describedby={triggerProps['aria-describedby']}
+        // The long press of the tooltip (touch screen), and the click that ends it.
+        onPointerDown={triggerProps.onPointerDown}
+        onPointerMove={triggerProps.onPointerMove}
+        onPointerUp={triggerProps.onPointerUp}
+        onPointerCancel={triggerProps.onPointerCancel}
+        onContextMenu={triggerProps.onContextMenu}
+        onClickCapture={triggerProps.onClickCapture}
+        data-tooltip-trigger={triggerProps['data-tooltip-trigger']}
         onClick={() => setOpen((wasOpen) => !wasOpen)}
         onKeyDown={handleButtonKeyDown}
       >

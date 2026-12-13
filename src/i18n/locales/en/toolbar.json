@@ -10,13 +10,17 @@
     "more": "More"
   },
   "tooltips": {
-    "restart": "Restart (Ctrl+R)",
-    "undo": "Undo (Ctrl+Z)",
+    "restart": "Restart",
+    "undo": "Undo",
     "grid": "Puzzle list",
     "import": "Import a puzzle",
     "edit": "Open in the editor",
     "settings": "Settings",
     "more": "History and tools"
+  },
+  "shortcuts": {
+    "restart": "Ctrl+R",
+    "undo": "Ctrl+Z"
   },
   "close": "Close"
 }

@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import restartIcon from '../../assets/icons/restart.svg'
 import undoIcon from '../../assets/icons/undo.svg'
 import { Button } from '../Button/Button'
+import { CharacterHint } from '../CharacterHint/CharacterHint'
 import './InfoPanel.css'
 
 type InfoPanelProps = {
@@ -19,8 +20,8 @@ type InfoPanelProps = {
 /**
  * Second information zone: side panel in landscape, top bar in portrait.
  * In portrait, only the identity is displayed: the actions are in the toolbar
- * at the bottom (see Toolbar), the history is in the "more" sheet. The
- * switch is done in CSS.
+ * at the bottom (see Toolbar), the history and the hint about the characters
+ * are in the "more" sheet. The switch is done in CSS.
  */
 export function InfoPanel({ identity, history, onRestart, onUndo, canRestart, canUndo }: InfoPanelProps) {
   const { t } = useTranslation('infoPanel')
@@ -30,13 +31,14 @@ export function InfoPanel({ identity, history, onRestart, onUndo, canRestart, ca
     <aside className="info-panel" aria-label={t('label')}>
       {identity}
       <div className="info-panel__history">{history}</div>
+      <CharacterHint className="info-panel__hint" />
 
       {/* Always stacked: restart on top, undo (the most used) at the bottom. */}
       <div className="info-panel__actions">
         <Button
           icon={restartIcon}
           variant="secondary"
-          tooltip={tToolbar('tooltips.restart')}
+          tooltip={{ title: tToolbar('tooltips.restart'), shortcut: tToolbar('shortcuts.restart') }}
           disabled={!canRestart}
           onClick={onRestart}
         >
@@ -45,7 +47,7 @@ export function InfoPanel({ identity, history, onRestart, onUndo, canRestart, ca
         <Button
           icon={undoIcon}
           variant="primary"
-          tooltip={tToolbar('tooltips.undo')}
+          tooltip={{ title: tToolbar('tooltips.undo'), shortcut: tToolbar('shortcuts.undo') }}
           disabled={!canUndo}
           onClick={onUndo}
         >

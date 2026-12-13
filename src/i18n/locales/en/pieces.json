@@ -8,6 +8,10 @@
     "selected": "Selected"
   },
   "defeated": "Defeated leader",
+  "descriptionHint": {
+    "pointer": "Right-click or long press a character to see its description.",
+    "touch": "Long press a character to see its description."
+  },
   "characters": {
     "acrobat": {
       "name": "Acrobat"

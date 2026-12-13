@@ -126,3 +126,13 @@
     animation: none;
   }
 }
+
+/* ---------- Trigger ---------- */
+
+/* A long press opens the tooltip on a touch screen (see useTooltip): it must
+   neither select the text of the trigger nor open the callout of iOS. */
+[data-tooltip-trigger] {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
