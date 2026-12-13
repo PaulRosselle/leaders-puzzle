@@ -45,11 +45,3 @@ export function getAdjacentPuzzle(current: Puzzle, settings: SortSettings, offse
   if (index === -1) return null
   return sequence[index + offset] ?? null
 }
-
-/** Puzzle after the current one, in its own list; back to the first one after the last one. */
-export function getNextPuzzle(current: Puzzle, settings: SortSettings): Puzzle | null {
-  const sequence = getPuzzleSequence(current.kind, settings)
-  const index = sequence.findIndex((puzzle) => isSamePuzzle(puzzle, current))
-  if (index === -1 || sequence.length < 2) return null
-  return sequence[(index + 1) % sequence.length]
-}
