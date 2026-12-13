@@ -1,3 +1,12 @@
+/* ---------- Hint about the characters (see CharacterHint) ---------- */
+
+/* A caption of the history rather than a section: a little closer to its
+   neighbours than the sections of the sheet are to each other (12px, as in
+   the side panel in landscape, instead of 16px). */
+.more-sheet__hint {
+  margin-block: calc(-1 * var(--space-1));
+}
+
 /* ---------- Actions: a grid of tiles (icon + label: these icons are less
    common than the ones of the toolbar) ---------- */
 
@@ -75,6 +84,7 @@
 
 /* Their own height: the sheet scrolls rather than squeezing them. */
 .more-sheet__grid,
+.more-sheet__hint,
 .bottom-sheet .history {
   flex: none;
 }

@@ -54,6 +54,13 @@ export const TOOLBAR_ITEMS: readonly ToolbarItem[] = [
   { id: 'more', icon: moreIcon, group: 'end', visibleOn: 'portrait' },
 ]
 
+/** Items with a keyboard shortcut: its label is in the translations (`toolbar.shortcuts.<id>`). */
+export type ToolbarShortcutId = Extract<ToolbarItemId, 'restart' | 'undo'>
+
+export function hasShortcut(id: ToolbarItemId): id is ToolbarShortcutId {
+  return id === 'restart' || id === 'undo'
+}
+
 /**
  * Items of the "more" sheet (see MoreSheet): the ones that are hidden from the
  * toolbar in the portrait layout (they are directly in the toolbar in landscape).

@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { MORE_MENU_ITEMS, type ToolbarItem, type ToolbarItemId } from '../../data/ToolbarItems'
 import type { Action } from '../../gamelogic/entities/actions/Action'
 import { BottomSheet } from '../BottomSheet/BottomSheet'
+import { CharacterHint } from '../CharacterHint/CharacterHint'
 import { HistoryPanel } from '../HistoryPanel/HistoryPanel'
 import { Icon } from '../Icon/Icon'
 import { Tooltip } from '../Tooltip/Tooltip'
@@ -21,8 +22,9 @@ type MoreSheetProps = {
 }
 
 /**
- * Content of the "more" button (portrait only): the history, then the
- * actions that are in the toolbar in landscape.
+ * Content of the "more" button (portrait only): the history, the hint about
+ * the characters (as in the side panel in landscape), then the actions that
+ * are in the toolbar in landscape.
  */
 export function MoreSheet({ actions, disabled, onClose, onSelectItem, onRestore, onShare }: MoreSheetProps) {
   const { t } = useTranslation('toolbar')
@@ -44,6 +46,8 @@ export function MoreSheet({ actions, disabled, onClose, onSelectItem, onRestore,
       </h2>
 
       <HistoryPanel actions={actions} orientation="horizontal" onRestore={onRestore} onShare={onShare} />
+
+      <CharacterHint className="more-sheet__hint" />
 
       <div className="more-sheet__grid">
         {MORE_MENU_ITEMS.map((item) => (

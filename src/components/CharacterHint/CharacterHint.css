@@ -1,0 +1,22 @@
+/*
+ * A discreet indication, in the style of the team line of the objective
+ * (see .identity__team): small body text, in grey. Its text is aligned with
+ * the content of the history card above it (padding + hairline).
+ */
+.character-hint {
+  --icon-size: 16px;
+
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  padding-inline: calc(var(--space-3) + 1px);
+  font-family: var(--font-body);
+  font-size: var(--body-sm);
+  line-height: 1.3;
+  color: var(--text-2);
+}
+
+/* On two lines, the icon stays with the first one. */
+.character-hint__icon {
+  margin-top: calc((1lh - var(--icon-size)) / 2);
+}

@@ -24,6 +24,13 @@
   flex: 1;
 }
 
+/* ---------- Hint about the characters (see CharacterHint) ---------- */
+
+/* Its own height: the history shrinks rather than it. */
+.info-panel__hint {
+  flex: none;
+}
+
 /* ---------- Actions: always stacked ---------- */
 
 .info-panel__actions {
@@ -57,8 +64,9 @@
     border-bottom: 1px solid var(--bar-hairline);
   }
 
-  /* The history is in the "more" sheet, the actions are in the toolbar. */
+  /* The history and the hint are in the "more" sheet, the actions are in the toolbar. */
   .info-panel__history,
+  .info-panel__hint,
   .info-panel__actions {
     display: none;
   }

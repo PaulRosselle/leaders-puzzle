@@ -1,6 +1,6 @@
 import type { Ref } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { ToolbarItem } from '../../data/ToolbarItems'
+import { hasShortcut, type ToolbarItem } from '../../data/ToolbarItems'
 import { useMediaQuery } from '../../hooks/useMediaQuery'
 import { Button } from '../Button/Button'
 
@@ -56,7 +56,11 @@ export function ToolbarButton({ item, disabled = false, onClick, buttonRef, popu
       className={classes}
       aria-label={badge ? `${label}, ${badge.label}` : label}
       aria-current={item.current ? 'page' : undefined}
-      tooltip={badge?.hint ? { title: t(`tooltips.${item.id}`), hint: badge.hint } : t(`tooltips.${item.id}`)}
+      tooltip={{
+        title: t(`tooltips.${item.id}`),
+        hint: badge?.hint,
+        shortcut: hasShortcut(item.id) ? t(`shortcuts.${item.id}`) : undefined,
+      }}
       tooltipPlacement={isPortrait ? 'top' : 'right'}
       tooltipOffset={TOOLTIP_OFFSET}
       aria-haspopup={popup ? 'dialog' : undefined}
