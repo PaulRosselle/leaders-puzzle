@@ -12,6 +12,20 @@ import { useLongPress } from '../../hooks/useLongPress'
 import type { HighlightColor } from '../../data/highlight/HighlightColor'
 import type { Character } from '../../gamelogic/entities/core/Character'
 import type { InteractionTarget } from '../../gamelogic/entities/interactions/InteractionTarget'
+import { Icon } from '../Icon/Icon'
+import skullIcon from '../../assets/icons/skull.svg'
+import { END_GAME_MARK_MS } from '../../hooks/useEndGameSequence'
+
+/**
+ * Mark of the leader defeated at the end of the game: the piece shakes and
+ * darkens, then a skull falls on it (bone colored after a win, red after a
+ * defeat). See CharacterPiece.css.
+ */
+export type PieceDefeat = {
+  tone: 'victory' | 'defeat'
+  /** Multiplier of the durations (animation speed setting). */
+  timeScale: number
+}
 
 type CharacterPieceProps = {
   piece: PieceData
@@ -22,9 +36,11 @@ type CharacterPieceProps = {
   onSelectTarget: (target: InteractionTarget) => void
   /** Called after a long press (or a right click) on the piece. */
   onLongPress: (piece: PieceData) => void
+  /** Set on the defeated leader once the game is over. */
+  defeat?: PieceDefeat
 }
 
-function CharacterPieceView({ piece, highlightColor, target, onSelectTarget, onLongPress }: CharacterPieceProps) {
+function CharacterPieceView({ piece, highlightColor, target, onSelectTarget, onLongPress, defeat }: CharacterPieceProps) {
   const { t } = useTranslation('pieces')
   const { character, team, position, highlightStatus, transformedCharacter } = piece
   const isHighlighted = highlightStatus !== HighlightStatus.Disabled
@@ -58,9 +74,10 @@ function CharacterPieceView({ piece, highlightColor, target, onSelectTarget, onL
     <div
       className={`character-piece cell
         ${isTargetable ? 'character-piece--targetable' : ''}
-        ${isHighlighted || isAnimated ? 'character-piece--highlighted' : ''}`}
+        ${isHighlighted || isAnimated ? 'character-piece--highlighted' : ''}
+        ${defeat ? `character-piece--defeated character-piece--defeated-${defeat.tone}` : ''}`}
       data-piece-id={piece.id}
-      style={cellStyle(position)}
+      style={defeat ? { ...cellStyle(position), '--defeat-duration': `${END_GAME_MARK_MS * defeat.timeScale}ms` } as React.CSSProperties : cellStyle(position)}
       {...longPressHandlers}
       onClick={handleClick}
     >
@@ -85,6 +102,12 @@ function CharacterPieceView({ piece, highlightColor, target, onSelectTarget, onL
       {isHighlighted && (
         <div className="character-piece__shine">
           <span className="character-piece__shine-band" />
+        </div>
+      )}
+      {defeat && (
+        // Played once, when the mark appears (see CharacterPiece.css).
+        <div className="character-piece__defeat" role="img" aria-label={t('defeated')}>
+          <Icon icon={skullIcon} className="character-piece__defeat-icon" />
         </div>
       )}
       {transformedCharacter !== null && (
@@ -121,6 +144,8 @@ function areEqual(previous: CharacterPieceProps, next: CharacterPieceProps): boo
     previous.highlightColor === next.highlightColor &&
     previous.onSelectTarget === next.onSelectTarget &&
     previous.onLongPress === next.onLongPress &&
+    previous.defeat?.tone === next.defeat?.tone &&
+    previous.defeat?.timeScale === next.defeat?.timeScale &&
     a.id === b.id &&
     a.character === b.character &&
     a.team === b.team &&

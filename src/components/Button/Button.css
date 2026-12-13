@@ -2,6 +2,12 @@
  * The only button style of the bars. A component can still adjust it through
  * the custom properties below (e.g. the toolbar shrinks its buttons when the
  * screen is zoomed), never by redefining colors.
+ *
+ * Only exception: a context with its own color (the end of game modal after a
+ * defeat) sets --ui-button-accent and --ui-button-on-accent on a parent. They
+ * replace the gold of the primary and secondary buttons, and of the focus.
+ * Never declared here (a declaration would hide the one of the parent): read
+ * with their fallback.
  */
 .ui-button {
   --ui-button-height: var(--control-md);
@@ -45,7 +51,7 @@
 }
 
 .ui-button:focus-visible {
-  outline: 2px solid var(--bar-focus);
+  outline: 2px solid var(--ui-button-accent, var(--bar-focus));
   outline-offset: 2px;
 }
 
@@ -115,13 +121,13 @@
 
 /* Secondary: golden outline. */
 .ui-button--secondary {
-  border-color: var(--app-golden);
-  color: var(--app-golden);
+  border-color: var(--ui-button-accent, var(--app-golden));
+  color: var(--ui-button-accent, var(--app-golden));
 }
 
 @media (hover: hover) {
   .ui-button--secondary:not(:disabled):hover {
-    background: color-mix(in srgb, var(--app-golden) 12%, transparent);
+    background: color-mix(in srgb, var(--ui-button-accent, var(--app-golden)) 12%, transparent);
   }
 }
 
@@ -132,9 +138,9 @@
 
 /* Primary: filled in gold. */
 .ui-button--primary {
-  border-color: var(--app-golden);
-  background: var(--app-golden);
-  color: var(--on-golden);
+  border-color: var(--ui-button-accent, var(--app-golden));
+  background: var(--ui-button-accent, var(--app-golden));
+  color: var(--ui-button-on-accent, var(--on-golden));
 }
 
 @media (hover: hover) {

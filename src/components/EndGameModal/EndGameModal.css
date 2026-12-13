@@ -1,259 +1,368 @@
+/*
+ * End of game modal. Same veil as `Modal` (--modal-scrim) and same panel as
+ * `.modal__panel`, in the color of the result (--end-color: gold for a win,
+ * red for a defeat). The illustration of the leader rises from the card: the
+ * card hides the bottom edge of the image.
+ *
+ * Entrance: the whole modal bounces after a win, falls heavily after a defeat.
+ * On a phone held upright, the card slides up and only the leader bounces (win)
+ * or sinks into the card (defeat).
+ *
+ * Every duration is multiplied by --end-game-time (animation speed setting,
+ * given by EndGameModal.tsx).
+ */
 .end-game {
+  --end-game-time: 1;
+  /* Length of the entrance: the buttons work once it is over. */
+  --end-game-enter: calc(450ms * var(--end-game-time));
+
   position: fixed;
   inset: 0;
-  z-index: 100;
-  background: rgba(0, 0, 0, 0.66);
-  cursor: pointer;
-  --end-game-surface: #1c1e20;
-  --end-game-image-filter: brightness(0.95) saturate(0.9);
+  z-index: 100; /* Below the other modals (110): the list of the puzzles can open above. */
+  display: grid;
+  place-items: center;
+  padding: calc(var(--space-4) + var(--safe-top)) calc(var(--space-4) + var(--safe-right))
+    calc(var(--space-4) + var(--safe-bottom)) calc(var(--space-4) + var(--safe-left));
+  background: var(--modal-scrim);
 
-  /* Lets the stage be sized from the available height (cqh below). */
-  container-type: size;
+  /* The children size the illustration from the available height (cqh). */
+  container: end-game / size;
+}
+
+.end-game:focus {
+  outline: none;
+}
+
+.end-game--defeat {
+  --end-game-enter: calc(550ms * var(--end-game-time)); /* Heavier. */
+
+  /* Immersion: the buttons take the red of the defeat (see Button.css). */
+  --ui-button-accent: var(--app-red);
+  --ui-button-on-accent: var(--on-red);
 }
 
 .end-game--showing {
-  animation: end-game-show 700ms ease-in-out both;
-  pointer-events: none;
+  /* Drives the phases (animationend): as long as the entrance. */
+  animation: end-game-in var(--end-game-enter) ease-out both;
+  pointer-events: none; /* No click on a button that is still moving. */
 }
 
 .end-game--hiding {
-  animation: end-game-hide 200ms ease-in-out forwards;
+  animation: end-game-out calc(200ms * var(--end-game-time)) ease-in forwards;
   pointer-events: none;
 }
 
-/* 400 ms to 1.05 (alpha 0 to 1), then 300 ms back to 1. */
-@keyframes end-game-show {
-  0% { opacity: 0; transform: scale(1); }
-  57.14% { opacity: 1; transform: scale(1.05); }
-  100% { opacity: 1; transform: scale(1); }
+@keyframes end-game-in {
+  from { opacity: 0; }
 }
 
-@keyframes end-game-hide {
+@keyframes end-game-out {
   to { opacity: 0; }
 }
 
-/*
- * The stage is never wider than 3/4 of the available height (no fixed px):
- * on a wide screen the content keeps a portrait proportion, centered.
- */
-.end-game__stage {
-  container-type: size;
-  position: relative;
-  width: min(100%, 75cqh);
-  height: 100%;
-  margin: 0 auto;
+/* ---------- Illustration and card ---------- */
 
-  /*
-   * The only size reference: height of the title bar. It follows the smallest
-   * of the two available dimensions (about 9.4% of the height, 16.7% of the
-   * width). Everything else is a multiple of it. Used by the children only,
-   * so that cqh / cqw refer to the stage.
-   */
-  --bar-h: min(9.4cqh, 16.7cqw);
+.end-game__dialog {
+  /* Height of the illustration: about half of the screen. */
+  --hero-height: min(52cqh, 460px);
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: min(440px, 100%);
+  max-height: 100%;
 }
 
-/* From the top guideline (20%) to the top of the title bar. */
-.end-game__leader-box {
-  position: absolute;
-  left: 9%;
-  right: 9%;
-  top: 10%;
-  bottom: calc(25% + var(--bar-h) / 2);
-  display: flex;
-  justify-content: center;
+/* Win: zoom in, a bit too far, back. */
+.end-game--victory.end-game--showing .end-game__dialog {
+  animation: end-game-bounce var(--end-game-enter) both;
+}
+
+@keyframes end-game-bounce {
+  0% {
+    opacity: 0;
+    transform: scale(0.85);
+    animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.05);
+    animation-timing-function: ease-in-out;
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* Defeat: falls from above, faster and faster, and settles under its weight. */
+.end-game--defeat.end-game--showing .end-game__dialog {
+  transform-origin: center bottom;
+  animation: end-game-drop var(--end-game-enter) both;
+}
+
+@keyframes end-game-drop {
+  0% {
+    opacity: 0;
+    transform: translateY(-40px);
+    animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45);
+  }
+  65% {
+    opacity: 1;
+    transform: translateY(0);
+    animation-timing-function: ease-out;
+  }
+  78% {
+    transform: scale(1.015, 0.985);
+    animation-timing-function: ease-in-out;
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.end-game__hero {
+  flex: none;
+  height: var(--hero-height);
+  /* The card covers the bottom of the image, cut straight. */
+  margin-bottom: calc(var(--hero-height) * -0.06);
+  pointer-events: none;
 }
 
 .end-game__leader {
+  display: block;
   height: 100%;
   width: auto;
-  max-width: 100%;
   object-fit: contain;
   object-position: bottom;
-
   background-size: contain;
   background-repeat: no-repeat;
   background-position: center bottom;
-
-  filter: var(--end-game-image-filter);
+  filter: brightness(0.95) saturate(0.9);
+  user-select: none;
+  -webkit-user-drag: none;
 }
 
-.end-game__title-bar {
-  position: absolute;
-  left: 13.3%;
-  right: 13.3%;
-  top: calc(75% - var(--bar-h) / 2);
-  height: var(--bar-h);
-  border-radius: calc(var(--bar-h) * 2 / 15);
-  background: var(--end-game-surface);
-  border: calc(var(--bar-h) / 60) solid var(--end-color);
-}
-
-.end-game__title-row {
-  position: absolute;
-  left: 2.2%;
-  right: 2.2%;
-  top: calc(75% - var(--bar-h) * 0.75);
-  height: calc(var(--bar-h) * 1.5);
+.end-game__card {
+  position: relative; /* Above the illustration. */
   display: flex;
+  flex-direction: column;
   align-items: center;
-}
-
-.end-game__side {
-  height: 100%;
-  width: auto;
-  max-width: 20%;
-  flex: 0 1 auto;
-  min-width: 0;
-  object-fit: contain;
-
-  filter: var(--end-game-image-filter);
-}
-
-.end-game__side--right {
-  transform: scaleX(-1);
-}
-
-.end-game__title {
-  flex: 1;
-  min-width: 0;
-  margin: 0 calc(var(--bar-h) / 15);
-  height: var(--bar-h);
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  gap: var(--space-3);
+  align-self: stretch;
+  min-height: 0;
+  overflow-y: auto; /* Very short screens: scrolls instead of overflowing. */
+  padding: var(--space-5);
+  background: var(--bg-0);
+  border: 1px solid color-mix(in srgb, var(--end-color) 35%, transparent);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 8px 32px rgb(0 0 0 / 0.5);
   text-align: center;
-  line-height: 1.1;
-  white-space: normal;
-  overflow: visible;
-  overflow-wrap: anywhere;
-  text-wrap: balance;
-  font-size: calc(var(--bar-h) * 0.8);
+}
+
+/* Title between two thin lines, fading outwards, stretched from the title on opening. */
+.end-game__title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  width: 100%;
+  font-family: var(--font-title);
+  font-size: 52px;
   font-weight: normal;
+  line-height: 1;
+  letter-spacing: var(--tracking-title);
   color: var(--end-color);
-  transform: translateY(-3%);
+}
+
+.end-game__title::before,
+.end-game__title::after {
+  content: '';
+  flex: 1;
+  min-width: var(--space-4);
+  height: 1px;
+  animation: end-game-line calc(400ms * var(--end-game-time)) ease-out calc(150ms * var(--end-game-time)) backwards;
+}
+
+@keyframes end-game-line {
+  from { transform: scaleX(0); }
+}
+
+.end-game__title::before {
+  transform-origin: right;
+  background: linear-gradient(to left, color-mix(in srgb, var(--end-color) 60%, transparent), transparent);
+}
+
+.end-game__title::after {
+  transform-origin: left;
+  background: linear-gradient(to right, color-mix(in srgb, var(--end-color) 60%, transparent), transparent);
 }
 
 .end-game__subtitle {
-  --sub-border: calc(var(--bar-h) / 30);
-
-  position: static;
-  left: auto;
-  right: auto;
-  top: auto;
-
-  height: auto;
-  min-height: calc(var(--bar-h) * 0.6);
-
-  margin: 0 var(--footer-gap);
-  padding:
-    calc(var(--bar-h) / 15)
-    calc(var(--bar-h) * 4 / 15)
-    calc(var(--bar-h) / 15);
-
-  display: flex;
-  align-items: center;
-  justify-content: center;
-
-  text-align: center;
-  line-height: 1.1;
-  white-space: normal;
-  overflow: visible;
-  overflow-wrap: anywhere;
-  text-wrap: balance;
-
-  font-size: calc(var(--bar-h) / 3.5);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.35;
   color: var(--text-1);
-  background: var(--end-game-surface);
-
-  border-left: var(--sub-border) solid var(--end-color);
-  border-right: var(--sub-border) solid var(--end-color);
-  border-bottom: var(--sub-border) solid var(--end-color);
-
-  border-radius: 0 0 calc(var(--bar-h) * 2 / 15) calc(var(--bar-h) * 2 / 15);
+  text-wrap: balance;
 }
 
-.end-game__footer {
-  position: absolute;
+.end-game__progress {
+  --completed-badge-cutout: var(--bg-0);
 
-  left: 13.3%;
-  right: 13.3%;
-  top: calc(75% + var(--bar-h) / 2);
-  display: flex;
-  flex-direction: column;
-  gap: calc(var(--bar-h) / 5);
-
-  --footer-gap: 6.7cqw;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-family: var(--font-body);
+  font-size: var(--body-sm);
+  line-height: 1.3;
+  color: var(--text-2);
 }
 
+.end-game__progress-badge {
+  width: 18px;
+  height: 18px;
+}
+
+/* Main action on its own line, the secondary ones side by side below. */
 .end-game__actions {
-  width: max-content;
-  min-width: calc(100% - 2 * var(--footer-gap));
-  max-width: 100%;
-  align-self: center;
+  display: grid;
+  gap: var(--space-2);
+  width: 100%;
+  margin-top: var(--space-2);
+  container: end-game-actions / inline-size;
+}
 
+.end-game__secondary-actions {
   display: grid;
   grid-auto-flow: column;
-  grid-auto-columns: 1fr;
-  gap: calc(var(--bar-h) / 6);
+  grid-auto-columns: minmax(0, 1fr);
+  gap: var(--space-2);
 }
 
 .end-game__button {
-  flex: 1;
-  min-width: 0;
-  white-space: normal;
-  overflow-wrap: anywhere;
-  text-wrap: balance;
-  padding: calc(var(--bar-h) / 10) calc(var(--bar-h) / 6);
-  font: inherit;
-  font-size: calc(var(--bar-h) / 3.2);
-  line-height: 1.1;
-  color: var(--end-color);
-  background: var(--end-game-surface);
-  border: calc(var(--bar-h) / 30) solid var(--end-color);
-  border-radius: calc(var(--bar-h) * 2 / 15);
-  cursor: pointer;
-  transition:
-    background-color 120ms ease,
-    color 120ms ease,
-    transform 80ms ease;
+  width: 100%;
 }
 
-/*
- * Hover (mouse) = filled button. Only on devices that really hover, to avoid
- * a "stuck" hover after a tap.
- */
-@media (hover: hover) {
-  .end-game__button:hover {
-    background: var(--end-color);
-    color: var(--end-game-surface);
+/* Narrow: the labels of the secondary actions need the room of their icon... */
+@container end-game-actions (max-width: 380px) {
+  .end-game__secondary-actions .icon {
+    display: none;
   }
 }
 
-.end-game__button:active {
-  background: var(--end-color);
-  color: var(--end-game-surface);
-  transform: scale(0.96);
+/* ...then a line each. */
+@container end-game-actions (max-width: 300px) {
+  .end-game__secondary-actions {
+    grid-auto-flow: row;
+  }
 }
 
-/*
- * Focused button = outer ring (always, even when the focus was given by the
- * script after a mouse click: it shows which button is the default one).
- */
-.end-game__button:focus {
-  outline: max(2px, calc(var(--bar-h) / 30)) solid var(--end-color);
-  outline-offset: max(1px, calc(var(--bar-h) / 40));
+/* ---------- Phone held upright: card anchored at the bottom ---------- */
+
+@media (orientation: portrait) and (max-width: 600px) {
+  .end-game {
+    place-items: end center;
+    padding: var(--safe-top) 0 0;
+  }
+
+  .end-game__dialog {
+    --hero-height: min(45cqh, 400px);
+
+    width: 100%;
+  }
+
+  .end-game__card {
+    padding: var(--space-5) calc(var(--space-4) + var(--safe-right)) calc(var(--space-4) + var(--safe-bottom))
+      calc(var(--space-4) + var(--safe-left));
+    border-width: 1px 0 0;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    box-shadow: 0 -8px 24px rgb(0 0 0 / 0.45);
+  }
+
+  .end-game__title {
+    font-size: 44px;
+  }
+
+  /* The card slides up, without bounce, whatever the result... */
+  .end-game--victory.end-game--showing .end-game__dialog,
+  .end-game--defeat.end-game--showing .end-game__dialog {
+    animation: end-game-slide-in calc(300ms * var(--end-game-time)) cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+
+  /* ...only the leader bounces (win), from its base... */
+  .end-game--victory.end-game--showing .end-game__leader {
+    transform-origin: center bottom;
+    animation: end-game-leader-bounce var(--end-game-enter) both;
+  }
+
+  /* ...or sinks slowly into the card (defeat). */
+  .end-game--defeat.end-game--showing .end-game__leader {
+    animation: end-game-leader-sink var(--end-game-enter) cubic-bezier(0.5, 0, 0.3, 1) both;
+  }
+
+  .end-game--hiding .end-game__dialog {
+    animation: end-game-slide-out calc(200ms * var(--end-game-time)) ease-in forwards;
+  }
 }
 
+@keyframes end-game-slide-in {
+  from { transform: translateY(100%); }
+}
+
+@keyframes end-game-leader-bounce {
+  0% {
+    opacity: 0;
+    transform: scale(0.6);
+    animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.08);
+    animation-timing-function: ease-in-out;
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes end-game-leader-sink {
+  from {
+    opacity: 0;
+    transform: translateY(-18%);
+  }
+}
+
+@keyframes end-game-slide-out {
+  to { transform: translateY(100%); }
+}
+
+/* Too short for the illustration (phone held sideways): the card alone. */
+@container end-game (max-height: 460px) {
+  .end-game__hero {
+    display: none;
+  }
+
+  .end-game__title {
+    font-size: 40px;
+  }
+}
+
+/* ---------- Beat before the modal ---------- */
+
+/* Invisible: catches the taps that skip the beat (see EndGameSkipLayer). */
+.end-game-skip {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+}
+
+/* No entrance at all (the modal starts in the "shown" phase, see EndGameModal.tsx). */
 @media (prefers-reduced-motion: reduce) {
-  .end-game--showing,
-  .end-game--hiding {
-    animation: none;
+  .end-game,
+  .end-game *,
+  .end-game *::before,
+  .end-game *::after {
+    animation: none !important;
   }
-
-  .end-game__button {
-    transition: none;
-  }
-}
-.end-game:focus {
-  outline: none;
 }

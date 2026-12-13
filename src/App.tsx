@@ -6,12 +6,16 @@ import { createMarkers } from './data/asset/MarkerAsset'
 import { createPieceData, type PieceData } from './data/PieceData'
 import { GameLoader } from './data/parser/import/GameLoader'
 import type { InteractionTarget } from './gamelogic/entities/interactions/InteractionTarget'
-import { useGameController, type GameResult } from './hooks/useGameController'
+import { useGameController } from './hooks/useGameController'
 import { useUndoShortcut } from './hooks/useUndoShortcut'
 import { positionKey } from './utils/positionKey'
 import { usePlayableShine } from './hooks/usePlayableShine'
 import { HighlightStatus } from './data/highlight/HighlightStatus'
 import { EndGameModal } from './components/EndGameModal/EndGameModal'
+import { EndGameSkipLayer } from './components/EndGameModal/EndGameSkipLayer'
+import { useEndGameSequence } from './hooks/useEndGameSequence'
+import { findDefeatedLeaderId } from './utils/findDefeatedLeader'
+import { useMediaQuery } from './hooks/useMediaQuery'
 import { Toolbar } from './components/Toolbar/Toolbar'
 import type { ToolbarBadge } from './components/Toolbar/ToolbarButton'
 import { GameLayout } from './components/GameLayout/GameLayout'
@@ -216,9 +220,19 @@ function PuzzleScreen({ rawState, onSelectPuzzle }: PuzzleScreenProps) {
   // moving character stands.
   const markers = useMemo(() => createMarkers(request, pieces), [request, pieces])
 
-  // The modal is dismissed per result, so a new game shows it again without any reset.
-  const [dismissedResult, setDismissedResult] = useState<GameResult | null>(null)
+  // End of the game: the final position with the mark on the defeated leader
+  // (beat), then the modal. A new result (undo, restart) starts it again.
+  const timeScale = getAnimationDurationMultiplier(settings.animationSpeed)
+  const reducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)')
+  const endGame = useEndGameSequence(gameResult, { timeScale, reducedMotion })
   const playerLeader = useMemo(() => findPlayerLeader(context), [context])
+
+  // Leader of the losing team, marked with a skull (special victories included).
+  const defeatedPiece = useMemo(() => {
+    if (gameResult === null) return null
+    const id = findDefeatedLeaderId(context, gameResult.playerWon)
+    return id === null ? null : { id, tone: gameResult.playerWon ? 'victory' as const : 'defeat' as const, timeScale }
+  }, [context, gameResult, timeScale])
 
   return (
     <>
@@ -234,6 +248,7 @@ function PuzzleScreen({ rawState, onSelectPuzzle }: PuzzleScreenProps) {
             onCharacterLongPress={handleCharacterLongPress}
             showCoordinates={settings.showBoardCoordinates}
             highlightColor={settings.highlightColor}
+            defeatedPiece={defeatedPiece}
           />
         }
         info={
@@ -308,12 +323,18 @@ function PuzzleScreen({ rawState, onSelectPuzzle }: PuzzleScreenProps) {
       {puzzleCheck.status === 'invalid' && puzzleErrorsOpen && (
         <PuzzleErrorModal errors={puzzleCheck.errors} onClose={() => setPuzzleErrorsOpen(false)} />
       )}
-      {gameResult !== null && gameResult !== dismissedResult && (
+      {endGame.phase === 'beat' && <EndGameSkipLayer onSkip={endGame.skip} />}
+      {gameResult !== null && endGame.phase === 'panel' && (
         <EndGameModal
           playerWon={gameResult.playerWon}
           leader={playerLeader}
-          onNextPuzzle={nextPuzzle ? () => onSelectPuzzle(nextPuzzle.data) : undefined}
-          onClosed={() => setDismissedResult(gameResult)}
+          progress={gameResult.playerWon && puzzle !== null ? progress : null}
+          timeScale={timeScale}
+          onNextPuzzle={gameResult.playerWon && nextPuzzle ? () => onSelectPuzzle(nextPuzzle.data) : undefined}
+          // Opened once the modal is gone, so that the list gives the focus back to the board.
+          onAllPuzzles={() => window.setTimeout(() => setPuzzlesOpen(true))}
+          onRetry={gameResult.playerWon ? undefined : restart}
+          onClosed={endGame.dismiss}
         />
       )}
     </>

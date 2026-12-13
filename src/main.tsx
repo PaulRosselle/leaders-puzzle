@@ -30,7 +30,7 @@ preloadImages([
     ...Object.values(ABILITY_ASSETS),
   ],
   [
-    ...Object.values(END_GAME_STYLES).flatMap((style) => [style.leaderBackground, style.side]),
+    ...Object.values(END_GAME_STYLES).map((style) => style.leaderBackground),
     ...[EndGameType.Victory, EndGameType.Defeat].flatMap((type) =>
       Object.values(END_GAME_LEADERS[type]).filter((url): url is string => url !== undefined),
     ),

@@ -35,6 +35,7 @@ html {
   --bar-card-bg: #1e2022; /* Entries of the history, tiles of the "more" sheet. */
   --bar-disabled-bg: #2a2b2d;
   --on-golden: #1b1209; /* Text / icon on a golden background. */
+  --on-red: #1f0b0a; /* Text / icon on a --app-red background (contrast 5:1). */
 
   /* Difficulty, as text on --bar-bg (contrast >= 4.5:1). The markers have
      their own images. */
@@ -92,6 +93,9 @@ html {
     0 1px 2px rgb(0 0 0 / 0.25),
     0 3px 8px rgb(0 0 0 / 0.2),
     0 8px 20px rgb(0 0 0 / 0.15);
+
+  /* Dark veil behind the modals (Modal, end of game modal). */
+  --modal-scrim: rgb(0 0 0 / 0.66);
 
   /* ---------- Layers ---------- */
   --z-tooltip: 130; /* Above everything: modals (110), toasts (120). */
