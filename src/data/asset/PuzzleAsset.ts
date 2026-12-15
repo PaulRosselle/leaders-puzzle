@@ -1,5 +1,4 @@
-/** Automatic import of the puzzle card images (`assets/puzzles/*.webp`). */
-const files = import.meta.glob<string>('../../assets/puzzles/*.webp', {
+const files = import.meta.glob<string>('../../assets/puzzles/*.svg', {
   eager: true,
   import: 'default',
 })
@@ -7,7 +6,7 @@ const files = import.meta.glob<string>('../../assets/puzzles/*.webp', {
 const PUZZLE_SOURCES = new Map<string, string>()
 
 for (const [path, source] of Object.entries(files)) {
-  const name = /([^/]+)\.webp$/.exec(path)?.[1]
+  const name = /([^/]+)\.svg$/.exec(path)?.[1]
   if (name !== undefined) {
     PUZZLE_SOURCES.set(name, source)
   }

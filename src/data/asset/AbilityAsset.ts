@@ -1,13 +1,13 @@
 import type { PortraitAbility } from '../portrait/PortraitAbilities'
 
 const ABILITY_FILE_KEYS = {
-  active: 'ability_active',
-  passive: 'ability_passive',
-  special: 'ability_special',
+  active: 'active',
+  passive: 'passive',
+  special: 'special',
   leader: 'leader',
 } as const satisfies Record<PortraitAbility, string>
 
-const ABILITY_FILES = import.meta.glob<string>('../../assets/abilities/*.webp', {
+const ABILITY_FILES = import.meta.glob<string>('../../assets/abilities/*.svg', {
   eager: true,
   query: '?url',
   import: 'default',
@@ -15,7 +15,7 @@ const ABILITY_FILES = import.meta.glob<string>('../../assets/abilities/*.webp', 
 
 function buildAbilityAssets(): Record<PortraitAbility, string> {
   const entries = Object.entries(ABILITY_FILE_KEYS).map(([ability, fileName]) => {
-    const path = `../../assets/abilities/${fileName}.webp`
+    const path = `../../assets/abilities/${fileName}.svg`
     const url = ABILITY_FILES[path]
     if (url === undefined) {
       throw new Error(`Missing ability asset: ${path}`)
