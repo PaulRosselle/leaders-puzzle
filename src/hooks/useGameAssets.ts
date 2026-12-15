@@ -46,8 +46,8 @@ function collectPieces(context: GameContext | null): Piece[] {
  * Images of the characters of the current game, instead of those of every
  * character:
  *  - the pieces (board, history, shared image), right away: needed for sure;
- *  - the portraits (long press), when the browser is idle and the user did not
- *    ask to save data: they may never be shown.
+ *  - the portraits (long press), when the browser is idle: they may never be
+ *    shown.
  * Everything stays in the session cache (see imageCache): a restart, an undo
  * or another puzzle with the same characters loads nothing again.
  */

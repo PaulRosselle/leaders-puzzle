@@ -54,7 +54,8 @@ export function Board({
     // handler happened outside of a legal target: it cancels the action.
     <div className="board" onClick={onCancel}>
       <div className="board__stage">
-        <img className="board__image" src={BOARD_ASSETS[background]} alt="" />
+        {/* The main image of the screen: ahead of the pieces and the preloads. */}
+        <img className="board__image" src={BOARD_ASSETS[background]} alt="" fetchPriority="high" />
 
         {BOARD_CELLS.map((position) => {
           const key = positionKey(position)

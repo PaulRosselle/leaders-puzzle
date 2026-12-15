@@ -123,9 +123,10 @@ body {
 
 @font-face {
   font-family: 'Bebas Neue Adjusted';
-  src: url('/fonts/BebasNeue-Regular.ttf') format('truetype');
+  src: url('./assets/fonts/BebasNeue-Regular.woff2') format('woff2');
   font-weight: 400;
   font-style: normal;
+  font-display: swap;
 }
 
 /* ---------- Shared classes ---------- */
