@@ -2,6 +2,7 @@ import arrowDownIcon from '../../assets/icons/arrow-down.svg'
 import arrowRightIcon from '../../assets/icons/arrow-right.svg'
 import { getAbilitySource } from '../asset/AbilityAsset'
 import { PIECES_ASSETS } from '../asset/CharacterAsset'
+import { loadImageElement } from '../../utils/imageCache'
 import { PositionLabelMapper } from '../parser/PositionLabelMapper'
 import type { Action } from '../../gamelogic/entities/actions/Action'
 import type { Character } from '../../gamelogic/entities/core/Character'
@@ -80,32 +81,32 @@ function readColors() {
   }
 }
 
-const imageCache = new Map<string, Promise<HTMLImageElement>>()
-
+/** Decoded images, shared with the board (see imageCache). */
 function loadImage(source: string): Promise<HTMLImageElement> {
-  let promise = imageCache.get(source)
-  if (promise === undefined) {
-    promise = new Promise((resolve, reject) => {
-      const image = new Image()
-      image.onload = () => resolve(image)
-      image.onerror = () => reject(new Error(`Unable to load ${source}`))
-      image.src = source
-    })
-    imageCache.set(source, promise)
-    // A failed load can be tried again later.
-    promise.catch(() => imageCache.delete(source))
-  }
-  return promise
+  return loadImageElement(source)
 }
+
+const tintedIcons = new Map<string, Promise<HTMLImageElement>>()
 
 /**
  * Loads a monochrome icon painted with `color`: its `currentColor` would be
  * black once drawn on a canvas (in the app, icons are masks, see Icon).
+ * Fetched once per icon and color; a failure can be tried again later.
  */
-async function loadTintedIcon(source: string, color: string): Promise<HTMLImageElement> {
-  const response = await fetch(source)
-  const svg = (await response.text()).replaceAll('currentColor', color)
-  return loadImage(`data:image/svg+xml,${encodeURIComponent(svg)}`)
+function loadTintedIcon(source: string, color: string): Promise<HTMLImageElement> {
+  const key = `${color}|${source}`
+  let promise = tintedIcons.get(key)
+  if (promise === undefined) {
+    promise = (async () => {
+      const response = await fetch(source)
+      if (!response.ok) throw new Error(`Unable to load ${source} (${response.status})`)
+      const svg = (await response.text()).replaceAll('currentColor', color)
+      return loadImage(`data:image/svg+xml,${encodeURIComponent(svg)}`)
+    })()
+    tintedIcons.set(key, promise)
+    promise.catch(() => tintedIcons.delete(key))
+  }
+  return promise
 }
 
 function getElements(action: Action): Element[] {
