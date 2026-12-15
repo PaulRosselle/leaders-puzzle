@@ -31,11 +31,11 @@ export function CharacterNotification({ data, onClose }: CharacterNotificationPr
         <div
           className={`character-notification__body ${hasAdditional ? 'character-notification__body--double' : ''}`}
         >
-          <PortraitDescription portrait={displayed.main} />
+          <PortraitDescription character={displayed.main} />
           {displayed.additional !== null && (
             <>
               <div className="character-notification__separator" />
-              <PortraitDescription portrait={displayed.additional} />
+              <PortraitDescription character={displayed.additional} />
             </>
           )}
         </div>

@@ -1,13 +1,13 @@
 import { useEffect, useMemo } from 'react'
-import { PIECES_ASSETS } from '../data/asset/CharacterAsset'
+import { getPieceSource } from '../data/asset/CharacterAsset'
 import { getPortraitSource } from '../data/asset/PortraitAsset'
-import { CHARACTER_PORTRAITS } from '../data/portrait/CharacterPortrait'
 import type { Character } from '../gamelogic/entities/core/Character'
 import type { GameContext } from '../gamelogic/entities/states/GameContext'
 import { CharacterType } from '../gamelogic/enums/CharacterType'
 import { Team } from '../gamelogic/enums/Team'
 import { requestImage } from '../utils/imageCache'
 import { preloadImages } from '../utils/preloadImages'
+import { useCharacterSkin } from '../settings/useCharacterSkin'
 
 type Piece = { readonly characterType: CharacterType; readonly team: Team }
 
@@ -50,19 +50,22 @@ function collectPieces(context: GameContext | null): Piece[] {
  *    shown.
  * Everything stays in the session cache (see imageCache): a restart, an undo
  * or another puzzle with the same characters loads nothing again.
+ * Follows the skins chosen in the settings.
  */
 export function useGameAssets(context: GameContext | null): void {
+  const skinOf = useCharacterSkin()
   // Stable key: the context changes at every move, the characters rarely.
   const key = useMemo(() => {
     const pieces = new Set<string>()
     const portraits = new Set<string>()
     for (const { characterType, team } of collectPieces(context)) {
-      pieces.add(PIECES_ASSETS[team][characterType])
-      const portrait = getPortraitSource(CHARACTER_PORTRAITS[characterType])
+      const skin = skinOf(characterType)
+      pieces.add(getPieceSource(team, characterType, skin))
+      const portrait = getPortraitSource(characterType, skin)
       if (portrait !== undefined) portraits.add(portrait)
     }
     return JSON.stringify([[...pieces].sort(), [...portraits].sort()])
-  }, [context])
+  }, [context, skinOf])
 
   useEffect(() => {
     const [pieces, portraits] = JSON.parse(key) as [string[], string[]]

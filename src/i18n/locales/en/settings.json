@@ -24,5 +24,18 @@
   },
   "language": {
     "title": "Language"
+  },
+  "skins": {
+    "title": "Character appearance",
+    "default": "Original appearances",
+    "custom_one": "{{count}} custom appearance",
+    "custom_other": "{{count}} custom appearances",
+    "back": "Back to settings",
+    "reset": "Reset",
+    "series": {
+      "default": "Original",
+      "lms": "Laughing Moon Sage",
+      "sotow": "Shadow of the Opal Wood"
+    }
   }
 }

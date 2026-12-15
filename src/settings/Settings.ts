@@ -1,5 +1,6 @@
 import { BoardBackground } from "../data/board/BoardBackground"
 import { HighlightColor } from "../data/highlight/HighlightColor"
+import type { CharacterSkins } from "../data/skin/SkinSeries"
 
 export const LANGUAGES = ['fr', 'en'] as const
 export type Language = (typeof LANGUAGES)[number]
@@ -32,6 +33,8 @@ export type Settings = {
   highlightColor: HighlightColor
   boardBackground: BoardBackground
   language: Language
+  /** Alternative appearance of each character (only the non-default choices). */
+  characterSkins: CharacterSkins
   /* Saved apart: each list keeps its own order. */
   officialPuzzleSort: OfficialPuzzleSort
   communityPuzzleSort: CommunityPuzzleSort
@@ -39,6 +42,8 @@ export type Settings = {
   shareOrientation: ShareOrientation
   shareShowPuzzleName: boolean
   shareIncludeLink: boolean
+  /** The shared image uses the skins of `characterSkins` (otherwise the default ones). */
+  shareUseSkins: boolean
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -49,11 +54,14 @@ export const DEFAULT_SETTINGS: Settings = {
   boardBackground: BoardBackground.Default,
   // Only used until the player picks a language (the saved choice always wins).
   language: detectLanguage(),
+  characterSkins: {},
   officialPuzzleSort: 'difficulty',
   communityPuzzleSort: 'difficulty',
   shareOrientation: 'horizontal',
   shareShowPuzzleName: false,
   shareIncludeLink: false,
+  // The people who receive the image know the characters by their default pieces.
+  shareUseSkins: false,
 }
 
 /** `ActionAnimator` works with a multiplier of the durations: slower = bigger. */
