@@ -1,17 +1,21 @@
 import { useTranslation } from 'react-i18next'
-import { getDescriptionKey, type CharacterPortrait } from '../../data/portrait/CharacterPortrait'
+import { CHARACTER_PORTRAITS, getDescriptionKey } from '../../data/portrait/CharacterPortrait'
 import { getPortraitSource } from '../../data/asset/PortraitAsset'
 import { getAbilitySource } from '../../data/asset/AbilityAsset'
 import { getPortraitAbilities } from '../../data/portrait/PortraitAbilities'
+import type { CharacterType } from '../../gamelogic/enums/CharacterType'
+import { useCharacterSkin } from '../../settings/useCharacterSkin'
 
 type PortraitDescriptionProps = {
-  portrait: CharacterPortrait
+  character: CharacterType
 }
 
-/** Portrait, name and description of a character. */
-export function PortraitDescription({ portrait }: PortraitDescriptionProps) {
+/** Portrait (in the chosen skin), name and description of a character. */
+export function PortraitDescription({ character }: PortraitDescriptionProps) {
   const { t } = useTranslation('portraits')
-  const source = getPortraitSource(portrait)
+  const skinOf = useCharacterSkin()
+  const portrait = CHARACTER_PORTRAITS[character]
+  const source = getPortraitSource(character, skinOf(character))
   const abilities = getPortraitAbilities(portrait)
   // A blank line in the translation separates two paragraphs.
   const paragraphs = t(`descriptions.${getDescriptionKey(portrait)}`).split('\n\n')

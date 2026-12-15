@@ -131,3 +131,47 @@
   line-height: 1.35;
   color: var(--text-2, #857f73);
 }
+/* ---------- Link to a sub-modal (skins) ---------- */
+
+.setting-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: calc(100% + 24px);
+  margin: -8px -12px; /* The hover background goes beyond the text, which stays aligned. */
+  padding: 8px 12px;
+  background: transparent;
+  border: 0;
+  border-radius: 10px;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 120ms ease;
+}
+
+.setting-link__text {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.setting-link__chevron {
+  color: var(--text-2, #857f73);
+  transition: color 120ms ease;
+}
+
+@media (hover: hover) {
+  .setting-link:hover {
+    background: color-mix(in srgb, #000 30%, transparent);
+  }
+
+  .setting-link:hover .setting-link__chevron {
+    color: var(--text-1, #ebdfc7);
+  }
+}
+
+.setting-link:focus-visible {
+  outline: 2px solid var(--app-golden, #f9b235);
+  outline-offset: -2px;
+}

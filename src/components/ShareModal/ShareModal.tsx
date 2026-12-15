@@ -9,6 +9,7 @@ import { usePuzzleNames } from '../../hooks/usePuzzleNames'
 import type { Action } from '../../gamelogic/entities/actions/Action'
 import { SHARE_ORIENTATIONS, type ShareOrientation } from '../../settings/Settings'
 import { useSettings } from '../../settings/useSettings'
+import { countCustomSkins, type CharacterSkins } from '../../data/skin/SkinSeries'
 import { SegmentedControl, type SegmentedOption } from '../controls/SegmentedControl'
 import { Modal } from '../Modal/Modal'
 import { Icon } from '../Icon/Icon'
@@ -85,10 +86,14 @@ function getFileName(puzzle: Puzzle | null): string {
 
 type PreparedImage = { blob: Blob; url: string }
 
+/** Default skins: stable object, so that the image request is not recreated at each render. */
+const NO_SKINS: CharacterSkins = {}
+
 type ImageRequest = {
   readonly actions: ShareModalProps['actions']
   readonly orientation: ShareOrientation
   readonly title: string | null
+  readonly skins: CharacterSkins
 }
 
 /**
@@ -104,7 +109,10 @@ export function ShareModal({ actions, puzzle, customName, onCustomNameChange, on
   const { t } = useTranslation('share')
   const { t: tIdentity } = useTranslation('identity')
   const { settings, updateSettings } = useSettings()
-  const { shareOrientation, shareShowPuzzleName, shareIncludeLink } = settings
+  const { shareOrientation, shareShowPuzzleName, shareIncludeLink, shareUseSkins, characterSkins } = settings
+  // The option is only offered to a player who changed at least one skin.
+  const hasCustomSkins = countCustomSkins(characterSkins) > 0
+  const imageSkins = shareUseSkins ? characterSkins : NO_SKINS
 
   const [image, setImage] = useState<PreparedImage | null>(null)
   // Last generation that ended (image ready or error), with the request it answered.
@@ -127,8 +135,8 @@ export function ShareModal({ actions, puzzle, customName, onCustomNameChange, on
   // A new object each time an option changes: the image of an older request
   // does not count as the current one.
   const imageRequest: ImageRequest = useMemo(
-    () => ({ actions, orientation: shareOrientation, title: imageTitle }),
-    [actions, shareOrientation, imageTitle],
+    () => ({ actions, orientation: shareOrientation, title: imageTitle, skins: imageSkins }),
+    [actions, shareOrientation, imageTitle, imageSkins],
   )
   const generating = settled?.request !== imageRequest
   const failed = !generating && settled.failed
@@ -147,6 +155,7 @@ export function ShareModal({ actions, puzzle, customName, onCustomNameChange, on
     createHistoryImage(imageRequest.actions, {
       orientation: imageRequest.orientation,
       title: imageRequest.title,
+      skins: imageRequest.skins,
     })
       .then((blob) => {
         if (!active) return
@@ -294,6 +303,18 @@ export function ShareModal({ actions, puzzle, customName, onCustomNameChange, on
             </div>
           ) : (
             showNameCheckbox
+          )}
+
+          {hasCustomSkins && (
+            <label className="share-modal__checkbox">
+              <input
+                type="checkbox"
+                checked={shareUseSkins}
+                aria-describedby="share-skins-description"
+                onChange={(event) => updateSettings({ shareUseSkins: event.target.checked })}
+              />
+              <span className="share-modal__checkbox-text">{t('useSkins')}</span>
+            </label>
           )}
 
           {/* The link is only sent with the share sheet: no link in a copied image. */}

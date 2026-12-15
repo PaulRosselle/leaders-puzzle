@@ -1,5 +1,6 @@
 import { BoardBackground } from '../data/board/BoardBackground'
 import { HighlightColor } from '../data/highlight/HighlightColor'
+import { parseCharacterSkins } from '../data/skin/SkinSeries'
 import {
   ANIMATION_SPEED_LEVELS,
   DEFAULT_SETTINGS,
@@ -49,6 +50,7 @@ export function loadSettings(): Settings {
         DEFAULT_SETTINGS.boardBackground,
       ),
       language: pickOption(record.language, LANGUAGES, DEFAULT_SETTINGS.language),
+      characterSkins: parseCharacterSkins(record.characterSkins),
       // `puzzleSort`: name of this setting before the community puzzles (old saves).
       officialPuzzleSort: pickOption(record.officialPuzzleSort ?? record.puzzleSort, OFFICIAL_PUZZLE_SORTS,
         DEFAULT_SETTINGS.officialPuzzleSort),
@@ -57,6 +59,7 @@ export function loadSettings(): Settings {
       shareOrientation: pickOption(record.shareOrientation, SHARE_ORIENTATIONS, DEFAULT_SETTINGS.shareOrientation),
       shareShowPuzzleName: pickBoolean(record.shareShowPuzzleName, DEFAULT_SETTINGS.shareShowPuzzleName),
       shareIncludeLink: pickBoolean(record.shareIncludeLink, DEFAULT_SETTINGS.shareIncludeLink),
+      shareUseSkins: pickBoolean(record.shareUseSkins, DEFAULT_SETTINGS.shareUseSkins),
     }
   } catch {
     // Storage unavailable (private mode...) or corrupted JSON.

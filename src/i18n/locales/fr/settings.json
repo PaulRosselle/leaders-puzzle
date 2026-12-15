@@ -24,5 +24,18 @@
   },
   "language": {
     "title": "Langue"
+  },
+  "skins": {
+    "title": "Apparence des personnages",
+    "default": "Apparences d'origine",
+    "custom_one": "{{count}} apparence personnalisée",
+    "custom_other": "{{count}} apparences personnalisées",
+    "back": "Retour aux options",
+    "reset": "Réinitialiser",
+    "series": {
+      "default": "Original",
+      "lms": "Sage de la lune rieuse",
+      "sotow": "Ombre du bois d'opale"
+    }
   }
 }

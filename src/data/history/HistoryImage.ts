@@ -1,7 +1,8 @@
 import arrowDownIcon from '../../assets/icons/arrow-down.svg'
 import arrowRightIcon from '../../assets/icons/arrow-right.svg'
 import { getAbilitySource } from '../asset/AbilityAsset'
-import { PIECES_ASSETS } from '../asset/CharacterAsset'
+import { getPieceSource } from '../asset/CharacterAsset'
+import { resolveSkin, type CharacterSkins } from '../skin/SkinSeries'
 import { loadImageElement } from '../../utils/imageCache'
 import { PositionLabelMapper } from '../parser/PositionLabelMapper'
 import type { Action } from '../../gamelogic/entities/actions/Action'
@@ -17,6 +18,8 @@ export type HistoryImageOptions = {
   orientation: ShareOrientation
   /** Drawn above the history (`null`: no title). */
   title: string | null
+  /** Skins chosen in the settings (same pieces as on the board). */
+  skins: CharacterSkins
 }
 
 /*
@@ -121,8 +124,8 @@ function getElements(action: Action): Element[] {
   return elements
 }
 
-function pieceSource(character: Character): string {
-  return PIECES_ASSETS[character.team][character.characterType]
+function pieceSource(character: Character, skins: CharacterSkins): string {
+  return getPieceSource(character.team, character.characterType, resolveSkin(skins, character.characterType))
 }
 
 /** Draws the history in a PNG image. */
@@ -137,7 +140,7 @@ export async function createHistoryImage(actions: readonly Action[], options: Hi
   const sources = new Set<string>()
   for (const elements of entries) {
     for (const element of elements) {
-      if (element.kind === 'piece') sources.add(pieceSource(element.character))
+      if (element.kind === 'piece') sources.add(pieceSource(element.character, options.skins))
       if (element.kind === 'ability') {
         const source = abilitySources[element.ability]
         if (source) sources.add(source)
@@ -223,7 +226,7 @@ export async function createHistoryImage(actions: readonly Action[], options: Hi
 
       switch (element.kind) {
         case 'piece': {
-          const image = images.get(pieceSource(element.character))
+          const image = images.get(pieceSource(element.character, options.skins))
           if (!image) break
           context.save()
           context.beginPath()

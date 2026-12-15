@@ -1,7 +1,8 @@
 import { memo } from 'react'
 import type { MouseEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import { CHARACTER_KEYS, PIECES_ASSETS } from '../../data/asset/CharacterAsset'
+import { CHARACTER_KEYS, getPieceSource } from '../../data/asset/CharacterAsset'
+import { useCharacterSkin } from '../../settings/useCharacterSkin'
 import { HIGHLIGHT_GRADIENTS } from '../../data/highlight/HighlightGradients'
 import type { PieceData } from '../../data/PieceData'
 import { cellStyle } from '../../utils/cellStyle'
@@ -46,6 +47,8 @@ function CharacterPieceView({ piece, highlightColor, target, onSelectTarget, onL
   const isHighlighted = highlightStatus !== HighlightStatus.Disabled
   const isAnimated = highlightStatus === HighlightStatus.Animated
   const isTargetable = target !== undefined
+  // Read from the settings: a change of skin renders the pieces again despite the memo.
+  const skinOf = useCharacterSkin()
 
   // The closure is only recreated when the piece is really rendered again;
   // useLongPress keeps the latest callback in a ref.
@@ -95,7 +98,7 @@ function CharacterPieceView({ piece, highlightColor, target, onSelectTarget, onL
       <div className={`character-piece__content ${isHighlighted ? 'character-piece__content--highlighted' : ''}`}>
         <img
           className="character-piece__layer"
-          src={PIECES_ASSETS[team][character]}
+          src={getPieceSource(team, character, skinOf(character))}
           alt={t(`characters.${CHARACTER_KEYS[character]}.name`)}
         />
       </div>
@@ -115,7 +118,11 @@ function CharacterPieceView({ piece, highlightColor, target, onSelectTarget, onL
           <div className="character-piece__transformed-content">
             <img
               className="character-piece__layer"
-              src={PIECES_ASSETS[transformedCharacter.team][transformedCharacter.characterType]}
+              src={getPieceSource(
+                transformedCharacter.team,
+                transformedCharacter.characterType,
+                skinOf(transformedCharacter.characterType),
+              )}
               alt={t(`characters.${CHARACTER_KEYS[transformedCharacter.characterType]}.name`)}
             />
           </div>

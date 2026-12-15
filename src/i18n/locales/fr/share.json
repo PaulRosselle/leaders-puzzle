@@ -13,6 +13,7 @@
   "customName": { "label": "Nom du puzzle" },
   "includeLink": "Lien du puzzle",
   "includeLinkDescription": "Ajouté au message, avec « Partager » uniquement",
+  "useSkins": "Apparences personnalisées",
   "copy": "Copier l'image",
   "share": "Partager",
   "shareTitle": "LEADERS - {{name}}",
