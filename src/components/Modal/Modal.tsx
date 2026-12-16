@@ -27,6 +27,8 @@ type ModalProps = {
  */
 export function Modal({ labelledBy, onClose, initialFocusRef, panelClassName = '', fullscreen = false, children }: ModalProps) {
   const panelRef = useRef<HTMLDivElement>(null)
+  // Whether the current press started on the dark background (see onClick).
+  const pressedOnBackdropRef = useRef(false)
   useRestoreFocus()
   useBackButton(onClose)
 
@@ -51,9 +53,17 @@ export function Modal({ labelledBy, onClose, initialFocusRef, panelClassName = '
   return (
     <div
       className={fullscreen ? 'modal modal--fullscreen' : 'modal'}
-      onMouseDown={(event) => {
-        // Click on the dark background only (not on the panel).
-        if (event.target === event.currentTarget) onClose()
+      // Click on the dark background only (not on the panel). The press must
+      // also start there: a text selection dragged out of the panel does not
+      // close it. Pointer events and click rather than mousedown: on iPadOS,
+      // the mouse events of a stylus tap are not sent (see utils/stylusTap).
+      onPointerDown={(event) => {
+        pressedOnBackdropRef.current = event.target === event.currentTarget
+      }}
+      onClick={(event) => {
+        const pressedOnBackdrop = pressedOnBackdropRef.current
+        pressedOnBackdropRef.current = false
+        if (pressedOnBackdrop && event.target === event.currentTarget) onClose()
       }}
       onKeyDown={handleKeyDown}
     >
