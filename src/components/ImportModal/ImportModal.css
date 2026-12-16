@@ -1,30 +1,83 @@
-/* Panel of the import modal (the shell is in Modal.css). */
+/* Panel of the import modal (the shell is in Modal.css). Same layout as the share modal. */
 .import-modal {
-  --modal-width: 520px;
-  --import-golden: var(--app-golden, #f9b235);
-  --import-error: #f14a40;
-  --import-field-bg: #151719;
+  --modal-width: 440px;
+}
 
-  gap: 16px;
-  padding: 24px;
+/* ---------- Header (same as the other modals) ---------- */
+
+.import-modal__header {
+  display: grid;
+  grid-template-columns: 44px 1fr 44px; /* Empty | title (centered) | close button */
+  flex: none;
+  align-items: center;
+  padding: 8px 12px;
+  border-bottom: 1px solid color-mix(in srgb, var(--text-1) 12%, transparent);
 }
 
 .import-modal__title {
-  font-size: 2rem;
+  grid-column: 2;
+  font-size: 1.75rem;
   font-weight: normal; /* Bebas Neue has a single weight. */
-  letter-spacing: 0.04em;
+  letter-spacing: 0.05em;
   line-height: 1;
-  color: var(--import-golden);
+  text-align: center;
+  color: var(--app-golden);
 }
 
+.import-modal__close {
+  grid-column: 3;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 10px;
+  color: var(--text-2);
+  cursor: pointer;
+  transition:
+    background-color var(--duration-fast) ease,
+    color var(--duration-fast) ease;
+}
+
+@media (hover: hover) {
+  .import-modal__close:hover {
+    background: color-mix(in srgb, #000 30%, transparent);
+    color: var(--text-1);
+  }
+}
+
+.import-modal__close:focus-visible {
+  outline: 2px solid var(--app-golden);
+  outline-offset: -2px;
+}
+
+/* ---------- Body ---------- */
+
+.import-modal__body {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-height: 0;
+  padding: 20px;
+}
+
+.import-modal__field-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* Same look as the name field of the share modal. */
 .import-modal__field {
   width: 100%;
-  padding: 12px;
+  padding: 10px 12px;
   resize: none;
-  background: var(--import-field-bg);
-  color: var(--text-1, #ebdfc7);
-  border: 1px solid color-mix(in srgb, var(--text-1, #ebdfc7) 20%, transparent);
-  border-radius: 10px;
+  border: 1px solid var(--bar-area-border);
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, #000 25%, transparent);
+  color: var(--text-1);
   /* Monospace: the code is case-sensitive and must be shown as it is
      (Bebas Neue only has capitals). 16px avoids the auto-zoom of iOS Safari. */
   font-family: ui-monospace, 'SF Mono', Consolas, 'Liberation Mono', monospace;
@@ -32,58 +85,68 @@
   line-height: 1.4;
   -webkit-user-select: text;
   user-select: text; /* Disabled globally in index.css. */
+  transition: border-color var(--duration-fast) ease;
 }
 
 .import-modal__field::placeholder {
-  color: color-mix(in srgb, var(--text-1, #ebdfc7) 45%, transparent);
+  color: var(--text-2);
+  opacity: 1;
+}
+
+@media (hover: hover) {
+  .import-modal__field:hover {
+    border-color: color-mix(in srgb, var(--app-golden) 50%, var(--bar-area-border));
+  }
 }
 
 .import-modal__field:focus {
   outline: none;
-  border-color: var(--import-golden);
+  border-color: var(--app-golden);
 }
 
 .import-modal__field[aria-invalid='true'] {
-  border-color: var(--import-error);
+  border-color: var(--app-red);
 }
 
-.import-modal__footer {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
+/* ---------- Hint line: the example, replaced by the error ---------- */
+
+.import-modal__hint {
+  min-height: 1.35em; /* Same height with the example or the error. */
+  font-family: var(--font-body);
+  font-size: 0.8125rem;
+  line-height: 1.35;
+  color: var(--text-2);
+  overflow-wrap: anywhere;
+}
+
+.import-modal__example {
+  font-family: ui-monospace, 'SF Mono', Consolas, 'Liberation Mono', monospace;
+  font-size: 0.75rem;
+  -webkit-user-select: text;
+  user-select: text; /* The example can be copied. */
 }
 
 .import-modal__error {
-  font-size: 1.25rem;
-  letter-spacing: 0.03em;
-  color: var(--import-error);
+  color: var(--app-red);
+}
+
+/* ---------- Action (same size as the actions of the share modal) ---------- */
+
+.import-modal__actions {
+  display: flex;
+  justify-content: flex-end;
 }
 
 .import-modal__submit {
-  min-width: 44px;
-  min-height: 44px;
-  margin-left: auto;
-  padding: 0 16px;
-  background: transparent;
-  border: 0;
-  border-radius: 10px;
-  font: inherit;
-  font-size: 1.5rem;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  color: var(--import-golden);
-  cursor: pointer;
-  transition: background-color 120ms ease;
+  --ui-button-height: 52px;
+  --ui-button-padding: 20px;
+  --ui-button-font-size: 24px;
+  letter-spacing: 0.06em;
 }
 
-@media (hover: hover) {
-  .import-modal__submit:hover {
-    background: color-mix(in srgb, var(--import-golden) 14%, transparent);
+@media (prefers-reduced-motion: reduce) {
+  .import-modal__close,
+  .import-modal__field {
+    transition: none;
   }
-}
-
-.import-modal__submit:focus-visible {
-  outline: 2px solid var(--import-golden);
-  outline-offset: 2px;
 }
