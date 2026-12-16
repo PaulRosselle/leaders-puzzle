@@ -1,7 +1,10 @@
 {
   "title": "Import a puzzle",
+  "close": "Close",
   "fieldLabel": "Puzzle code",
-  "placeholder": "puzzle code (example: #white=b5:2&black=c4:1,d4:3)",
+  "placeholder": "Paste a puzzle code",
+  "exampleLabel": "Example:",
+  "example": "#white=b5:2&black=c4:1,d4:3",
   "submit": "Import",
   "invalid": "Invalid code"
 }

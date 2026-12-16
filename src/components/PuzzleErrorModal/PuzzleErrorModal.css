@@ -1,65 +1,120 @@
-/* Panel of the puzzle error modal (the shell is in Modal.css). */
+/* Panel of the puzzle error modal (the shell is in Modal.css). Same layout as the import modal. */
 .puzzle-error-modal {
-  --modal-width: 520px;
-  --puzzle-error-golden: var(--app-golden, #f9b235);
-  --puzzle-error-color: var(--app-red);
+  --modal-width: 440px;
+}
 
-  gap: 16px;
-  padding: 24px;
+/* ---------- Header (same as the other modals) ---------- */
+
+.puzzle-error-modal__header {
+  display: grid;
+  grid-template-columns: 44px 1fr 44px; /* Empty | title (centered) | close button */
+  flex: none;
+  align-items: center;
+  padding: 8px 12px;
+  border-bottom: 1px solid color-mix(in srgb, var(--text-1) 12%, transparent);
 }
 
 .puzzle-error-modal__title {
-  font-size: 2rem;
+  grid-column: 2;
+  font-size: 1.75rem;
   font-weight: normal; /* Bebas Neue has a single weight. */
-  letter-spacing: 0.04em;
+  letter-spacing: 0.05em;
   line-height: 1;
-  color: var(--puzzle-error-golden);
-}
-
-.puzzle-error-modal__intro {
-  font-size: 1.25rem;
-  letter-spacing: 0.03em;
-  color: var(--text-1, #ebdfc7);
-}
-
-.puzzle-error-modal__list {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding-left: 20px;
-  font-size: 1.25rem;
-  letter-spacing: 0.03em;
-  color: var(--puzzle-error-color);
-}
-
-.puzzle-error-modal__footer {
-  display: flex;
-  justify-content: flex-end;
+  text-align: center;
+  color: var(--app-golden);
 }
 
 .puzzle-error-modal__close {
-  min-width: 44px;
-  min-height: 44px;
-  padding: 0 16px;
+  grid-column: 3;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
   background: transparent;
   border: 0;
   border-radius: 10px;
-  font: inherit;
-  font-size: 1.5rem;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  color: var(--puzzle-error-golden);
+  color: var(--text-2);
   cursor: pointer;
-  transition: background-color 120ms ease;
+  transition:
+    background-color var(--duration-fast) ease,
+    color var(--duration-fast) ease;
 }
 
 @media (hover: hover) {
   .puzzle-error-modal__close:hover {
-    background: color-mix(in srgb, var(--puzzle-error-golden) 14%, transparent);
+    background: color-mix(in srgb, #000 30%, transparent);
+    color: var(--text-1);
   }
 }
 
 .puzzle-error-modal__close:focus-visible {
-  outline: 2px solid var(--puzzle-error-golden);
-  outline-offset: 2px;
+  outline: 2px solid var(--app-golden);
+  outline-offset: -2px;
+}
+
+/* ---------- Body ---------- */
+
+.puzzle-error-modal__body {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-height: 0;
+  padding: 20px;
+}
+
+.puzzle-error-modal__intro {
+  font-size: 1.25rem;
+  letter-spacing: 0.04em;
+  line-height: 1.1;
+  color: var(--text-1);
+}
+
+/* The errors are sentences: in Jost (readable), in a frame tinted with red. */
+.puzzle-error-modal__list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: -8px 0 0; /* Closer to the intro that introduces it. */
+  padding: 12px 14px;
+  list-style: none;
+  border: 1px solid color-mix(in srgb, var(--app-red) 45%, transparent);
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, #000 25%, transparent);
+  font-family: var(--font-body);
+  font-size: 0.9375rem; /* Same as the descriptions of the settings. */
+  line-height: 1.4;
+  color: var(--text-1);
+}
+
+.puzzle-error-modal__item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.puzzle-error-modal__item-icon {
+  --icon-size: 18px;
+  margin-top: 0.1em; /* Aligned with the first line of text. */
+  color: var(--app-red);
+}
+
+/* ---------- Action (same as the import modal) ---------- */
+
+.puzzle-error-modal__actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.puzzle-error-modal__action {
+  --ui-button-height: 52px;
+  --ui-button-padding: 20px;
+  --ui-button-font-size: 24px;
+  letter-spacing: 0.06em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .puzzle-error-modal__close {
+    transition: none;
+  }
 }
