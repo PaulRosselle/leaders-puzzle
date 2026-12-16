@@ -71,6 +71,34 @@
   border: 1px solid var(--bar-area-border);
   border-radius: 10px;
   background: color-mix(in srgb, #000 25%, transparent);
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--text-1) 25%, var(--bg-0)) transparent;
+}
+
+/* Same scrollbar as the rest of the app (see SettingsModal), on both axes. */
+.share-modal__preview::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+/* Transparent: the darker background of the preview stays visible. */
+.share-modal__preview::-webkit-scrollbar-track,
+.share-modal__preview::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+.share-modal__preview::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--text-1) 25%, var(--bg-0));
+  background-clip: padding-box;
+  border: 2px solid transparent;
+  border-radius: var(--radius-pill);
+}
+
+@media (hover: hover) {
+  .share-modal__preview::-webkit-scrollbar-thumb:hover {
+    background: color-mix(in srgb, var(--text-1) 40%, var(--bg-0));
+    background-clip: padding-box;
+  }
 }
 
 .share-modal__image {
