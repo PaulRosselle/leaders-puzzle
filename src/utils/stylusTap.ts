@@ -10,6 +10,10 @@
  * move sends its own `click` at the end of the touch, and the native one is
  * cancelled (`preventDefault` on touchend), so that a tap never counts twice.
  *
+ * - Finger, mouse, Android or Windows pens: nothing changes (`touchType` is
+ *   only "stylus" on iOS / iPadOS).
+ * - A stylus that moves (drag of the bottom sheet, scroll of a list): nothing
+ *   changes either, as for a finger.
  * - Text fields and disabled controls are left to the browser (focus,
  *   keyboard, Scribble).
  * - The click is sent with `detail: 1`, like a real one: the hooks that ignore
@@ -38,38 +42,41 @@ export function installStylusTapFix(): void {
   let pending: PendingTap | null = null
 
   const handleTouchStart = (event: TouchEvent) => {
-    // A second finger or stylus on the screen: not a tap.
-    if (event.touches.length !== 1) {
-      pending = null
-      return
-    }
-
-    const touch = event.changedTouches[0] as StylusTouch | undefined
-    if (!touch || touch.touchType !== 'stylus') {
-      pending = null
-      return
-    }
+    // Only the stylus counts: a palm or a finger resting on the screen while
+    // writing (very common) neither prevents nor cancels a stylus tap.
+    const touch = findStylusTouch(event.changedTouches)
+    if (!touch) return
 
     pending = { identifier: touch.identifier, startX: touch.clientX, startY: touch.clientY, moved: false }
   }
 
   const handleTouchMove = (event: TouchEvent) => {
-    if (pending === null || pending.moved) return
+    if (pending === null) return
     const touch = findTouch(event.changedTouches, pending.identifier)
     if (!touch) return
 
-    if (Math.hypot(touch.clientX - pending.startX, touch.clientY - pending.startY) > MOVE_TOLERANCE) {
+    // Scribble: on an area where touchmove is not cancelled, iPadOS may take
+    // the gesture for handwriting and swallow the events that follow. Only on
+    // the board, which never scrolls: the stylus still scrolls the lists.
+    if (event.cancelable && event.target instanceof Element && event.target.closest('.board')) {
+      event.preventDefault()
+    }
+
+    if (!pending.moved && Math.hypot(touch.clientX - pending.startX, touch.clientY - pending.startY) > MOVE_TOLERANCE) {
       pending.moved = true
     }
   }
 
   const handleTouchEnd = (event: TouchEvent) => {
     const tap = pending
-    pending = null
-    if (tap === null || tap.moved) return
+    if (tap === null) return
 
+    // A palm lifted during the tap: not the end of the stylus touch.
     const touch = findTouch(event.changedTouches, tap.identifier)
     if (!touch) return
+
+    pending = null
+    if (tap.moved) return
     if (Math.hypot(touch.clientX - tap.startX, touch.clientY - tap.startY) > MOVE_TOLERANCE) return
 
     // Like a native click: on the element under the point where the stylus
@@ -99,16 +106,25 @@ export function installStylusTapFix(): void {
     )
   }
 
-  const handleTouchCancel = () => {
-    pending = null
+  const handleTouchCancel = (event: TouchEvent) => {
+    if (pending !== null && findTouch(event.changedTouches, pending.identifier)) pending = null
   }
 
   // Capture: seen before any handler of the page can stop them.
-  // touchend is not passive, so that the native click can be cancelled.
+  // touchmove and touchend are not passive: Scribble is held back on the
+  // board, and the native click can be cancelled.
   document.addEventListener('touchstart', handleTouchStart, { capture: true, passive: true })
-  document.addEventListener('touchmove', handleTouchMove, { capture: true, passive: true })
+  document.addEventListener('touchmove', handleTouchMove, { capture: true, passive: false })
   document.addEventListener('touchend', handleTouchEnd, { capture: true, passive: false })
   document.addEventListener('touchcancel', handleTouchCancel, { capture: true, passive: true })
+}
+
+function findStylusTouch(list: TouchList): Touch | null {
+  for (let index = 0; index < list.length; index++) {
+    const touch = list[index] as StylusTouch
+    if (touch.touchType === 'stylus') return touch
+  }
+  return null
 }
 
 function findTouch(list: TouchList, identifier: number): Touch | null {
