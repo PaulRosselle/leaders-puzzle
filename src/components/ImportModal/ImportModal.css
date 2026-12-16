@@ -113,7 +113,7 @@
 .import-modal__hint {
   min-height: 1.35em; /* Same height with the example or the error. */
   font-family: var(--font-body);
-  font-size: 0.8125rem;
+  font-size: 0.9375rem; /* Same as the descriptions of the settings. */
   line-height: 1.35;
   color: var(--text-2);
   overflow-wrap: anywhere;
@@ -121,7 +121,7 @@
 
 .import-modal__example {
   font-family: ui-monospace, 'SF Mono', Consolas, 'Liberation Mono', monospace;
-  font-size: 0.75rem;
+  font-size: 0.875rem;
   -webkit-user-select: text;
   user-select: text; /* The example can be copied. */
 }

@@ -11,11 +11,11 @@
     "unknownCharacter": "L'id de personnage « {{characterId}} » est inconnu.",
     "unexpected": "Une erreur inattendue est survenue pendant le chargement du puzzle.",
     "frogLimit": "Un seul personnage peut être transformé en grenouille.",
-    "leaderTransformedIntoFrog": "Un chef ne peut pas être transformé en grenouille.",
-    "leaderMissing": "Le chef de l'équipe {{team}} est absent.",
-    "leaderCaptured": "Le chef de l'équipe {{team}} est déjà capturé.",
-    "leaderSurrounded": "Le chef de l'équipe {{team}} est déjà encerclé.",
-    "oneLeaderPerTeam": "Il ne peut y avoir qu'un chef par équipe.",
+    "leaderTransformedIntoFrog": "Un leader ne peut pas être transformé en grenouille.",
+    "leaderMissing": "Le leader de l'équipe {{team}} est absent.",
+    "leaderCaptured": "Le leader de l'équipe {{team}} est déjà capturé.",
+    "leaderSurrounded": "Le leader de l'équipe {{team}} est déjà encerclé.",
+    "oneLeaderPerTeam": "Il ne peut y avoir qu'un leader par équipe.",
     "onePerTeamCharacter": "Le personnage « {{character}} » ne peut être présent qu'une fois par équipe.",
     "hermitAndCubLimit": "L'équipe du joueur ne peut contenir qu'un seul vieil ours et un seul ourson."
   }

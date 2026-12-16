@@ -1,8 +1,11 @@
 import type { TFunction } from 'i18next'
 import { useRef } from 'react'
 import { useTranslation } from 'react-i18next'
+import alertIcon from '../../assets/icons/alert.svg'
 import type { PuzzleError } from '../../data/puzzle/PuzzleError'
 import { Team } from '../../gamelogic/enums/Team'
+import { Button } from '../Button/Button'
+import { Icon } from '../Icon/Icon'
 import { Modal } from '../Modal/Modal'
 import './PuzzleErrorModal.css'
 import { CHARACTER_KEYS } from '../../data/asset/CharacterAsset'
@@ -46,7 +49,11 @@ function describeTeam(team: Team, t: Translate): string {
   return team === Team.Black ? t('teams.black') : t('teams.white')
 }
 
-/** Tells the player why the puzzle of the URL cannot be played. */
+/**
+ * Tells the player why the puzzle of the URL cannot be played. Same layout as
+ * the other modals: header with the close button, the errors in a frame, and
+ * "Close" at the bottom right (focused on opening: Enter closes).
+ */
 export function PuzzleErrorModal({ errors, onClose }: PuzzleErrorModalProps) {
   const { t: tErrors } = useTranslation('puzzleErrors')
   const { t: tPieces } = useTranslation('pieces')
@@ -59,22 +66,37 @@ export function PuzzleErrorModal({ errors, onClose }: PuzzleErrorModalProps) {
       initialFocusRef={closeRef}
       panelClassName="puzzle-error-modal"
     >
-      <h2 id="puzzle-error-modal-title" className="puzzle-error-modal__title">
-        {tErrors('title')}
-      </h2>
+      <header className="puzzle-error-modal__header">
+        <h2 id="puzzle-error-modal-title" className="puzzle-error-modal__title">
+          {tErrors('title')}
+        </h2>
 
-      <p className="puzzle-error-modal__intro">{tErrors('intro')}</p>
-
-      <ul className="puzzle-error-modal__list">
-        {errors.map((error, index) => (
-          <li key={index}>{describeError(error, tErrors, tPieces)}</li>
-        ))}
-      </ul>
-
-      <div className="puzzle-error-modal__footer">
-        <button ref={closeRef} type="button" className="puzzle-error-modal__close" onClick={onClose}>
-          {tErrors('close')}
+        <button type="button" className="puzzle-error-modal__close" aria-label={tErrors('close')} onClick={onClose}>
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+            <path d="M6 6l12 12M18 6L6 18" />
+          </svg>
         </button>
+      </header>
+
+      <div className="puzzle-error-modal__body">
+        <p id="puzzle-error-modal-intro" className="puzzle-error-modal__intro">
+          {tErrors('intro')}
+        </p>
+
+        <ul className="puzzle-error-modal__list" aria-labelledby="puzzle-error-modal-intro">
+          {errors.map((error, index) => (
+            <li key={index} className="puzzle-error-modal__item">
+              <Icon icon={alertIcon} className="puzzle-error-modal__item-icon" />
+              <span>{describeError(error, tErrors, tPieces)}</span>
+            </li>
+          ))}
+        </ul>
+
+        <div className="puzzle-error-modal__actions">
+          <Button buttonRef={closeRef} variant="primary" size="lg" className="puzzle-error-modal__action" onClick={onClose}>
+            {tErrors('close')}
+          </Button>
+        </div>
       </div>
     </Modal>
   )
