@@ -3,6 +3,7 @@ import arrowRightIcon from '../../assets/icons/arrow-right.svg'
 import { getAbilitySource } from '../asset/AbilityAsset'
 import { getPieceSource } from '../asset/CharacterAsset'
 import { resolveSkin, type CharacterSkins } from '../skin/SkinSeries'
+import { SkinType } from '../skin/SkinType'
 import { loadImageElement } from '../../utils/imageCache'
 import { PositionLabelMapper } from '../parser/PositionLabelMapper'
 import type { Action } from '../../gamelogic/entities/actions/Action'
@@ -126,6 +127,13 @@ function getElements(action: Action): Element[] {
 
 function pieceSource(character: Character, skins: CharacterSkins): string {
   return getPieceSource(character.team, character.characterType, resolveSkin(skins, character.characterType))
+}
+
+/** At least one piece of the image would not look the same with these skins. */
+export function historyImageUsesSkins(actions: readonly Action[], skins: CharacterSkins): boolean {
+  return actions
+    .flatMap(getElements)
+    .some((element) => element.kind === 'piece' && resolveSkin(skins, element.character.characterType) !== SkinType.Default)
 }
 
 /** Draws the history in a PNG image. */
