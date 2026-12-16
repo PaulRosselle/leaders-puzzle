@@ -3,7 +3,6 @@
   touch-action: manipulation;
   /* No system menu on a long press (iOS). */
   -webkit-touch-callout: none;
-  will-change: transform;
 }
 
 .character-piece img {
