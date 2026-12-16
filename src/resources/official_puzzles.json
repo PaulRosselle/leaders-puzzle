@@ -376,5 +376,11 @@
     "difficulty": "Medium",
     "data": "#white=a4:24,b4:21,c5:15,d6:2,e5:10,f4:14,g4:3&black=a1:24,b2:21,c2:15,d2:25,e2:10,f2:14,g1:3",
     "hash": "b=0aB8QBEV3IDBJK3K7BN3B;w=0X08N0BG0ET0IA0K50N00"
+  },
+  {
+    "id": 64,
+    "difficulty": "Medium",
+    "data": "#white=d6:25,d5:16,a2:20,f5:21,f2:22&black=d1:1,a3:3,c3:6,e2:11,b1:24",
+    "hash": "b=01B5QBAL3FCBN8B;w=3H0JG0KS0LV0O20"
   }
 ]
