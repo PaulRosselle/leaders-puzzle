@@ -32,7 +32,7 @@ export const pwaOptions: Partial<VitePWAOptions> = {
     name: 'LEADERS Puzzle',
     short_name: 'LEADERS',
     description: 'Solve online puzzles from the Leaders board game',
-    theme_color: '#1C1E20',
+    theme_color: '#151719',
     background_color: '#1C1E20',
     display: 'standalone',
     start_url: BASE,
