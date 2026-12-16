@@ -114,11 +114,12 @@ html, body, #root {
 
 #root {
   background: var(--bg-0);
+  padding-top: var(--safe-top);
 }
 
 body {
   font-family: var(--font-title);
-  background: var(--bar-bg); /* value used by iOS to color its statusbar */
+  background: var(--bar-bg);
   color: var(--text-1);
   overflow: hidden;
   -webkit-user-select: none;
@@ -131,6 +132,15 @@ body {
   font-weight: 400;
   font-style: normal;
   font-display: swap;
+}
+
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0 0 auto 0;
+  height: var(--safe-top);
+  background: var(--bar-bg); /* value used by iOS to color its statusbar */
+  z-index: 1;
 }
 
 /* ---------- Shared classes ---------- */
