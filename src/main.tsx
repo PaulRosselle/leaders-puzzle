@@ -11,6 +11,10 @@ import { MARKER_IMAGES } from './data/asset/MarkerAsset.ts'
 import { ABILITY_ASSETS } from './data/asset/AbilityAsset.ts'
 import { BOARD_ASSETS } from './data/board/BoardAsset.ts'
 import skullIcon from './assets/icons/skull.svg'
+import { installStylusTapFix } from './utils/stylusTap'
+
+// Quick Apple Pencil taps that iPadOS Safari does not turn into a click.
+installStylusTapFix()
 
 createRoot(document.getElementById('root')!).render(
   <SettingsProvider>
