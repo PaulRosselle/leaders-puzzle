@@ -2,14 +2,14 @@ import { useEffect, useMemo, useState, type ChangeEvent, type CompositionEvent }
 import { useTranslation } from 'react-i18next'
 import copyIcon from '../../assets/icons/copy.svg'
 import shareIcon from '../../assets/icons/share.svg'
-import { createHistoryImage, HISTORY_IMAGE_SCALE } from '../../data/history/HistoryImage'
+import { createHistoryImage, HISTORY_IMAGE_SCALE, historyImageUsesSkins } from '../../data/history/HistoryImage'
 import { canShareFiles, copyImage, shareImage } from '../../data/history/shareImage'
 import type { Puzzle } from '../../data/puzzle/Puzzle'
 import { usePuzzleNames } from '../../hooks/usePuzzleNames'
 import type { Action } from '../../gamelogic/entities/actions/Action'
 import { SHARE_ORIENTATIONS, type ShareOrientation } from '../../settings/Settings'
 import { useSettings } from '../../settings/useSettings'
-import { countCustomSkins, type CharacterSkins } from '../../data/skin/SkinSeries'
+import type { CharacterSkins } from '../../data/skin/SkinSeries'
 import { SegmentedControl, type SegmentedOption } from '../controls/SegmentedControl'
 import { Modal } from '../Modal/Modal'
 import { Icon } from '../Icon/Icon'
@@ -110,8 +110,8 @@ export function ShareModal({ actions, puzzle, customName, onCustomNameChange, on
   const { t: tIdentity } = useTranslation('identity')
   const { settings, updateSettings } = useSettings()
   const { shareOrientation, shareShowPuzzleName, shareIncludeLink, shareUseSkins, characterSkins } = settings
-  // The option is only offered to a player who changed at least one skin.
-  const hasCustomSkins = countCustomSkins(characterSkins) > 0
+  // The option is only offered when it changes the image. The saved choice is kept otherwise.
+  const canUseSkins = historyImageUsesSkins(actions, characterSkins)
   const imageSkins = shareUseSkins ? characterSkins : NO_SKINS
 
   const [image, setImage] = useState<PreparedImage | null>(null)
@@ -305,7 +305,7 @@ export function ShareModal({ actions, puzzle, customName, onCustomNameChange, on
             showNameCheckbox
           )}
 
-          {hasCustomSkins && (
+          {canUseSkins && (
             <label className="share-modal__checkbox">
               <input
                 type="checkbox"
