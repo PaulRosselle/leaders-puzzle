@@ -32,12 +32,12 @@ import { useToast } from '../../hooks/useToast'
 import { useTranslation } from 'react-i18next'
 import { PuzzleLoader } from '../../data/puzzle/PuzzleLoader'
 import { PuzzleErrorModal } from '../PuzzleErrorModal/PuzzleErrorModal'
-import { getAdjacentPuzzle, type Puzzle } from '../../data/puzzle/Puzzle'
+import type { Puzzle } from '../../data/puzzle/Puzzle'
 import { getPuzzleObjective } from '../../data/puzzle/PuzzleObjective'
-import { countCompletedPuzzles, loadCompletedPuzzles } from '../../data/puzzle/CompletedPuzzles'
 import { useRestartShortcut } from '../../hooks/useRestartShortcut'
 import { useBoardView } from '../../hooks/useBoardView'
 import { useEndGame } from '../../hooks/useEndGame'
+import { usePuzzleProgress } from '../../hooks/usePuzzleProgress'
 
 const animator = new ActionAnimator()
 
@@ -91,36 +91,16 @@ export function PuzzleScreen({ rawState, onSelectPuzzle, offlineReady, onOffline
   const { context, request, motions, gameResult, puzzle, officialPuzzle, actions, selectTarget, cancel, undo, canUndo, restart, canRestart, restoreToAction } =
     useGameController(createGameHistory, animator)
 
-  // Navigation inside the list of the current puzzle (official or community),
-  // in the order chosen for that list (see getPuzzleSequence).
-  const { officialPuzzleSort, communityPuzzleSort } = settings
-
-  // Arrows of the identity panel and "next puzzle" of the end of game modal:
-  // same order as the list, no loop (nothing after the last one).
-  const previousPuzzle = useMemo(
-    () => (puzzle ? getAdjacentPuzzle(puzzle, { officialPuzzleSort, communityPuzzleSort }, -1) : null),
-    [puzzle, officialPuzzleSort, communityPuzzleSort],
-  )
-  const followingPuzzle = useMemo(
-    () => (puzzle ? getAdjacentPuzzle(puzzle, { officialPuzzleSort, communityPuzzleSort }, 1) : null),
-    [puzzle, officialPuzzleSort, communityPuzzleSort],
-  )
+  const { previous: previousPuzzle, next: followingPuzzle, solved, progress, progressList } = usePuzzleProgress({
+    puzzle,
+    gameResult,
+    officialPuzzleSort: settings.officialPuzzleSort,
+    communityPuzzleSort: settings.communityPuzzleSort,
+  })
   const selectListedPuzzle = useCallback(
     (selected: Puzzle) => onSelectPuzzle(selected.data),
     [onSelectPuzzle],
   )
-
-  // Won now, or in a previous game (saved in the storage). With the progress
-  // of the list of the current puzzle (the official one for a custom puzzle),
-  // for the badge of the "puzzles" button: both are read again after a win.
-  const progressList = puzzle?.kind ?? 'official'
-  const { solved, progress } = useMemo(() => {
-    const completed = loadCompletedPuzzles()
-    return {
-      solved: puzzle !== null && (gameResult?.playerWon === true || completed.has(puzzle)),
-      progress: countCompletedPuzzles(progressList, completed),
-    }
-  }, [puzzle, progressList, gameResult])
 
   const toolbarBadges: Partial<Record<ToolbarItemId, ToolbarBadge>> = {
     grid: {
