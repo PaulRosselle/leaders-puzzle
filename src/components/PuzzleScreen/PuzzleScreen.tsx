@@ -7,11 +7,7 @@ import { useGameController } from '../../hooks/useGameController'
 import { useUndoShortcut } from '../../hooks/useUndoShortcut'
 import { EndGameModal } from '../EndGameModal/EndGameModal'
 import { EndGameSkipLayer } from '../EndGameModal/EndGameSkipLayer'
-import { useEndGameSequence } from '../../hooks/useEndGameSequence'
-import { useEndGameAssets } from '../../hooks/useEndGameAssets'
 import { useGameAssets } from '../../hooks/useGameAssets'
-import { findDefeatedLeaderId } from '../../utils/findDefeatedLeader'
-import { useMediaQuery } from '../../hooks/useMediaQuery'
 import { Toolbar } from '../Toolbar/Toolbar'
 import type { ToolbarBadge } from '../Toolbar/ToolbarButton'
 import { GameLayout } from '../GameLayout/GameLayout'
@@ -34,7 +30,6 @@ import type { ToolbarItem, ToolbarItemId } from '../../data/ToolbarItems'
 import { Toast } from '../Toast/Toast'
 import { useToast } from '../../hooks/useToast'
 import { useTranslation } from 'react-i18next'
-import { findPlayerLeader } from '../../utils/findPlayerLeader'
 import { PuzzleLoader } from '../../data/puzzle/PuzzleLoader'
 import { PuzzleErrorModal } from '../PuzzleErrorModal/PuzzleErrorModal'
 import { getAdjacentPuzzle, type Puzzle } from '../../data/puzzle/Puzzle'
@@ -42,6 +37,7 @@ import { getPuzzleObjective } from '../../data/puzzle/PuzzleObjective'
 import { countCompletedPuzzles, loadCompletedPuzzles } from '../../data/puzzle/CompletedPuzzles'
 import { useRestartShortcut } from '../../hooks/useRestartShortcut'
 import { useBoardView } from '../../hooks/useBoardView'
+import { useEndGame } from '../../hooks/useEndGame'
 
 const animator = new ActionAnimator()
 
@@ -170,9 +166,10 @@ export function PuzzleScreen({ rawState, onSelectPuzzle, offlineReady, onOffline
   useUndoShortcut(canUndo, undo)
   useRestartShortcut(canRestart, restart)
 
+  const timeScale = getAnimationDurationMultiplier(settings.animationSpeed)
   useEffect(() => {
-    animator.setSpeedMultiplier(getAnimationDurationMultiplier(settings.animationSpeed))
-  }, [settings.animationSpeed])
+    animator.setSpeedMultiplier(timeScale)
+  }, [timeScale])
 
   const { pieces, targetsByPosition, markers } = useBoardView({
     context,
@@ -182,23 +179,10 @@ export function PuzzleScreen({ rawState, onSelectPuzzle, offlineReady, onOffline
     playableAnimation: settings.playableAnimation,
   })
 
-  // End of the game: the final position with the mark on the defeated leader
-  // (beat), then the modal. A new result (undo, restart) starts it again.
-  const timeScale = getAnimationDurationMultiplier(settings.animationSpeed)
-  const reducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)')
-  // Images of the characters of this game, the end of game illustration
-  // included: loaded from the start of the game, so the modal never waits.
+  // Images of the characters of this game: loaded from its start.
   useGameAssets(context)
-  const playerLeader = useMemo(() => findPlayerLeader(context), [context])
-  const endGameAssets = useEndGameAssets(playerLeader)
-  const endGame = useEndGameSequence(gameResult, { timeScale, reducedMotion, ready: endGameAssets.ready })
 
-  // Leader of the losing team, marked with a skull (special victories included).
-  const defeatedPiece = useMemo(() => {
-    if (gameResult === null) return null
-    const id = findDefeatedLeaderId(context, gameResult.playerWon)
-    return id === null ? null : { id, tone: gameResult.playerWon ? 'victory' as const : 'defeat' as const, timeScale }
-  }, [context, gameResult, timeScale])
+  const { sequence: endGame, leaderImage, defeatedPiece } = useEndGame({ context, gameResult, timeScale })
 
   return (
     <>
@@ -293,8 +277,7 @@ export function PuzzleScreen({ rawState, onSelectPuzzle, offlineReady, onOffline
       {gameResult !== null && endGame.phase === 'panel' && (
         <EndGameModal
           playerWon={gameResult.playerWon}
-          // Opened without waiting any longer: no illustration rather than a late one.
-          leaderImage={endGameAssets.ready ? endGameAssets.leaderImage : undefined}
+          leaderImage={leaderImage}
           progress={gameResult.playerWon && puzzle !== null ? progress : null}
           timeScale={timeScale}
           onNextPuzzle={gameResult.playerWon && followingPuzzle ? () => onSelectPuzzle(followingPuzzle.data) : undefined}
