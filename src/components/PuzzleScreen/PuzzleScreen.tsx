@@ -18,8 +18,6 @@ import { createNotificationData } from '../../data/CharacterNotificationData'
 import { IdentityPanel } from '../IdentityPanel/IdentityPanel'
 import { HistoryPanel } from '../HistoryPanel/HistoryPanel'
 import { MORE_SHEET_ID } from '../MoreSheet/MoreSheet'
-import { Toast } from '../Toast/Toast'
-import { useToast } from '../../hooks/useToast'
 import { useTranslation } from 'react-i18next'
 import { PuzzleLoader } from '../../data/puzzle/PuzzleLoader'
 import { PuzzleErrorModal } from '../PuzzleErrorModal/PuzzleErrorModal'
@@ -39,13 +37,11 @@ export type PuzzleScreenProps = {
   /** Raw puzzle (URL hash without "#"). */
   rawState: string
   onSelectPuzzle: (code: string) => void
-  /** The whole game was just cached: it can be played offline. */
-  offlineReady: boolean
-  /** Called once the message is shown, so that a new screen does not show it again. */
-  onOfflineReadyShown: () => void
+  /** Short message, shown by App (it survives a change of puzzle). */
+  showToast: (text: string) => void
 }
 
-export function PuzzleScreen({ rawState, onSelectPuzzle, offlineReady, onOfflineReadyShown }: PuzzleScreenProps) {
+export function PuzzleScreen({ rawState, onSelectPuzzle, showToast }: PuzzleScreenProps) {
   // The puzzle is checked once per screen, before any game is started.
   const puzzleCheck = useMemo(() => PuzzleLoader.check(rawState), [rawState])
   const createGameHistory = useCallback(
@@ -58,18 +54,9 @@ export function PuzzleScreen({ rawState, onSelectPuzzle, offlineReady, onOffline
   const [overlay, setOverlay] = useState<Overlay | null>(null)
   const closeOverlay = useCallback(() => setOverlay(null), [])
   const moreButtonRef = useRef<HTMLButtonElement>(null)
-  const { toast, showToast, hideToast } = useToast()
   const { t: tShare } = useTranslation('share')
-  const { t: tPwa } = useTranslation('pwa')
   const [puzzleErrorsOpen, setPuzzleErrorsOpen] = useState(puzzleCheck.status === 'invalid')
   const { data: notification, toggle: toggleNotification, hide: hideNotification } = useCharacterNotification()
-
-  // Only once, the first time the service worker has cached everything.
-  useEffect(() => {
-    if (!offlineReady) return
-    showToast(tPwa('offlineReady'))
-    onOfflineReadyShown()
-  }, [offlineReady, showToast, tPwa, onOfflineReadyShown])
 
   // Long press on a piece: shows (or hides) the description of its character.
   const handleCharacterLongPress = useCallback(
@@ -193,7 +180,6 @@ export function PuzzleScreen({ rawState, onSelectPuzzle, offlineReady, onOffline
         toolbarDisabled={toolbarDisabled}
         moreButtonRef={moreButtonRef}
       />
-      <Toast toast={toast} onHidden={hideToast} />
       {puzzleCheck.status === 'invalid' && puzzleErrorsOpen && (
         <PuzzleErrorModal errors={puzzleCheck.errors} onClose={() => setPuzzleErrorsOpen(false)} />
       )}
