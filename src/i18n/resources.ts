@@ -12,6 +12,7 @@ import frInfoPanel from './locales/fr/infoPanel.json'
 import frIdentity from './locales/fr/identity.json'
 import frHistory from './locales/fr/history.json'
 import frShare from './locales/fr/share.json'
+import frPwa from './locales/fr/pwa.json'
 
 import enEndGame from './locales/en/endGame.json'
 import enImportModal from './locales/en/importModal.json'
@@ -25,6 +26,8 @@ import enInfoPanel from './locales/en/infoPanel.json'
 import enIdentity from './locales/en/identity.json'
 import enHistory from './locales/en/history.json'
 import enShare from './locales/en/share.json'
+import enPwa from './locales/en/pwa.json'
+
 /*
  * One JSON file per namespace (= one area of the UI), one folder per language.
  *
@@ -44,6 +47,7 @@ export const fr = {
   identity: frIdentity,
   history: frHistory,
   share: frShare,
+  pwa: frPwa,
 }
 
 export const en = {
@@ -59,6 +63,7 @@ export const en = {
   identity: enIdentity,
   history: enHistory,
   share: enShare,
+  pwa: enPwa,
 }
 
 export const resources = { fr, en } satisfies Record<Language, unknown>

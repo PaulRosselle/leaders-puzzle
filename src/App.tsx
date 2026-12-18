@@ -48,6 +48,7 @@ import { getPuzzleObjective } from './data/puzzle/PuzzleObjective'
 import { countCompletedPuzzles, loadCompletedPuzzles } from './data/puzzle/CompletedPuzzles'
 import { useRestartShortcut } from './hooks/useRestartShortcut'
 import { useCurrentPuzzle } from './hooks/useCurrentPuzzle'
+import { useRegisterSW } from 'virtual:pwa-register/react'
 
 const animator = new ActionAnimator()
 
@@ -63,16 +64,36 @@ function compareForShine(a: PieceData, b: PieceData): number {
 export default function App() {
   const { rawState, attempt, selectPuzzle } = useCurrentPuzzle()
 
-  return <PuzzleScreen key={attempt} rawState={rawState} onSelectPuzzle={selectPuzzle} />
+  // Registers the service worker, here and not in PuzzleScreen: App is never
+  // remounted. `immediate: false`: registered on the `load` event, so the
+  // precache never competes with the first screen (board, pieces).
+  const {
+    offlineReady: [offlineReady, setOfflineReady],
+  } = useRegisterSW({ immediate: false })
+  const offlineReadyShown = useCallback(() => setOfflineReady(false), [setOfflineReady])
+
+  return (
+    <PuzzleScreen
+      key={attempt}
+      rawState={rawState}
+      onSelectPuzzle={selectPuzzle}
+      offlineReady={offlineReady}
+      onOfflineReadyShown={offlineReadyShown}
+    />
+  )
 }
 
 type PuzzleScreenProps = {
   /** Raw puzzle (URL hash without "#"). */
   rawState: string
   onSelectPuzzle: (code: string) => void
+  /** The whole game was just cached: it can be played offline. */
+  offlineReady: boolean
+  /** Called once the message is shown, so that a new screen does not show it again. */
+  onOfflineReadyShown: () => void
 }
 
-function PuzzleScreen({ rawState, onSelectPuzzle }: PuzzleScreenProps) {
+function PuzzleScreen({ rawState, onSelectPuzzle, offlineReady, onOfflineReadyShown }: PuzzleScreenProps) {
   // The puzzle is checked once per screen, before any game is started.
   const puzzleCheck = useMemo(() => PuzzleLoader.check(rawState), [rawState])
   const createGameHistory = useCallback(
@@ -92,8 +113,16 @@ function PuzzleScreen({ rawState, onSelectPuzzle }: PuzzleScreenProps) {
   const { toast, showToast, hideToast } = useToast()
   const { t: tShare } = useTranslation('share')
   const { t: tPuzzles } = useTranslation('puzzles')
+  const { t: tPwa } = useTranslation('pwa')
   const [puzzleErrorsOpen, setPuzzleErrorsOpen] = useState(puzzleCheck.status === 'invalid')
   const { data: notification, toggle: toggleNotification, hide: hideNotification } = useCharacterNotification()
+
+  // Only once, the first time the service worker has cached everything.
+  useEffect(() => {
+    if (!offlineReady) return
+    showToast(tPwa('offlineReady'))
+    onOfflineReadyShown()
+  }, [offlineReady, showToast, tPwa, onOfflineReadyShown])
 
   // Long press on a piece: shows (or hides) the description of its character.
   const handleCharacterLongPress = useCallback(

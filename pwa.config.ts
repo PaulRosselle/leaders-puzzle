@@ -22,9 +22,9 @@ export const BASE = '/leaders-puzzle/'
  */
 export const pwaOptions: Partial<VitePWAOptions> = {
   registerType: 'autoUpdate',
-  // Registered on the `load` event: the service worker only starts precaching
-  // once the first screen (board, pieces) is loaded, it never competes with it.
-  injectRegister: 'script-defer',
+  // Registered by App (useRegisterSW, `immediate: false`), which also tells
+  // when the precache is complete: no script injected in index.html.
+  injectRegister: false,
   // No includeAssets: globPatterns below already covers the files of public/
   // (copied into dist), and the manifest icons are added by the plugin.
   manifest: {
