@@ -9,10 +9,8 @@ import { EndGameModal } from '../EndGameModal/EndGameModal'
 import { EndGameSkipLayer } from '../EndGameModal/EndGameSkipLayer'
 import { useGameAssets } from '../../hooks/useGameAssets'
 import { Toolbar } from '../Toolbar/Toolbar'
-import type { ToolbarBadge } from '../Toolbar/ToolbarButton'
 import { GameLayout } from '../GameLayout/GameLayout'
 import { InfoPanel } from '../InfoPanel/InfoPanel'
-import { openInEditor } from '../../utils/openInEditor'
 import { ImportModal } from '../ImportModal/ImportModal'
 import { useSettings } from '../../settings/useSettings'
 import { useLanguageSync } from '../../hooks/useLanguageSync'
@@ -26,7 +24,7 @@ import { IdentityPanel } from '../IdentityPanel/IdentityPanel'
 import { HistoryPanel } from '../HistoryPanel/HistoryPanel'
 import { ShareModal } from '../ShareModal/ShareModal'
 import { MORE_SHEET_ID, MoreSheet } from '../MoreSheet/MoreSheet'
-import type { ToolbarItem, ToolbarItemId } from '../../data/ToolbarItems'
+import type { ToolbarItem } from '../../data/ToolbarItems'
 import { Toast } from '../Toast/Toast'
 import { useToast } from '../../hooks/useToast'
 import { useTranslation } from 'react-i18next'
@@ -38,6 +36,7 @@ import { useRestartShortcut } from '../../hooks/useRestartShortcut'
 import { useBoardView } from '../../hooks/useBoardView'
 import { useEndGame } from '../../hooks/useEndGame'
 import { usePuzzleProgress } from '../../hooks/usePuzzleProgress'
+import { useToolbar } from '../../hooks/useToolbar'
 
 const animator = new ActionAnimator()
 
@@ -70,7 +69,6 @@ export function PuzzleScreen({ rawState, onSelectPuzzle, offlineReady, onOffline
   const moreButtonRef = useRef<HTMLButtonElement>(null)
   const { toast, showToast, hideToast } = useToast()
   const { t: tShare } = useTranslation('share')
-  const { t: tPuzzles } = useTranslation('puzzles')
   const { t: tPwa } = useTranslation('pwa')
   const [puzzleErrorsOpen, setPuzzleErrorsOpen] = useState(puzzleCheck.status === 'invalid')
   const { data: notification, toggle: toggleNotification, hide: hideNotification } = useCharacterNotification()
@@ -102,33 +100,19 @@ export function PuzzleScreen({ rawState, onSelectPuzzle, offlineReady, onOffline
     [onSelectPuzzle],
   )
 
-  const toolbarBadges: Partial<Record<ToolbarItemId, ToolbarBadge>> = {
-    grid: {
-      text: `${progress.completed}/${progress.total}`,
-      label: tPuzzles('progress', { completed: progress.completed, total: progress.total }),
-      // The badge alone does not say which list it counts, nor that it counts the puzzles solved.
-      hint: tPuzzles('listProgress', {
-        list: tPuzzles(`tabs.${progressList}`),
-        completed: progress.completed,
-        total: progress.total,
-      }),
-    },
-  }
-
-  const toolbarActions: Partial<Record<ToolbarItemId, () => void>> = {
+  const { actions: toolbarActions, disabled: toolbarDisabled, badges: toolbarBadges } = useToolbar({
+    context,
     undo,
+    canUndo,
     restart,
-    edit: () => { if (context) openInEditor(context) },
-    grid: () => setPuzzlesOpen(true),
-    import: () => setImportOpen(true),
-    settings: () => setSettingsOpen(true),
-    more: () => setMoreOpen((open) => !open),
-  }
-  const toolbarDisabled: Partial<Record<ToolbarItemId, boolean>> = {
-    undo: !canUndo,
-    restart: !canRestart,
-    edit: context === null,
-  }
+    canRestart,
+    progress,
+    progressList,
+    onOpenPuzzles: () => setPuzzlesOpen(true),
+    onOpenImport: () => setImportOpen(true),
+    onOpenSettings: () => setSettingsOpen(true),
+    onToggleMore: () => setMoreOpen((open) => !open),
+  })
 
   const closeMore = useCallback(() => setMoreOpen(false), [])
 
