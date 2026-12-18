@@ -5,26 +5,19 @@ import type { PieceData } from '../../data/PieceData'
 import { GameLoader } from '../../data/parser/import/GameLoader'
 import { useGameController } from '../../hooks/useGameController'
 import { useUndoShortcut } from '../../hooks/useUndoShortcut'
-import { EndGameModal } from '../EndGameModal/EndGameModal'
-import { EndGameSkipLayer } from '../EndGameModal/EndGameSkipLayer'
 import { useGameAssets } from '../../hooks/useGameAssets'
 import { Toolbar } from '../Toolbar/Toolbar'
 import { GameLayout } from '../GameLayout/GameLayout'
 import { InfoPanel } from '../InfoPanel/InfoPanel'
-import { ImportModal } from '../ImportModal/ImportModal'
 import { useSettings } from '../../settings/useSettings'
 import { useLanguageSync } from '../../hooks/useLanguageSync'
 import { getAnimationDurationMultiplier } from '../../settings/Settings'
-import { SettingsModal } from '../SettingsModal/SettingsModal'
 import { CharacterNotification } from '../CharacterNotification/CharacterNotification'
 import { useCharacterNotification } from '../../hooks/useCharacterNotification'
 import { createNotificationData } from '../../data/CharacterNotificationData'
-import { PuzzlesModal } from '../PuzzlesModal/PuzzlesModal'
 import { IdentityPanel } from '../IdentityPanel/IdentityPanel'
 import { HistoryPanel } from '../HistoryPanel/HistoryPanel'
-import { ShareModal } from '../ShareModal/ShareModal'
-import { MORE_SHEET_ID, MoreSheet } from '../MoreSheet/MoreSheet'
-import type { ToolbarItem } from '../../data/ToolbarItems'
+import { MORE_SHEET_ID } from '../MoreSheet/MoreSheet'
 import { Toast } from '../Toast/Toast'
 import { useToast } from '../../hooks/useToast'
 import { useTranslation } from 'react-i18next'
@@ -37,6 +30,8 @@ import { useBoardView } from '../../hooks/useBoardView'
 import { useEndGame } from '../../hooks/useEndGame'
 import { usePuzzleProgress } from '../../hooks/usePuzzleProgress'
 import { useToolbar } from '../../hooks/useToolbar'
+import { PuzzleScreenModals, type Overlay } from './PuzzleScreenModals'
+import { EndGameLayer } from './EndGameLayer'
 
 const animator = new ActionAnimator()
 
@@ -58,14 +53,10 @@ export function PuzzleScreen({ rawState, onSelectPuzzle, offlineReady, onOffline
     [puzzleCheck, rawState],
   )
 
-  const [importOpen, setImportOpen] = useState(false)
   const { settings } = useSettings()
   useLanguageSync()
-  const [settingsOpen, setSettingsOpen] = useState(false)
-  const [puzzlesOpen, setPuzzlesOpen] = useState(false)
-  const [shareOpen, setShareOpen] = useState(false)
-  const [moreOpen, setMoreOpen] = useState(false)
-  const [customName, setCustomName] = useState('')
+  const [overlay, setOverlay] = useState<Overlay | null>(null)
+  const closeOverlay = useCallback(() => setOverlay(null), [])
   const moreButtonRef = useRef<HTMLButtonElement>(null)
   const { toast, showToast, hideToast } = useToast()
   const { t: tShare } = useTranslation('share')
@@ -108,24 +99,11 @@ export function PuzzleScreen({ rawState, onSelectPuzzle, offlineReady, onOffline
     canRestart,
     progress,
     progressList,
-    onOpenPuzzles: () => setPuzzlesOpen(true),
-    onOpenImport: () => setImportOpen(true),
-    onOpenSettings: () => setSettingsOpen(true),
-    onToggleMore: () => setMoreOpen((open) => !open),
+    onOpenPuzzles: () => setOverlay('puzzles'),
+    onOpenImport: () => setOverlay('import'),
+    onOpenSettings: () => setOverlay('settings'),
+    onToggleMore: () => setOverlay((current) => (current === 'more' ? null : 'more')),
   })
-
-  const closeMore = useCallback(() => setMoreOpen(false), [])
-
-  /**
-   * Everything done from the "more" sheet closes it first: going back in the
-   * history is destructive, and a modal replaces the sheet. The focus goes back
-   * to the "more" button first, so that a modal gives it back there when closed.
-   */
-  const runFromMore = (run: () => void) => {
-    moreButtonRef.current?.focus()
-    setMoreOpen(false)
-    run()
-  }
 
   useUndoShortcut(canUndo, undo)
   useRestartShortcut(canRestart, restart)
@@ -175,7 +153,7 @@ export function PuzzleScreen({ rawState, onSelectPuzzle, offlineReady, onOffline
                 previous={previousPuzzle}
                 next={followingPuzzle}
                 onSelectPuzzle={selectListedPuzzle}
-                onOpenPuzzles={() => setPuzzlesOpen(true)}
+                onOpenPuzzles={() => setOverlay('puzzles')}
               />
             }
             history={
@@ -183,7 +161,7 @@ export function PuzzleScreen({ rawState, onSelectPuzzle, offlineReady, onOffline
                 actions={actions}
                 orientation="vertical"
                 onRestore={restoreToAction}
-                onShare={() => setShareOpen(true)}
+                onShare={() => setOverlay('share')}
               />
             }
             onRestart={restart}
@@ -197,60 +175,39 @@ export function PuzzleScreen({ rawState, onSelectPuzzle, offlineReady, onOffline
             actions={toolbarActions}
             disabled={toolbarDisabled}
             badges={toolbarBadges}
-            more={{ sheetId: MORE_SHEET_ID, open: moreOpen, buttonRef: moreButtonRef }}
+            more={{ sheetId: MORE_SHEET_ID, open: overlay === 'more', buttonRef: moreButtonRef }}
           />
         }
       />
       <CharacterNotification data={notification} onClose={hideNotification} />
-      {importOpen && (
-        <ImportModal onSubmit={onSelectPuzzle} onClose={() => setImportOpen(false)} />
-      )}
-      {puzzlesOpen && (
-        <PuzzlesModal
-          currentPuzzle={puzzle}
-          onSelect={onSelectPuzzle}
-          onClose={() => setPuzzlesOpen(false)}
-        />
-      )}
-      {settingsOpen && <SettingsModal onClose={() => setSettingsOpen(false)} />}
-      {shareOpen && (
-        <ShareModal
-          actions={actions}
-          puzzle={puzzle}
-          customName={customName}
-          onCustomNameChange={setCustomName}
-          onClose={() => setShareOpen(false)}
-          onDone={(outcome) => showToast(tShare(`toast.${outcome}`))}
-        />
-      )}
-      {moreOpen && (
-        <MoreSheet
-          actions={actions}
-          disabled={toolbarDisabled}
-          onClose={closeMore}
-          onSelectItem={(item: ToolbarItem) => runFromMore(() => toolbarActions[item.id]?.())}
-          onRestore={(index) => runFromMore(() => restoreToAction(index))}
-          onShare={() => runFromMore(() => setShareOpen(true))}
-        />
-      )}
+      <PuzzleScreenModals
+        overlay={overlay}
+        onOpen={setOverlay}
+        onClose={closeOverlay}
+        puzzle={puzzle}
+        actions={actions}
+        onRestoreToAction={restoreToAction}
+        onSelectPuzzle={onSelectPuzzle}
+        onShareDone={(outcome) => showToast(tShare(`toast.${outcome}`))}
+        toolbarActions={toolbarActions}
+        toolbarDisabled={toolbarDisabled}
+        moreButtonRef={moreButtonRef}
+      />
       <Toast toast={toast} onHidden={hideToast} />
       {puzzleCheck.status === 'invalid' && puzzleErrorsOpen && (
         <PuzzleErrorModal errors={puzzleCheck.errors} onClose={() => setPuzzleErrorsOpen(false)} />
       )}
-      {(endGame.phase === 'beat' || endGame.phase === 'waiting') && <EndGameSkipLayer onSkip={endGame.skip} />}
-      {gameResult !== null && endGame.phase === 'panel' && (
-        <EndGameModal
-          playerWon={gameResult.playerWon}
-          leaderImage={leaderImage}
-          progress={gameResult.playerWon && puzzle !== null ? progress : null}
-          timeScale={timeScale}
-          onNextPuzzle={gameResult.playerWon && followingPuzzle ? () => onSelectPuzzle(followingPuzzle.data) : undefined}
-          // Opened once the modal is gone, so that the list gives the focus back to the board.
-          onAllPuzzles={() => window.setTimeout(() => setPuzzlesOpen(true))}
-          onRetry={gameResult.playerWon ? undefined : restart}
-          onClosed={endGame.dismiss}
-        />
-      )}
+      <EndGameLayer
+        gameResult={gameResult}
+        sequence={endGame}
+        leaderImage={leaderImage}
+        progress={puzzle !== null ? progress : null}
+        timeScale={timeScale}
+        nextPuzzle={followingPuzzle}
+        onSelectPuzzle={onSelectPuzzle}
+        onOpenPuzzles={() => setOverlay('puzzles')}
+        onRetry={restart}
+      />
     </>
   )
 }
