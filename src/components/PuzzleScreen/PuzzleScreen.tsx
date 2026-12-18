@@ -1,16 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { ActionAnimator } from '../../animation/ActionAnimator'
 import { Board } from '../Board/Board'
-import { applyMotions } from '../../utils/applyMotions'
-import { createMarkers } from '../../data/asset/MarkerAsset'
-import { createPieceData, type PieceData } from '../../data/PieceData'
+import type { PieceData } from '../../data/PieceData'
 import { GameLoader } from '../../data/parser/import/GameLoader'
-import type { InteractionTarget } from '../../gamelogic/entities/interactions/InteractionTarget'
 import { useGameController } from '../../hooks/useGameController'
 import { useUndoShortcut } from '../../hooks/useUndoShortcut'
-import { positionKey } from '../../utils/positionKey'
-import { usePlayableShine } from '../../hooks/usePlayableShine'
-import { HighlightStatus } from '../../data/highlight/HighlightStatus'
 import { EndGameModal } from '../EndGameModal/EndGameModal'
 import { EndGameSkipLayer } from '../EndGameModal/EndGameSkipLayer'
 import { useEndGameSequence } from '../../hooks/useEndGameSequence'
@@ -47,12 +41,9 @@ import { getAdjacentPuzzle, type Puzzle } from '../../data/puzzle/Puzzle'
 import { getPuzzleObjective } from '../../data/puzzle/PuzzleObjective'
 import { countCompletedPuzzles, loadCompletedPuzzles } from '../../data/puzzle/CompletedPuzzles'
 import { useRestartShortcut } from '../../hooks/useRestartShortcut'
+import { useBoardView } from '../../hooks/useBoardView'
 
 const animator = new ActionAnimator()
-
-function compareForShine(a: PieceData, b: PieceData): number {
-  return a.position.getQ() - b.position.getQ() || a.position.getR() - b.position.getR()
-}
 
 export type PuzzleScreenProps = {
   /** Raw puzzle (URL hash without "#"). */
@@ -179,54 +170,17 @@ export function PuzzleScreen({ rawState, onSelectPuzzle, offlineReady, onOffline
   useUndoShortcut(canUndo, undo)
   useRestartShortcut(canRestart, restart)
 
-  // The character the player is currently acting with (null if none is selected yet).
-  const selectedCharacterId = request?.getContext().getTargetCharacter()?.id ?? null
-
-  // Pieces as displayed: the state of the context, plus the motions already played.
-  const isGameOver = gameResult !== null;
-  const pieces = useMemo(() => {
-    const basePieces = context
-      ? context
-          .getCharacterStates()
-          .map((state) => createPieceData(state, state.getCharacter().id === selectedCharacterId))
-      : []
-
-    const displayedPieces = applyMotions(basePieces, motions)
-
-    // Game over: no character can be played anymore, whatever the final context says.
-    if (!isGameOver) return displayedPieces
-    return displayedPieces.map((piece) =>
-      piece.highlightStatus === HighlightStatus.Disabled
-        ? piece
-        : { ...piece, highlightStatus: HighlightStatus.Disabled },
-    )
-  }, [context, motions, selectedCharacterId])
-
-  const shineIds = useMemo(
-    () =>
-      pieces
-        .filter((piece) => piece.highlightStatus !== HighlightStatus.Disabled)
-        .sort(compareForShine)
-        .map((piece) => piece.id),
-    [pieces],
-  )
-
   useEffect(() => {
     animator.setSpeedMultiplier(getAnimationDurationMultiplier(settings.animationSpeed))
   }, [settings.animationSpeed])
-  usePlayableShine(request, shineIds, settings.playableAnimation)
 
-  const targetsByPosition = useMemo(() => {
-    const map = new Map<string, InteractionTarget>()
-    for (const target of request?.getLegalTargets() ?? []) {
-      map.set(positionKey(target.getChosenPosition()), target)
-    }
-    return map
-  }, [request])
-
-  // Markers now use the displayed pieces (not the context) to find where the
-  // moving character stands.
-  const markers = useMemo(() => createMarkers(request, pieces), [request, pieces])
+  const { pieces, targetsByPosition, markers } = useBoardView({
+    context,
+    request,
+    motions,
+    isGameOver: gameResult !== null,
+    playableAnimation: settings.playableAnimation,
+  })
 
   // End of the game: the final position with the mark on the defeated leader
   // (beat), then the modal. A new result (undo, restart) starts it again.
