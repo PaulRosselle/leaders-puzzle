@@ -36,8 +36,14 @@ function applyMotion(pieces: PieceData[], motion: ActionMotion): PieceData[] {
       if (source === undefined || destination === undefined) {
         throw new Error('Invalid transform motion : expected exactly 2 targets')
       }
+      // The piece keeps its highlight (see useBoardView for the ones lost by
+      // the action). A transformed piece shows the character it comes from
+      // in its badge; an untransformed one has no badge anymore.
+      const transformedCharacter = motion.motionType === ActionMotionType.Transform ? source.character : null
       return pieces.map((piece) =>
-        piece.id === source.character.id ? createPiece(destination) : piece,
+        piece.id === source.character.id
+          ? { ...createPiece(destination), highlightStatus: piece.highlightStatus, transformedCharacter }
+          : piece,
       )
     }
 
@@ -61,14 +67,9 @@ function moveTargets(pieces: PieceData[], targets: readonly ActionTarget[]): Pie
       return piece
     }
 
-    // A moved piece loses its highlight (and therefore the 6.5% inset that
-    // goes with it), like setIsHighlighted(false) in setupForMovement.
-    return { 
-      ...piece, 
-      position: destination, 
-      highlightStatus: HighlightStatus.Disabled, 
-      transformedCharacter: null, 
-    }
+    // A moved piece keeps its highlight and its badge: only the action
+    // decides whether the highlight is lost (see useBoardView).
+    return { ...piece, position: destination }
   })
 }
 

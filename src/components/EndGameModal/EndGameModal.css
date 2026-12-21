@@ -16,7 +16,7 @@
 .end-game {
   --end-game-time: 1;
   /* Length of the entrance: the buttons work once it is over. */
-  --end-game-enter: calc(450ms * var(--end-game-time));
+  --end-game-enter: calc(320ms * var(--end-game-time));
 
   position: fixed;
   inset: 0;

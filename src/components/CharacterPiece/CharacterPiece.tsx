@@ -1,5 +1,5 @@
-import { memo } from 'react'
-import type { MouseEvent } from 'react'
+import { memo, useState } from 'react'
+import type { AnimationEvent, MouseEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { CHARACTER_KEYS, getPieceSource } from '../../data/asset/CharacterAsset'
 import { useCharacterSkin } from '../../settings/useCharacterSkin'
@@ -47,6 +47,26 @@ function CharacterPieceView({ piece, highlightColor, target, onSelectTarget, onL
   const isHighlighted = highlightStatus !== HighlightStatus.Disabled
   const isAnimated = highlightStatus === HighlightStatus.Animated
   const isTargetable = target !== undefined
+
+  // A lost highlight stays on screen while it fades out (see
+  // .character-piece__highlight--leaving), then is removed: its rotation
+  // never goes on while invisible. Adjusting state during render (React pattern).
+  const [shownHighlight, setShownHighlight] = useState({ highlighted: isHighlighted, animated: isAnimated })
+  const [leavingHighlight, setLeavingHighlight] = useState<{ animated: boolean } | null>(null)
+  if (shownHighlight.highlighted !== isHighlighted || shownHighlight.animated !== isAnimated) {
+    setShownHighlight({ highlighted: isHighlighted, animated: isAnimated })
+    setLeavingHighlight(
+      !isHighlighted && shownHighlight.highlighted ? { animated: shownHighlight.animated } : null,
+    )
+  }
+  const hasHighlightRing = isHighlighted || leavingHighlight !== null
+  const isRingAnimated = isHighlighted ? isAnimated : (leavingHighlight?.animated ?? false)
+
+  const handleHighlightAnimationEnd = (event: AnimationEvent<HTMLDivElement>) => {
+    if (event.animationName === 'character-piece-highlight-out') {
+      setLeavingHighlight(null)
+    }
+  }
   // Read from the settings: a change of skin renders the pieces again despite the memo.
   const skinOf = useCharacterSkin()
 
@@ -77,24 +97,30 @@ function CharacterPieceView({ piece, highlightColor, target, onSelectTarget, onL
     <div
       className={`character-piece cell
         ${isTargetable ? 'character-piece--targetable' : ''}
-        ${isHighlighted || isAnimated ? 'character-piece--highlighted' : ''}
+        ${hasHighlightRing ? 'character-piece--highlighted' : ''}
         ${defeat ? `character-piece--defeated character-piece--defeated-${defeat.tone}` : ''}`}
       data-piece-id={piece.id}
       style={defeat ? { ...cellStyle(position), '--defeat-duration': `${END_GAME_MARK_MS * defeat.timeScale}ms` } as React.CSSProperties : cellStyle(position)}
       {...longPressHandlers}
       onClick={handleClick}
     >
-      {isHighlighted && (
+      {hasHighlightRing && (
         <div
-          className={`character-piece__highlight ${isAnimated ? 'character-piece__highlight--animated' : ''}`}
+          className={`character-piece__highlight
+            ${isRingAnimated ? 'character-piece__highlight--animated' : ''}
+            ${isHighlighted ? '' : 'character-piece__highlight--leaving'}`}
           style={{
             '--piece-highlight-start': highlightGradient.start,
             '--piece-highlight-end': highlightGradient.end,
           } as React.CSSProperties}
-          role="img"
-          aria-label={t(isAnimated ? 'highlight.selected' : 'highlight.playable')}
+          role={isHighlighted ? 'img' : undefined}
+          aria-hidden={isHighlighted ? undefined : true}
+          aria-label={isHighlighted ? t(isAnimated ? 'highlight.selected' : 'highlight.playable') : undefined}
+          onAnimationEnd={handleHighlightAnimationEnd}
         />
       )}
+      {/* Shadow left on the board by a jumping or flying piece (animated by ActionAnimator). */}
+      <div className="character-piece__ground-shadow" />
       <div className={`character-piece__content ${isHighlighted ? 'character-piece__content--highlighted' : ''}`}>
         <img
           className="character-piece__layer"

@@ -64,7 +64,7 @@ export function PuzzleScreen({ rawState, onSelectPuzzle, showToast }: PuzzleScre
     [toggleNotification],
   )
 
-  const { context, request, motions, gameResult, puzzle, officialPuzzle, actions, selectTarget, cancel, undo, canUndo, restart, canRestart, restoreToAction } =
+  const { context, request, motions, contextAfterAction, autoPlaying, gameResult, puzzle, officialPuzzle, actions, selectTarget, cancel, undo, canUndo, restart, canRestart, restoreToAction } =
     useGameController(createGameHistory, animator)
 
   const { previous: previousPuzzle, next: followingPuzzle, solved, progress, progressList } = usePuzzleProgress({
@@ -104,6 +104,8 @@ export function PuzzleScreen({ rawState, onSelectPuzzle, showToast }: PuzzleScre
     context,
     request,
     motions,
+    contextAfterAction,
+    autoPlaying,
     isGameOver: gameResult !== null,
     playableAnimation: settings.playableAnimation,
   })
@@ -128,6 +130,7 @@ export function PuzzleScreen({ rawState, onSelectPuzzle, showToast }: PuzzleScre
             showCoordinates={settings.showBoardCoordinates}
             highlightColor={settings.highlightColor}
             defeatedPiece={defeatedPiece}
+            timeScale={timeScale}
           />
         }
         info={

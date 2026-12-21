@@ -24,6 +24,7 @@ import { BoardQuery } from "./queries/BoardQuery";
 import { GameQuery } from "./queries/GameQuery";
 import { HistoryQuery } from "./queries/HistoryQuery";
 import { PlayabilityQuery } from "./queries/PlayabilityQuery";
+import { ContextQuery } from "./queries/ContextQuery";
 import type { ActionResolver } from "./resolvers/ActionResolver";
 
 /**
@@ -305,8 +306,26 @@ export class GameHandler {
         const feedback = resolver.getNextFeedback(builder);
         if (feedback !== null) {
             builder.addFeedback(feedback);
-            await this.listener.onFeedback(this.getCurrentContext(), feedback);
+            await this.listener.onFeedback(
+                this.getCurrentContext(),
+                feedback,
+                this.getContextAfterFeedback(builder, resolver)
+            );
         }
+    }
+
+    /**
+     * Returns the context once the action being built is done, if the last
+     * feedback completed it (the resolver expects no further interaction).
+     * Returns null otherwise: projecting an action still being built would
+     * consider it done (see ProjectionQuery).
+     */
+    private getContextAfterFeedback(builder: ActionBuilder, resolver: ActionResolver): GameContext | null {
+        if (builder.isBuildCancelled() || resolver.getNextInteraction(builder) !== null) {
+            return null;
+        }
+
+        return ContextQuery.getContextAfterAction(this.game, this.gameHistory, resolver.buildAction(builder));
     }
 
     private async switchPlayedCharacterAsync(selection: InteractionResult): Promise<boolean> {

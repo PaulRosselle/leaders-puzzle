@@ -4,6 +4,7 @@ import { GameController } from '../data/controller/GameController'
 import { findPuzzleByHash } from '../data/puzzle/Puzzle'
 import type { Action } from '../gamelogic/entities/actions/Action'
 import type { ActionMotion } from '../gamelogic/entities/actions/ActionMotion'
+import type { MotionSequence } from '../animation/ActionAnimator'
 import { GameHistory } from '../gamelogic/entities/actions/GameHistory'
 import type { InteractionFeedback } from '../gamelogic/entities/interactions/InteractionFeedback'
 import type { InteractionRequest } from '../gamelogic/entities/interactions/InteractionRequest'
@@ -24,9 +25,10 @@ import { getSpecialVictory } from '../data/controller/SpecialVictories'
 export type MotionAnimator = {
     /**
      * `commit` makes React render the state after the motion; the animator
-     * calls it at the right moment of the animation.
+     * calls it at the right moment of the animation. `sequence` gives the
+     * other motions of the feedback, so that consecutive motions can be chained.
      */
-    animateMotion(motion: ActionMotion, commit: () => void): Promise<void>
+    animateMotion(motion: ActionMotion, commit: () => void, sequence: MotionSequence): Promise<void>
 }
 
 export type GameResult = { readonly playerWon: boolean }
@@ -56,6 +58,15 @@ export function useGameController(createGameHistory: () => GameHistory | null, a
     // very end, so `context` stays the "before" state while the action is built.
     const [motions, setMotions] = useState<readonly ActionMotion[]>([])
 
+    // Context once the action being animated is done (sent with its last
+    // feedback): the pieces that will no longer be playable lose their
+    // highlight from the start of the animation. Dropped with the motions.
+    const [contextAfterAction, setContextAfterAction] = useState<GameContext | null>(null)
+
+    // The current request is answered automatically (opposing Nemesis): the
+    // player cannot interact with any piece, so none is highlighted.
+    const [autoPlaying, setAutoPlaying] = useState(false)
+
     const controllerRef = useRef<GameController | null>(null)
     // Incremented on each restart: animations of the previous game stop applying their motions.
     const generationRef = useRef(0)
@@ -77,12 +88,19 @@ export function useGameController(createGameHistory: () => GameHistory | null, a
         let autoPlayer = new AutoPlayer(null)
 
         /** Plays each motion of a feedback, one after the other. */
-        const playFeedback = async (feedback: InteractionFeedback): Promise<void> => {
+        const playFeedback = async (feedback: InteractionFeedback, contextAfter: GameContext | null): Promise<void> => {
             const generation = generationRef.current
             const isStale = (): boolean => !active || generationRef.current !== generation
 
+            // Rendered before the first motion starts, so that the lost
+            // highlights fade out at the same time as the animation begins.
+            if (contextAfter !== null && !isStale()) {
+                flushSync(() => setContextAfterAction(contextAfter))
+            }
 
-            for (const motion of feedback.getActionsMotions()) {
+            const feedbackMotions = feedback.getActionsMotions()
+
+            for (const [index, motion] of feedbackMotions.entries()) {
                 if (isStale()) return
 
                 let committed = false
@@ -93,7 +111,7 @@ export function useGameController(createGameHistory: () => GameHistory | null, a
                 }
 
                 try {
-                    await animator.animateMotion(motion, commit)
+                    await animator.animateMotion(motion, commit, { motions: feedbackMotions, index })
                 } finally {
                     // Safety net: the motion is always applied, even if the animator
                     // did not handle it or failed (no-op if already committed).
@@ -122,6 +140,8 @@ export function useGameController(createGameHistory: () => GameHistory | null, a
             onActionUndone: () => {
                 if (!active) return
                 setMotions([])
+                setContextAfterAction(null)
+                setAutoPlaying(false)
                 setContext(controller.getCurrentContext())
                 syncHistory();
             },
@@ -136,6 +156,7 @@ export function useGameController(createGameHistory: () => GameHistory | null, a
 
                 // Requests answered automatically are never shown to the player.
                 const autoTarget = autoPlayer.findTarget(newRequest, controller.getCurrentHistory())
+                setAutoPlaying(autoTarget !== null)
                 if (autoTarget !== null) {
                     controller.selectTarget(newRequest, autoTarget)
                     return
@@ -162,15 +183,16 @@ export function useGameController(createGameHistory: () => GameHistory | null, a
                 // undone): `context` is up to date again, so motions are dropped.
                 if (isIdle || length !== lastHistoryLength) {
                     setMotions([])
+                    setContextAfterAction(null)
                 }
                 lastHistoryLength = length
             },
             onInteractionCleared: () => {
                 if (active) setRequest(null)
             },
-            onFeedback: (feedback, completion) => {
+            onFeedback: (feedback, completion, contextAfter) => {
                 // The game resumes only when complete() is called, whatever happens.
-                void playFeedback(feedback)
+                void playFeedback(feedback, contextAfter)
                     .catch((error) => console.error('Animation error', error))
                     .finally(() => completion.complete())
             },
@@ -206,6 +228,8 @@ export function useGameController(createGameHistory: () => GameHistory | null, a
             setContext(null)
             setRequest(null)
             setMotions([])
+            setContextAfterAction(null)
+            setAutoPlaying(false)
             setGameResult(null)
             void controller.dispose()
         }
@@ -249,6 +273,8 @@ export function useGameController(createGameHistory: () => GameHistory | null, a
         generationRef.current += 1
         pendingUndoRef.current = false
         setMotions([])
+        setContextAfterAction(null)
+        setAutoPlaying(false)
 
         controller
             .restartGame(gameHistory)
@@ -301,5 +327,5 @@ export function useGameController(createGameHistory: () => GameHistory | null, a
 
     const canRestart = historyLength > 0 || motions.length > 0 || gameResult !== null;
 
-    return { context, request, motions, gameResult, puzzle, officialPuzzle, actions, selectTarget, cancel, undo, canUndo, restart, canRestart, restoreToAction }
-}
+    return { context, request, motions, contextAfterAction, autoPlaying, gameResult, puzzle, officialPuzzle, actions, selectTarget, cancel, undo, canUndo, restart, canRestart, restoreToAction }
+}
