@@ -12,21 +12,27 @@
   pointer-events: none;
 }
 
-/* Shadow on the whole component, highlight included. */
-.character-piece--highlighted {
-  box-shadow:
-    calc(var(--cell_size) * 0.02) calc(var(--cell_size) * 0.02) calc(var(--cell_size) * 0.04)
-    rgba(0, 0, 0, 0.3);
-}
-
-/* Shadow on the piece only. */
-.character-piece__content {
+/*
+ * The token groups everything drawn as part of the piece (highlight, piece,
+ * shine, badge), so that animations move them together (see ActionAnimator).
+ * The ground shadow and the defeat mark stay outside.
+ *
+ * It always fills the cell, so its shadow is the one of the piece, highlight
+ * included or not.
+ */
+.character-piece__token {
   position: absolute;
   inset: 0;
   border-radius: 50%;
   box-shadow:
     calc(var(--cell_size) * 0.02) calc(var(--cell_size) * 0.02) calc(var(--cell_size) * 0.04)
     rgba(0, 0, 0, 0.3);
+}
+
+.character-piece__content {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
   /* The piece grows back to its full size while a lost highlight fades out. */
   transition: inset var(--highlight-fade-duration) ease-out;
 }
@@ -38,8 +44,8 @@
 /*
  * Shadow left on the board by a jumping or flying piece. Invisible at rest:
  * ActionAnimator fades it in while the piece takes off (it then replaces the
- * shadow of the piece itself), shrinks and fades it with the height. Drawn
- * like the shadow of the piece: same offset, similar blur.
+ * shadow of the token), and moves it away with the height. Drawn like the
+ * shadow of the token: same offset, similar blur.
  */
 .character-piece__ground-shadow {
   position: absolute;
@@ -50,11 +56,6 @@
   translate: calc(var(--cell_size) * 0.02) calc(var(--cell_size) * 0.02);
   background: rgba(0, 0, 0, 0.35);
   filter: blur(calc(var(--cell_size) * 0.03));
-}
-
-/* No shadow box on the piece when its highlighted. */
-.character-piece--highlighted .character-piece__content {
-  box-shadow: none;
 }
 
 .character-piece__layer,
@@ -188,8 +189,9 @@
  *    the colors drain, then a late heavy skull without bounce.
  *
  * The piece is placed by `transform` (see .cell): it only gets an offset
- * (`translate`, which composes with it). Rotation and scales go on its inner
- * layers, which turn around their own center.
+ * (`translate`, which composes with it). Rotation, scales and colors go on its
+ * token, which turns around the center of the piece, badge included. The
+ * skull stays outside the token.
  */
 .character-piece--defeated {
   animation: var(--defeat-shake) var(--defeat-shake-time) ease-in-out;
@@ -223,14 +225,12 @@
   --defeat-squash-time: calc(var(--defeat-duration, 800ms) * 0.22);
 }
 
-.character-piece--defeated .character-piece__content,
-.character-piece--defeated .character-piece__transformed {
+.character-piece--defeated .character-piece__token {
   filter: var(--defeat-filter);
 }
 
 /* Win: shock (scale), then wobble, colors out at once, squash under the skull. */
-.character-piece--defeated-victory .character-piece__content,
-.character-piece--defeated-victory .character-piece__transformed {
+.character-piece--defeated-victory .character-piece__token {
   animation:
     character-piece-defeat-shock calc(var(--defeat-duration, 800ms) * 0.15) ease-out,
     character-piece-defeat-wobble var(--defeat-shake-time) ease-in-out,
@@ -239,8 +239,7 @@
 }
 
 /* Defeat: wide wobble while the colors drain, deep squash under the skull. */
-.character-piece--defeated-defeat .character-piece__content,
-.character-piece--defeated-defeat .character-piece__transformed {
+.character-piece--defeated-defeat .character-piece__token {
   animation:
     character-piece-defeat-wobble-heavy var(--defeat-shake-time) ease-in-out,
     character-piece-defeat-drain var(--defeat-drain-time) ease-in backwards,
@@ -359,8 +358,7 @@
 
 /* Mark shown at once: animations turned off in the settings... */
 .character-piece--defeated-static,
-.character-piece--defeated-static .character-piece__content,
-.character-piece--defeated-static .character-piece__transformed,
+.character-piece--defeated-static .character-piece__token,
 .character-piece--defeated-static .character-piece__defeat {
   animation: none;
 }
@@ -368,8 +366,7 @@
 /* ...or by the system. */
 @media (prefers-reduced-motion: reduce) {
   .character-piece--defeated,
-  .character-piece--defeated .character-piece__content,
-  .character-piece--defeated .character-piece__transformed,
+  .character-piece--defeated .character-piece__token,
   .character-piece__defeat {
     animation: none;
   }

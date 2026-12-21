@@ -177,8 +177,9 @@ type MotionContext = {
  *
  * The animator never hides the highlight of a piece: a piece keeps it while
  * it moves, unless the action makes it unplayable (decided by useBoardView,
- * faded out by CharacterPiece). When a piece disappears or appears (Teleport,
- * Add, Remove), its highlight, badge and shine follow it.
+ * faded out by CharacterPiece). Animations act on the token of the piece
+ * (piece, highlight, badge, shine as a whole), so the highlight always
+ * follows the piece: it transforms, jumps, flies, appears and disappears with it.
  */
 export class ActionAnimator {
   private speedMultiplier: number
@@ -455,26 +456,23 @@ export class ActionAnimator {
     let restoreIn: () => void = () => {}
 
     try {
-      // TRANSFORM OUT: the current character, still on screen. Its badge
-      // (Untransform: the frog shows the character it comes from) goes away
-      // with it. The highlight, if any, stays around the piece.
-      let transformOut: Animation[] = []
+      // TRANSFORM OUT: the current character, still on screen. The whole
+      // token is animated: its highlight, if any, and its badge (Untransform:
+      // the frog shows the character it comes from) go away with it.
+      let transformOut: Animation | null = null
       const oldElement = findPieceElement(source.character.id)
-      const oldContent = findPieceContent(source.character.id)
+      const oldToken = findPieceToken(source.character.id)
 
-      if (oldElement !== null && oldContent !== null) {
+      if (oldElement !== null && oldToken !== null) {
         restoreOut = this.setupForMovement(oldElement)
 
-        const outOptions: KeyframeAnimationOptions = {
+        transformOut = oldToken.animate(TRANSFORM_OUT_KEYFRAMES, {
           duration: transformOutDuration,
           easing: toCssEasing(accelerateDecelerate),
           // Stays invisible until the character is replaced.
           fill: 'forwards',
-        }
-        transformOut = [oldContent, findPieceBadge(source.character.id)]
-          .filter((layer) => layer !== null)
-          .map((layer) => layer.animate(TRANSFORM_OUT_KEYFRAMES, outOptions))
-        await Promise.all(transformOut.map((animation) => animation.finished))
+        })
+        await transformOut.finished
       }
 
       // The change of character happens between the two phases. The piece of
@@ -482,25 +480,23 @@ export class ActionAnimator {
       // have the same id, the same piece is updated).
       commit()
 
-      // TRANSFORM IN: the new character, with its badge (Transform: the frog
-      // shows the character it comes from), both at the same time. They hold
-      // their first frame (invisible) from their creation (fill: 'backwards'),
-      // so the transform out can be cancelled right away without flashing.
+      // TRANSFORM IN: the new character, with its highlight and its badge
+      // (Transform: the frog shows the character it comes from), as a whole.
+      // The token holds its first frame (invisible) from its creation
+      // (fill: 'backwards'), so the transform out can be cancelled right away
+      // without flashing.
       const newElement = findPieceElement(destination.character.id)
-      const newContent = findPieceContent(destination.character.id)
+      const newToken = findPieceToken(destination.character.id)
 
-      if (newElement !== null && newContent !== null) {
+      if (newElement !== null && newToken !== null) {
         restoreIn = this.setupForMovement(newElement)
 
-        const inOptions: KeyframeAnimationOptions = {
+        const transformIn = newToken.animate(TRANSFORM_IN_KEYFRAMES, {
           duration: transformInDuration,
           easing: toCssEasing(decelerate(1.5)),
           fill: 'backwards',
-        }
-        const transformIn = [newContent, findPieceBadge(destination.character.id)]
-          .filter((layer) => layer !== null)
-          .map((layer) => layer.animate(TRANSFORM_IN_KEYFRAMES, inOptions))
-        cancelAll(transformOut)
+        })
+        transformOut?.cancel()
 
         // Shaman: the frog untransformed elsewhere comes back while the new
         // frog starts its transformation (different pieces, no conflict).
@@ -508,9 +504,9 @@ export class ActionAnimator {
           context.release()
         }
 
-        await Promise.all(transformIn.map((animation) => animation.finished))
+        await transformIn.finished
       } else {
-        cancelAll(transformOut)
+        transformOut?.cancel()
       }
     } finally {
       restoreOut()
@@ -571,7 +567,7 @@ export class ActionAnimator {
   /**
    * Moves a piece in a straight line from its origin to its destination.
    * Optionally plays an effect (scale, rotation, arc...) at the same time
-   * on the inner content of the piece (the equivalent of Android's CharacterView).
+   * on the token of the piece (the equivalent of Android's CharacterView).
    */
   private async animateTravel(
     characterId: string,
@@ -600,14 +596,14 @@ export class ActionAnimator {
       // The position: animates the cell coordinates (--q / --r, see @property in Cell.css).
       const animations: Animation[] = [element.animate(travelKeyframes(origin, dest), options)]
 
-      // The effect, on the inner content so that it acts around the center of
-      // the piece, and on the ground shadow, which travels with the piece
-      // (same outer element) but stays on the board.
-      const content = findPieceContent(characterId)
-      if (createEffect !== undefined && content !== null) {
+      // The effect: on the token, so that it acts around the center of the
+      // piece and the highlight follows it; and on the ground shadow, which
+      // travels with the piece (same outer element) but stays on the board.
+      const token = findPieceToken(characterId)
+      if (createEffect !== undefined && token !== null) {
         const cellSize = element.getBoundingClientRect().width
         const effect = createEffect(origin, dest, cellSize)
-        animations.push(content.animate(effect.content, options))
+        animations.push(token.animate(effect.token, options))
 
         const groundShadow = findPieceGroundShadow(characterId)
         if (groundShadow !== null) {
@@ -638,8 +634,8 @@ export class ActionAnimator {
 
   /**
    * Starts the appearance of a piece and returns its animations (none if the
-   * piece is not on screen). The piece grows from nothing, with its opacity,
-   * and so do its highlight, badge and shine.
+   * piece is not on screen). The token (piece, highlight, badge, shine)
+   * grows from nothing, with its opacity, as a whole.
    */
   private startFadeIn(
     characterId: string,
@@ -647,19 +643,19 @@ export class ActionAnimator {
     delay = 0,
     easing = toCssEasing(accelerateDecelerate),
   ): Animation[] {
-    // A highlight being lost keeps fading out (see CharacterPiece): it does not reappear.
-    const layers = findPieceLayers(characterId).filter(
-      (layer) => !layer.classList.contains('character-piece__highlight--leaving'),
-    )
+    const token = findPieceToken(characterId)
+    if (token === null) {
+      return []
+    }
 
-    // Each layer grows around its own center (the outer element is positioned
-    // with a translate). The individual `scale` property is used instead of
-    // `transform`, so that the rotation of an animated highlight goes on.
-    return layers.map((layer) =>
-      layer.animate(
+    // The token grows around the center of the piece (the outer element is
+    // positioned with a translate). Its opacity applies to the token as a
+    // whole: the highlight disc never shows through a half-transparent piece.
+    return [
+      token.animate(
         [
-          { scale: '0', opacity: 0 },
-          { scale: '1', opacity: 1 },
+          { transform: 'scale(0)', opacity: 0 },
+          { transform: 'scale(1)', opacity: 1 },
         ],
         {
           duration: this.getAnimationDuration(duration),
@@ -669,25 +665,30 @@ export class ActionAnimator {
           fill: 'backwards',
         },
       ),
-    )
+    ]
   }
 
   /**
    * Starts the disappearance of a piece and returns its animations (none if
-   * the piece is not on screen). The piece, its highlight, badge and shine
-   * stay invisible after the end of the animation (fill: 'forwards') until
-   * the caller removes or cancels them.
+   * the piece is not on screen). The token (piece, highlight, badge, shine)
+   * stays invisible after the end of the animation (fill: 'forwards') until
+   * the caller removes or cancels it.
    */
   private startFadeOut(
     characterId: string,
     duration: number,
     easing = toCssEasing(accelerateDecelerate),
   ): Animation[] {
-    return findPieceLayers(characterId).map((layer) =>
-      layer.animate(
+    const token = findPieceToken(characterId)
+    if (token === null) {
+      return []
+    }
+
+    return [
+      token.animate(
         [
-          { scale: '1', opacity: 1 },
-          { scale: '0', opacity: 0 },
+          { transform: 'scale(1)', opacity: 1 },
+          { transform: 'scale(0)', opacity: 0 },
         ],
         {
           duration: this.getAnimationDuration(duration),
@@ -695,7 +696,7 @@ export class ActionAnimator {
           fill: 'forwards',
         },
       ),
-    )
+    ]
   }
 
   private getAnimationDuration(duration: number): number {
@@ -816,7 +817,7 @@ function wait(duration: number): Promise<void> {
 // ---------------------------------------------------------------- Transform keyframes
 
 // Values are evenly spaced, like the multi-value ObjectAnimators of the Java version.
-// Opacity and scale are applied to the inner content (scale around the center).
+// Opacity and scale are applied to the token (scale around the center).
 
 const TRANSFORM_OUT_KEYFRAMES: Keyframe[] = [
   { transform: 'scale(1) rotate(0deg)', opacity: 1 },
@@ -834,9 +835,9 @@ const TRANSFORM_IN_KEYFRAMES: Keyframe[] = [
 
 // ---------------------------------------------------------------- Effects
 
-/** Keyframes of an effect played during a travel: on the piece, and on its ground shadow. */
+/** Keyframes of an effect played during a travel: on the token, and on its ground shadow. */
 type TravelEffect = {
-  readonly content: Keyframe[]
+  readonly token: Keyframe[]
   readonly groundShadow: Keyframe[]
 }
 
@@ -867,10 +868,10 @@ function createFlyEffect(origin: Position, dest: Position, cellSize: number): Tr
  * scales up (LIFT_SCALE_PEAK at 45% of the way), while its shadow stays on
  * the board, drifting away from it as it goes up.
  *
- * At each end, the shadow of the piece itself fades out (in) while the ground
+ * At each end, the shadow of the token fades out (in) while the ground
  * shadow fades in (out): at rest they look alike, in the air only the ground
- * one remains. Their values at the very start and end are left implicit, so
- * they come from the CSS (e.g. no shadow on a highlighted piece).
+ * one remains. The values of the token shadow at the very start and end are
+ * left implicit, so they come from the CSS.
  *
  * @param arcHeight Height of the top of the arc, in px.
  * @param rotationPeak Rotation at mid-way, in degrees (0 for none).
@@ -878,7 +879,7 @@ function createFlyEffect(origin: Position, dest: Position, cellSize: number): Tr
 function createLiftEffect(arcHeight: number, cellSize: number, rotationPeak: number): TravelEffect {
   // A parabola is not linear: it is approximated with many keyframes.
   // 0.45 (scale peak) and 0.5 (rotation peak) are part of the sampled offsets.
-  const content: Keyframe[] = []
+  const token: Keyframe[] = []
   const groundShadow: Keyframe[] = []
 
   for (let i = 0; i <= LIFT_SAMPLES; i++) {
@@ -894,14 +895,15 @@ function createLiftEffect(arcHeight: number, cellSize: number, rotationPeak: num
     const handover = Math.min(1, offset / GROUND_SHADOW_HANDOVER, (1 - offset) / GROUND_SHADOW_HANDOVER)
     const relativeHeight = height / cellSize
 
-    const contentKeyframe: Keyframe = {
+    const tokenKeyframe: Keyframe = {
       offset,
       transform: `translateY(${(-height).toFixed(2)}px) scale(${scale.toFixed(4)}) rotate(${rotation.toFixed(3)}deg)`,
     }
     if (handover > 0.999) {
-      contentKeyframe.boxShadow = 'none'
+      // In the air, the token casts no shadow of its own.
+      tokenKeyframe.boxShadow = 'none'
     }
-    content.push(contentKeyframe)
+    token.push(tokenKeyframe)
 
     const shadowScale = Math.max(GROUND_SHADOW_MIN_SCALE, 1 - GROUND_SHADOW_SHRINK * relativeHeight)
     const shadowOpacity = Math.max(GROUND_SHADOW_MIN_OPACITY, 1 - GROUND_SHADOW_FADE * relativeHeight)
@@ -914,7 +916,7 @@ function createLiftEffect(arcHeight: number, cellSize: number, rotationPeak: num
     })
   }
 
-  return { content, groundShadow }
+  return { token, groundShadow }
 }
 
 // ---------------------------------------------------------------- DOM lookup
@@ -924,40 +926,15 @@ function findPieceElement(characterId: string): HTMLElement | null {
   return document.querySelector<HTMLElement>(`[data-piece-id="${characterId}"]`)
 }
 
-/** Finds the inner element of a piece: the equivalent of Android's CharacterView. */
-function findPieceContent(characterId: string): HTMLElement | null {
-  return findPieceElement(characterId)?.querySelector<HTMLElement>('.character-piece__content') ?? null
-}
-
 /** Finds the shadow drawn on the board under a jumping or flying piece. */
 function findPieceGroundShadow(characterId: string): HTMLElement | null {
   return findPieceElement(characterId)?.querySelector<HTMLElement>('.character-piece__ground-shadow') ?? null
 }
 
-/** Finds the badge of a transformed piece (the character it comes from), if any. */
-function findPieceBadge(characterId: string): HTMLElement | null {
-  return findPieceElement(characterId)?.querySelector<HTMLElement>('.character-piece__transformed') ?? null
-}
-
 /**
- * Finds everything drawn for a piece: the piece itself, its highlight, its
- * badge and its shine. They appear and disappear together.
+ * Finds the token of a piece: everything drawn as part of it (the piece, its
+ * highlight, its badge and its shine), animated as a whole.
  */
-function findPieceLayers(characterId: string): HTMLElement[] {
-  const element = findPieceElement(characterId)
-  if (element === null) {
-    return []
-  }
-  return [
-    ...element.querySelectorAll<HTMLElement>(
-      ':scope > .character-piece__content, :scope > .character-piece__highlight, ' +
-        ':scope > .character-piece__transformed, :scope > .character-piece__shine',
-    ),
-  ]
-}
-
-function cancelAll(animations: readonly Animation[]): void {
-  for (const animation of animations) {
-    animation.cancel()
-  }
+function findPieceToken(characterId: string): HTMLElement | null {
+  return findPieceElement(characterId)?.querySelector<HTMLElement>('.character-piece__token') ?? null
 }

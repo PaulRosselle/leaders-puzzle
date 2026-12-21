@@ -98,7 +98,6 @@ function CharacterPieceView({ piece, highlightColor, target, onSelectTarget, onL
     <div
       className={`character-piece cell
         ${isTargetable ? 'character-piece--targetable' : ''}
-        ${hasHighlightRing ? 'character-piece--highlighted' : ''}
         ${defeat ? `character-piece--defeated character-piece--defeated-${defeat.tone}` : ''}
         ${defeat && isAnimationDisabled(defeat.timeScale) ? 'character-piece--defeated-static' : ''}`}
       data-piece-id={piece.id}
@@ -106,54 +105,61 @@ function CharacterPieceView({ piece, highlightColor, target, onSelectTarget, onL
       {...longPressHandlers}
       onClick={handleClick}
     >
-      {hasHighlightRing && (
-        <div
-          className={`character-piece__highlight
-            ${isRingAnimated ? 'character-piece__highlight--animated' : ''}
-            ${isHighlighted ? '' : 'character-piece__highlight--leaving'}`}
-          style={{
-            '--piece-highlight-start': highlightGradient.start,
-            '--piece-highlight-end': highlightGradient.end,
-          } as React.CSSProperties}
-          role={isHighlighted ? 'img' : undefined}
-          aria-hidden={isHighlighted ? undefined : true}
-          aria-label={isHighlighted ? t(isAnimated ? 'highlight.selected' : 'highlight.playable') : undefined}
-          onAnimationEnd={handleHighlightAnimationEnd}
-        />
-      )}
       {/* Shadow left on the board by a jumping or flying piece (animated by ActionAnimator). */}
       <div className="character-piece__ground-shadow" />
-      <div className={`character-piece__content ${isHighlighted ? 'character-piece__content--highlighted' : ''}`}>
-        <img
-          className="character-piece__layer"
-          src={getPieceSource(team, character, skinOf(character))}
-          alt={t(`characters.${CHARACTER_KEYS[character]}.name`)}
-        />
-      </div>
-      {isHighlighted && (
-        <div className="character-piece__shine">
-          <span className="character-piece__shine-band" />
+      {/*
+        The token: everything drawn as part of the piece (highlight, piece,
+        shine, badge). ActionAnimator animates it as a whole, so that the
+        highlight always follows the piece (transformation, jump, fade...).
+      */}
+      <div className="character-piece__token">
+        {hasHighlightRing && (
+          <div
+            className={`character-piece__highlight
+              ${isRingAnimated ? 'character-piece__highlight--animated' : ''}
+              ${isHighlighted ? '' : 'character-piece__highlight--leaving'}`}
+            style={{
+              '--piece-highlight-start': highlightGradient.start,
+              '--piece-highlight-end': highlightGradient.end,
+            } as React.CSSProperties}
+            role={isHighlighted ? 'img' : undefined}
+            aria-hidden={isHighlighted ? undefined : true}
+            aria-label={isHighlighted ? t(isAnimated ? 'highlight.selected' : 'highlight.playable') : undefined}
+            onAnimationEnd={handleHighlightAnimationEnd}
+          />
+        )}
+        <div className={`character-piece__content ${isHighlighted ? 'character-piece__content--highlighted' : ''}`}>
+          <img
+            className="character-piece__layer"
+            src={getPieceSource(team, character, skinOf(character))}
+            alt={t(`characters.${CHARACTER_KEYS[character]}.name`)}
+          />
         </div>
-      )}
+        {isHighlighted && (
+          <div className="character-piece__shine">
+            <span className="character-piece__shine-band" />
+          </div>
+        )}
+        {transformedCharacter !== null && (
+          <div className="character-piece__transformed">
+            <div className="character-piece__transformed-content">
+              <img
+                className="character-piece__layer"
+                src={getPieceSource(
+                  transformedCharacter.team,
+                  transformedCharacter.characterType,
+                  skinOf(transformedCharacter.characterType),
+                )}
+                alt={t(`characters.${CHARACTER_KEYS[transformedCharacter.characterType]}.name`)}
+              />
+            </div>
+          </div>
+        )}
+      </div>
       {defeat && (
         // Played once, when the mark appears (see CharacterPiece.css).
         <div className="character-piece__defeat" role="img" aria-label={t('defeated')}>
           <Icon icon={skullIcon} className="character-piece__defeat-icon" />
-        </div>
-      )}
-      {transformedCharacter !== null && (
-        <div className="character-piece__transformed">
-          <div className="character-piece__transformed-content">
-            <img
-              className="character-piece__layer"
-              src={getPieceSource(
-                transformedCharacter.team,
-                transformedCharacter.characterType,
-                skinOf(transformedCharacter.characterType),
-              )}
-              alt={t(`characters.${CHARACTER_KEYS[transformedCharacter.characterType]}.name`)}
-            />
-          </div>
         </div>
       )}
     </div>
