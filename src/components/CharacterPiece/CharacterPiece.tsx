@@ -16,6 +16,7 @@ import type { InteractionTarget } from '../../gamelogic/entities/interactions/In
 import { Icon } from '../Icon/Icon'
 import skullIcon from '../../assets/icons/skull.svg'
 import { END_GAME_MARK_MS } from '../../hooks/useEndGameSequence'
+import { isAnimationDisabled } from '../../settings/Settings'
 
 /**
  * Mark of the leader defeated at the end of the game: the piece shakes and
@@ -24,7 +25,7 @@ import { END_GAME_MARK_MS } from '../../hooks/useEndGameSequence'
  */
 export type PieceDefeat = {
   tone: 'victory' | 'defeat'
-  /** Multiplier of the durations (animation speed setting). */
+  /** Multiplier of the durations (animation speed setting). 0: the mark is shown at once. */
   timeScale: number
 }
 
@@ -98,7 +99,8 @@ function CharacterPieceView({ piece, highlightColor, target, onSelectTarget, onL
       className={`character-piece cell
         ${isTargetable ? 'character-piece--targetable' : ''}
         ${hasHighlightRing ? 'character-piece--highlighted' : ''}
-        ${defeat ? `character-piece--defeated character-piece--defeated-${defeat.tone}` : ''}`}
+        ${defeat ? `character-piece--defeated character-piece--defeated-${defeat.tone}` : ''}
+        ${defeat && isAnimationDisabled(defeat.timeScale) ? 'character-piece--defeated-static' : ''}`}
       data-piece-id={piece.id}
       style={defeat ? { ...cellStyle(position), '--defeat-duration': `${END_GAME_MARK_MS * defeat.timeScale}ms` } as React.CSSProperties : cellStyle(position)}
       {...longPressHandlers}

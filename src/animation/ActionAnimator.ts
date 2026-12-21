@@ -186,7 +186,10 @@ export class ActionAnimator {
   /** Animations released early in the current sequence, still playing. */
   private tails: Promise<void>[] = []
 
-  /** @param speedMultiplier Equivalent of AnimationSpeed.getMultiplier() (1 = normal). */
+  /**
+   * @param speedMultiplier Equivalent of AnimationSpeed.getMultiplier() (1 = normal,
+   *        0 = animations off: see getAnimationDurationMultiplier).
+   */
   public constructor(speedMultiplier = 1) {
     this.speedMultiplier = speedMultiplier
   }
@@ -210,6 +213,17 @@ export class ActionAnimator {
     const index = sequence?.index ?? 0
     if (index === 0) {
       this.tails = []
+    }
+
+    // Animations off: the pieces go straight to their final state. The tails
+    // (animations released early, if the setting changed during the sequence)
+    // are still awaited at its end.
+    if (this.isDisabled()) {
+      commit()
+      if (index === motions.length - 1) {
+        await this.awaitTails()
+      }
+      return
     }
 
     let releasedEarly = false
@@ -237,10 +251,20 @@ export class ActionAnimator {
     }
 
     if (context.next === null) {
-      const tails = this.tails
-      this.tails = []
-      await Promise.all(tails)
+      await this.awaitTails()
     }
+  }
+
+  /** Waits for the animations released early in the current sequence. */
+  private async awaitTails(): Promise<void> {
+    const tails = this.tails
+    this.tails = []
+    await Promise.all(tails)
+  }
+
+  /** The animation speed setting turns the animations off (multiplier 0). */
+  private isDisabled(): boolean {
+    return this.speedMultiplier === 0
   }
 
   private async dispatch(motion: ActionMotion, commit: () => void, context: MotionContext): Promise<void> {

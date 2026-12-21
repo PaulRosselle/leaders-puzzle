@@ -66,7 +66,6 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
           <SettingRow
             id="setting-coordinates"
             title={t('coordinates.title')}
-            description={t('coordinates.description')}
           >
             {(a11y) => (
               <Switch
@@ -77,38 +76,58 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
             )}
           </SettingRow>
 
-          <SettingRow
-            id="setting-animation-speed"
-            title={t('animationSpeed.title')}
-            layout="stacked"
-          >
-            {(a11y) => (
-              <Slider
-                min={0}
-                max={ANIMATION_SPEED_LEVELS.length - 1}
-                value={speedIndex}
-                onChange={(index) => updateSettings({ animationSpeed: ANIMATION_SPEED_LEVELS[index] })}
-                valueText={formatSpeed(ANIMATION_SPEED_LEVELS[speedIndex], settings.language)}
-                minLabel={t('animationSpeed.slow')}
-                maxLabel={t('animationSpeed.fast')}
-                {...a11y}
-              />
-            )}
-          </SettingRow>
+          {/* Animations: one switch for all of them; their settings are shown only when they are on. */}
+          <section className="setting-group" aria-labelledby="setting-animations-title">
+            <SettingRow id="setting-animations" title={t('animations.title')}>
+              {(a11y) => (
+                <Switch
+                  checked={settings.animationsEnabled}
+                  onChange={(animationsEnabled) => updateSettings({ animationsEnabled })}
+                  {...a11y}
+                />
+              )}
+            </SettingRow>
 
-          <SettingRow
-            id="setting-playable-animation"
-            title={t('playableAnimation.title')}
-            description={t('playableAnimation.description')}
-          >
-            {(a11y) => (
-              <Switch
-                checked={settings.playableAnimation}
-                onChange={(playableAnimation) => updateSettings({ playableAnimation })}
-                {...a11y}
-              />
+            {/* Hidden (not grayed) while off: their values are kept for when they come back. */}
+            {settings.animationsEnabled && (
+              <div className="setting-group__content">
+                <SettingRow
+                  id="setting-animation-speed"
+                  title={t('animationSpeed.title')}
+                  layout="stacked"
+                  className="setting-row--sub"
+                >
+                  {(a11y) => (
+                    <Slider
+                      min={0}
+                      max={ANIMATION_SPEED_LEVELS.length - 1}
+                      value={speedIndex}
+                      onChange={(index) => updateSettings({ animationSpeed: ANIMATION_SPEED_LEVELS[index] })}
+                      valueText={formatSpeed(ANIMATION_SPEED_LEVELS[speedIndex], settings.language)}
+                      minLabel={t('animationSpeed.slow')}
+                      maxLabel={t('animationSpeed.fast')}
+                      {...a11y}
+                    />
+                  )}
+                </SettingRow>
+
+                <SettingRow
+                  id="setting-playable-animation"
+                  title={t('playableAnimation.title')}
+                  description={t('playableAnimation.description')}
+                  className="setting-row--sub"
+                >
+                  {(a11y) => (
+                    <Switch
+                      checked={settings.playableAnimation}
+                      onChange={(playableAnimation) => updateSettings({ playableAnimation })}
+                      {...a11y}
+                    />
+                  )}
+                </SettingRow>
+              </div>
             )}
-          </SettingRow>
+          </section>
 
           <SettingRow
             id="setting-highlight-color"
