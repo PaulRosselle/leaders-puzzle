@@ -8,7 +8,7 @@ import { CharacterPiece, type PieceDefeat } from '../CharacterPiece/CharacterPie
 import { Marker } from '../Marker/Marker'
 import './Board.css'
 import { PositionLabelMapper } from '../../data/parser/PositionLabelMapper'
-import { useMemo, type ReactNode } from 'react'
+import { useMemo, type CSSProperties, type ReactNode } from 'react'
 import type { HighlightColor } from '../../data/highlight/HighlightColor'
 import type { BoardBackground } from '../../data/board/BoardBackground'
 import { BOARD_ASSETS } from '../../data/board/BoardAsset'
@@ -28,6 +28,11 @@ type BoardProps = {
   highlightColor: HighlightColor
   /** Leader defeated at the end of the game (marked with a skull), if any. */
   defeatedPiece?: (PieceDefeat & { id: string }) | null
+  /**
+   * Multiplier of the durations (animation speed setting), exposed to the
+   * CSS transitions of the board as --animation-time-scale.
+   */
+  timeScale?: number
   children?: ReactNode
 }
 
@@ -42,6 +47,7 @@ export function Board({
   showCoordinates,
   highlightColor,
   defeatedPiece = null,
+  timeScale = 1,
   children,
 }: BoardProps) {
   const markedPositions = useMemo(
@@ -53,7 +59,7 @@ export function Board({
     // Legal targets call stopPropagation(), so any click that reaches this
     // handler happened outside of a legal target: it cancels the action.
     <div className="board" onClick={onCancel}>
-      <div className="board__stage">
+      <div className="board__stage" style={{ '--animation-time-scale': timeScale } as CSSProperties}>
         {/* The main image of the screen: ahead of the pieces and the preloads. */}
         <img className="board__image" src={BOARD_ASSETS[background]} alt="" fetchPriority="high" />
 

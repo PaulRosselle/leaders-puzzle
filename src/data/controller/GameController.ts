@@ -29,8 +29,14 @@ export interface GameControllerListener {
     onInteractionRequired(request: InteractionRequest): void;
     /** Called when the pending request is answered or discarded (stop). */
     onInteractionCleared(): void;
-    /** The game flow resumes once completion.complete() is called. */
-    onFeedback(feedback: InteractionFeedback, completion: InteractionCompletion): void;
+    /**
+     * The game flow resumes once completion.complete() is called.
+     * `contextAfterAction` is the context once the action is done, when this
+     * feedback completes it (null otherwise).
+     */
+    onFeedback(feedback: InteractionFeedback,
+               completion: InteractionCompletion,
+               contextAfterAction: GameContext | null): void;
     /** Unexpected failure of the game loop. */
     onError(error: unknown): void;
 }
@@ -311,7 +317,7 @@ export class GameController {
                 }
             }),
 
-            onFeedback: (gameContext, feedback) => new Promise<void>((resolve, reject) => {
+            onFeedback: (gameContext, feedback, contextAfterAction) => new Promise<void>((resolve, reject) => {
                 this.assertCurrent(run);
 
                 this.latestContext = gameContext;
@@ -327,7 +333,7 @@ export class GameController {
 
                 run.pendingFeedbackReject = reject;
                 try {
-                    this.listener.onFeedback(feedback, { complete });
+                    this.listener.onFeedback(feedback, { complete }, contextAfterAction);
                 } catch (error) {
                     done = true;
                     run.pendingFeedbackReject = null;

@@ -60,7 +60,13 @@ export interface IGameListener {
      *
      * @param gameContext The current game context.
      * @param feedback The feedback to handle.
+     * @param contextAfterAction The context once the action is done, when this
+     *        feedback completes it; null when the action goes on after it.
+     *        Lets the caller show the consequences of the action (e.g. the
+     *        characters that are no longer playable) while it is animated.
      * @returns A promise completed when the caller has finished handling the feedback.
      */
-    onFeedback(gameContext: GameContext, feedback: InteractionFeedback): Promise<void>;
+    onFeedback(gameContext: GameContext,
+               feedback: InteractionFeedback,
+               contextAfterAction: GameContext | null): Promise<void>;
 }
