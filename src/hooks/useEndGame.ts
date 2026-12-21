@@ -6,6 +6,7 @@ import { useEndGameAssets } from './useEndGameAssets'
 import { useEndGameSequence } from './useEndGameSequence'
 import type { GameResult } from './useGameController'
 import { useMediaQuery } from './useMediaQuery'
+import { isAnimationDisabled } from '../settings/Settings'
 
 type EndGameInput = {
   context: GameContext | null
@@ -19,7 +20,8 @@ type EndGameInput = {
  * (beat), then the modal. A new result (undo, restart) starts it again.
  */
 export function useEndGame({ context, gameResult, timeScale }: EndGameInput) {
-  const reducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)')
+  // Animations turned off in the settings: same as a system asking for less motion.
+  const reducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)') || isAnimationDisabled(timeScale)
 
   // The illustration of the modal is loaded from the start of the game, so
   // that the modal never waits for it.

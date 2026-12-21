@@ -385,7 +385,18 @@
   z-index: 100;
 }
 
-/* No entrance at all (the modal starts in the "shown" phase, see EndGameModal.tsx). */
+/*
+ * No entrance at all (the modal starts in the "shown" phase, see EndGameModal.tsx):
+ * animations turned off in the settings (end-game--static)...
+ */
+.end-game--static,
+.end-game--static *,
+.end-game--static *::before,
+.end-game--static *::after {
+  animation: none !important;
+}
+
+/* ...or by the system. */
 @media (prefers-reduced-motion: reduce) {
   .end-game,
   .end-game *,

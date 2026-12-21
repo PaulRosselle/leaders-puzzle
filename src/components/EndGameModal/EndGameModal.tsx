@@ -5,6 +5,7 @@ import { END_GAME_STYLES, EndGameType } from '../../data/asset/EndGameAsset'
 import { useBackButton } from '../../hooks/useBackButton'
 import { useRestoreFocus } from '../../hooks/useRestoreFocus'
 import { trapTab } from '../../utils/focusTrap'
+import { isAnimationDisabled } from '../../settings/Settings'
 import { Button } from '../Button/Button'
 import { CompletedBadge } from '../CompletedBadge/CompletedBadge'
 import { EndGameEmblem } from './EndGameEmblem'
@@ -69,7 +70,8 @@ export function EndGameModal({
   onClosed,
 }: EndGameModalProps) {
   const { t } = useTranslation('endGame')
-  const [reducedMotion] = useState(prefersReducedMotion)
+  // Read at the opening. Animations turned off in the settings: same as reduced motion.
+  const [reducedMotion] = useState(() => prefersReducedMotion() || isAnimationDisabled(timeScale))
   // Kept as given at the opening: an illustration ready later would appear late.
   const [leaderImage] = useState(initialLeaderImage)
   // No opening animation with reduced motion: animationend would never fire.
@@ -154,7 +156,7 @@ export function EndGameModal({
     <div
       ref={dialogRef}
       tabIndex={-1}
-      className={`end-game end-game--${resultKey} end-game--${phase}`}
+      className={`end-game end-game--${resultKey} end-game--${phase} ${reducedMotion ? 'end-game--static' : ''}`}
       role="dialog"
       aria-modal="true"
       aria-labelledby="end-game-title"

@@ -2,17 +2,19 @@
   "title": "Settings",
   "close": "Close",
   "coordinates": {
-    "title": "Board coordinates",
-    "description": "Shows the coordinates of each cell of the board"
+    "title": "Board coordinates"
+  },
+  "animations": {
+    "title": "Animations"
   },
   "animationSpeed": {
-    "title": "Animation speed",
+    "title": "Speed",
     "slow": "Slow",
     "fast": "Fast"
   },
   "playableAnimation": {
-    "title": "Playable animation",
-    "description": "Plays an animation on the elements the player can interact with"
+    "title": "Playable elements",
+    "description": "Makes the playable pieces shine"
   },
   "highlightColor": {
     "title": "Highlight color"

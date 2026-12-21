@@ -357,6 +357,15 @@
   }
 }
 
+/* Mark shown at once: animations turned off in the settings... */
+.character-piece--defeated-static,
+.character-piece--defeated-static .character-piece__content,
+.character-piece--defeated-static .character-piece__transformed,
+.character-piece--defeated-static .character-piece__defeat {
+  animation: none;
+}
+
+/* ...or by the system. */
 @media (prefers-reduced-motion: reduce) {
   .character-piece--defeated,
   .character-piece--defeated .character-piece__content,

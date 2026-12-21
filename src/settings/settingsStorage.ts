@@ -39,6 +39,7 @@ export function loadSettings(): Settings {
 
     return {
       showBoardCoordinates: pickBoolean(record.showBoardCoordinates, DEFAULT_SETTINGS.showBoardCoordinates),
+      animationsEnabled: pickBoolean(record.animationsEnabled, DEFAULT_SETTINGS.animationsEnabled),
       animationSpeed: pickOption(record.animationSpeed, ANIMATION_SPEED_LEVELS, DEFAULT_SETTINGS.animationSpeed),
       playableAnimation: pickBoolean(record.playableAnimation, DEFAULT_SETTINGS.playableAnimation),
       highlightColor: pickOption(record.highlightColor,

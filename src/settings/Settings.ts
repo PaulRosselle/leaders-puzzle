@@ -26,8 +26,19 @@ export function detectLanguage(): Language {
 /** Speeds of the animations, ordered from the slowest to the fastest (1 = normal). */
 export const ANIMATION_SPEED_LEVELS: readonly number[] = [0.5, 0.75, 1, 1.5, 2]
 
+/** Whether the system asks for less motion (accessibility setting of the OS). */
+function prefersReducedMotion(): boolean {
+  return typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true
+}
+
 export type Settings = {
   showBoardCoordinates: boolean
+  /**
+   * Animations of the game (moves of the characters, end of the game). Off:
+   * every motion is applied at once. `animationSpeed` is kept meanwhile, so
+   * that turning them on again gives back the chosen speed.
+   */
+  animationsEnabled: boolean
   animationSpeed: number
   playableAnimation: boolean
   highlightColor: HighlightColor
@@ -48,6 +59,8 @@ export type Settings = {
 
 export const DEFAULT_SETTINGS: Settings = {
   showBoardCoordinates: false,
+  // Only used until the player picks: no animation if the system asks for less motion.
+  animationsEnabled: !prefersReducedMotion(),
   animationSpeed: 1,
   playableAnimation: true,
   highlightColor: HighlightColor.Default,
@@ -64,7 +77,17 @@ export const DEFAULT_SETTINGS: Settings = {
   shareUseSkins: false,
 }
 
-/** `ActionAnimator` works with a multiplier of the durations: slower = bigger. */
-export function getAnimationDurationMultiplier(animationSpeed: number): number {
-  return 1 / animationSpeed
+/**
+ * `ActionAnimator` works with a multiplier of the durations: slower = bigger.
+ * 0 when the animations are off (every duration becomes 0).
+ */
+export function getAnimationDurationMultiplier(
+  { animationsEnabled, animationSpeed }: Pick<Settings, 'animationsEnabled' | 'animationSpeed'>,
+): number {
+  return animationsEnabled ? 1 / animationSpeed : 0
+}
+
+/** Whether a multiplier of the durations (see above) means that the animations are off. */
+export function isAnimationDisabled(timeScale: number): boolean {
+  return timeScale === 0
 }

@@ -2,17 +2,19 @@
   "title": "Options",
   "close": "Fermer",
   "coordinates": {
-    "title": "Coordonnées du plateau",
-    "description": "Affiche les coordonnées de chaque case sur le plateau"
+    "title": "Coordonnées du plateau"
+  },
+  "animations": {
+    "title": "Animations"
   },
   "animationSpeed": {
-    "title": "Vitesse d'animation",
+    "title": "Vitesse",
     "slow": "Lente",
     "fast": "Rapide"
   },
   "playableAnimation": {
-    "title": "Animation de jouabilité",
-    "description": "Joue une animation sur les éléments avec lesquels le joueur peut interagir"
+    "title": "Éléments jouables",
+    "description": "Fait briller les pions jouables"
   },
   "highlightColor": {
     "title": "Couleur de surbrillance"

@@ -95,7 +95,7 @@ export function PuzzleScreen({ rawState, onSelectPuzzle, showToast }: PuzzleScre
   useUndoShortcut(canUndo, undo)
   useRestartShortcut(canRestart, restart)
 
-  const timeScale = getAnimationDurationMultiplier(settings.animationSpeed)
+  const timeScale = getAnimationDurationMultiplier(settings)
   useEffect(() => {
     animator.setSpeedMultiplier(timeScale)
   }, [timeScale])
@@ -107,7 +107,8 @@ export function PuzzleScreen({ rawState, onSelectPuzzle, showToast }: PuzzleScre
     contextAfterAction,
     autoPlaying,
     isGameOver: gameResult !== null,
-    playableAnimation: settings.playableAnimation,
+    // Turned off with all the animations (its own choice is kept for when they come back).
+    playableAnimation: settings.animationsEnabled && settings.playableAnimation,
   })
 
   // Images of the characters of this game: loaded from its start.
