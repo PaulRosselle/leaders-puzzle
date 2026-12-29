@@ -382,5 +382,23 @@
     "difficulty": "Medium",
     "data": "#white=d6:25,d5:16,a2:20,f5:21,f2:22&black=d1:1,a3:3,c3:6,e2:11,b1:24",
     "hash": "b=01B5QBAL3FCBN8B;w=3H0JG0KS0LV0O20"
+  },
+  {
+    "id": 65,
+    "difficulty": "Hard",
+    "data": "#white=d6:1,e4:22,d2:22,f2:22,b4:22,g2:22&black=e2:3,a4:3,b1:3,f4:3,g1:3",
+    "hash": "b=00B08B0QB0TB0aB;w=AG0L50LK0LO0LV0LZ0"
+  },
+  {
+      "id": 66,
+      "difficulty": "Hard",
+      "data": "#white=b5:13,b3:17,d7:2,e5:4,e4:14,f5:18&black=a4:5,a3:10,a2:16,c4:11,e6:25",
+      "hash": "b=20332B5BB81BJM3;w=1N06S0760BF0D40EO0"
+  },
+  {
+    "id": 67,
+    "difficulty": "Medium",
+    "data": "#white=d6:2,a1:21,f2:23,b3:15,c6:12&black=d2:1,a3:20f,f4:24,b2:4,f1:3",
+    "hash": "b=0WB173AK3L1JNTB;w=BG0C90I60K30MV0"
   }
 ]

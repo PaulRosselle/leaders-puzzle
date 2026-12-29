@@ -86,13 +86,6 @@
         "hash": "b=0XB5HBAF3C3BDM0;w=1O03E06Y07G0BL0EN0"
     },
     {
-        "name": "Les grenouilles ninjas",
-        "author": "DemarSylvain",
-        "difficulty": "Medium",
-        "data": "#white=E2:15,F5:2,B3:4,G4:9,E4:7&black=A4:3,C3:1,F3:3,D2:3,G3:3",
-        "hash": "b=00B0KB0UB0Y3AC3;w=1604O09X0BS0IQ0"
-    },
-    {
         "name": "La valse royale",
         "author": "Mathieu",
         "difficulty": "Medium",
@@ -236,14 +229,6 @@
         "data": "#white=C5:6,A2:19,D7:2,D6:4,D4:13&black=E3:1,A4:10,F2:8,B3:3,D2:12",
         "hash": "b=06B80BAP3CKBGVB;w=1G0BF0DI0FA0H20",
         "nemesisMoves": "master-of-puppets"
-    },
-    {
-        "name": "Claustrophobia",
-        "author": "Paul",
-        "difficulty": "Extreme",
-        "data": "#white=F5:18,D7:2,B5:13,B3:17,E5:4,E4:14&black=A4:5,C4:11,A3:10,A2:16,E6:1",
-        "hash": "b=20332B5BB81BAM3;w=1N06S0760BF0D40EO0",
-        "nemesisMoves": "claustrophobia"
     },
     {
         "name": "Around the world",
